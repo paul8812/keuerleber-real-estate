@@ -328,3 +328,13 @@ details.more p,.qa details p{padding:0 18px 18px;color:var(--mu);font-size:15px;
 @media(max-width:480px){.facts.vt{grid-template-columns:1fr}}
 
 .pvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* Status-Darstellung: nur Wohnung 01 begehbar */
+.locked .u-pic img{filter:none}
+.unit.anf .u-pic img{filter:brightness(.55)}
+.unit.res .u-pic img{filter:grayscale(1) brightness(.4)}
+.unit.res{opacity:.78}.unit.res:hover{transform:none;border-color:var(--line)}.unit.res:hover .u-pic img{transform:none}
+.u-res{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 20px var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:#f0d9a2}
+.u-note{margin:auto 0 0;padding:12px 14px;border:1px dashed var(--line-2);border-radius:14px;color:var(--mu);font-size:14px;text-align:center}
+.u-act.one{grid-template-columns:1fr}
+.u-act button.btn{border:0}
