@@ -111,7 +111,9 @@ var WE = [
       act = '<p class="u-note">Diese Wohnung ist bereits ' + s + '.</p>';
     } else if (tour) {
       pic += '<span class="u-360">360°</span>';
-      act = '<div class="u-act"><a class="btn" href="rundgang/?apt=' + w.id + '">360°-Rundgang ansehen</a><a class="btn-g" href="rundgang/?apt=' + w.id + '&amp;modus=3d">3D-Rundsicht</a></div>';
+      act = zugang()
+        ? '<div class="u-act"><a class="btn" href="rundgang/?apt=' + w.id + '">360°-Rundgang ansehen</a><a class="btn-g" href="rundgang/?apt=' + w.id + '&amp;modus=3d">3D-Rundsicht</a></div>'
+        : '<div class="u-act"><a class="btn" href="rundgang/?apt=' + w.id + '">Flur in 360° ansehen</a><button class="btn-g" type="button" data-gate="tour" data-tour="' + w.id + '">Alle Räume freischalten</button></div>';
     } else {
       pic += '<button class="u-lock" type="button" data-gate="karte" data-tour="' + w.id + '">' + DOC + 'Unterlagen anfordern<small>Grundriss &amp; mehr Infos</small></button>';
       act = '<div class="u-act one"><button class="btn" type="button" data-gate="karte" data-tour="' + w.id + '">Mehr Infos &amp; Unterlagen erhalten</button></div>';
@@ -128,21 +130,24 @@ var WE = [
   }).join('');
 
   /* ---------- Klicks: Anfrageformular öffnen ---------- */
-  function anwenden() {}
+  function anwenden() { var g = zugang(); document.body.classList.toggle('unlocked', !!g); if (g && $('#welcome')) $('#welcome').textContent = g.v ? 'Willkommen zurück, ' + g.v + ' – der Rundgang ist freigeschaltet.' : 'Der Rundgang ist freigeschaltet.'; }
+  anwenden();
   var ziel = null;
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-gate]'); if (!t) return;
     var apt = t.getAttribute('data-tour') || '';
     if (apt) angesehen('WE ' + apt);
-    e.preventDefault(); oeffnen('anfrage', apt);
+    e.preventDefault();
+    if (t.getAttribute('data-gate') === 'tour' && zugang()) { location.href = 'rundgang/?apt=01'; return; }
+    oeffnen('anfrage', apt);
   });
 
   /* ---------- Dialog ---------- */
   var dlg = $('#gate'), form = $('#gForm'), schritt = 1, letzterFokus = null;
   function oeffnen(grund, apt) {
     letzterFokus = document.activeElement;
-    $('#g-sub').textContent = grund === 'exit' ? 'Bevor Sie gehen: Fordern Sie Unterlagen zu den freien Wohnungen an – vier kurze Fragen, kostenlos.'
-      : 'Vier kurze Fragen – dann erhalten Sie Unterlagen und weitere Infos zu den freien Wohnungen.';
+    $('#g-sub').textContent = grund === 'exit' ? 'Bevor Sie gehen: Schalten Sie den kompletten Rundgang frei und fordern Sie Unterlagen an – vier kurze Fragen, kostenlos.'
+      : 'Vier kurze Fragen – dann sehen Sie alle Räume von Wohnung 01 im 360°-Rundgang und erhalten Unterlagen zu den freien Wohnungen.';
     if (apt) { var cb = form.querySelector('input[name=wohnung][value="WE ' + apt + '"]'); if (cb && grund !== 'exit') cb.checked = true; }
     dlg.hidden = false; dlg.classList.add('open'); document.documentElement.style.overflow = 'hidden';
     zeigen(schritt); setTimeout(function () { var f = dlg.querySelector('.step.on input, #gDone:not([hidden]) a'); if (f) f.focus(); }, 60);
@@ -163,7 +168,7 @@ var WE = [
     var i = wert('interesse');
     $('[data-for=kauf]', form).hidden = i === 'Miete'; $('[data-for=miete]', form).hidden = i !== 'Miete';
     $('#g-bar').style.setProperty('--w', (n * 25) + '%'); $('#g-cnt').textContent = 'Schritt ' + n + ' von 4';
-    $('#g-back').hidden = n === 1; $('#g-next').textContent = n === 4 ? 'Unterlagen anfordern' : 'Weiter';
+    $('#g-back').hidden = n === 1; $('#g-next').textContent = n === 4 ? 'Jetzt freischalten' : 'Weiter';
     $('#g-err').textContent = '';
   }
   $('#g-back').addEventListener('click', function () { zeigen(Math.max(1, schritt - 1)); });
@@ -196,7 +201,7 @@ var WE = [
     var s = score(), vor = form.vorname.value.trim(), nach = form.nachname.value.trim();
     var daten = {
       access_key: FORM_KEY, botcheck: '', from_name: 'Keuerleber Immobilien – Projektseite',
-      subject: '[' + s.toUpperCase() + '] Theodor-Körner-Straße – Unterlagen angefordert: ' + vor + ' ' + nach,
+      subject: '[' + s.toUpperCase() + '] Theodor-Körner-Straße – Rundgang freigeschaltet / Unterlagen angefordert: ' + vor + ' ' + nach,
       name: vor + ' ' + nach, email: form.email.value.trim(), phone: form.telefon.value.trim(),
       Projekt: 'Theodor-Körner-Straße', Interesse: wert('interesse'), Wohnungen: wohnungen, Einzug: wert('einzug'), Personen: wert('personen') || 'keine Angabe',
       Finanzierung: wert('finanzierung') || '–', Einkommen: wert('einkommen') || '–', 'Lead-Score': s,
@@ -205,8 +210,9 @@ var WE = [
     };
     fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(daten) })
       .catch(function () {}).then(function () {
+        speichern(vor); anwenden();
         form.hidden = true; $('#gDone').hidden = false;
-        $('#d-sub').textContent = 'Danke, ' + vor + '! Wir senden Ihnen die Unterlagen per E-Mail und melden uns werktags innerhalb von 24 Stunden.';
+        $('#d-sub').textContent = 'Danke, ' + vor + '! Der komplette Rundgang von Wohnung 01 ist jetzt offen. Unterlagen senden wir Ihnen per E-Mail und melden uns werktags innerhalb von 24 Stunden.';
         var a = $('#d-tour');
         try { if (window.gtag) gtag('event', 'generate_lead', { lead_score: s, projekt: 'tks' }); if (window.fbq) fbq('track', 'Lead'); } catch (er) {}
         a.focus();
@@ -216,7 +222,7 @@ var WE = [
   /* ---------- Exit-Intent (Desktop, einmal pro Sitzung) ---------- */
   if (matchMedia('(pointer:fine)').matches) {
     document.addEventListener('mouseout', function (e) {
-      if (e.relatedTarget || e.clientY > 8 || !form || form.hidden || !dlg.hidden) return;
+      if (e.relatedTarget || e.clientY > 8 || zugang() || !form || form.hidden || !dlg.hidden) return;
       try { if (sessionStorage.getItem('kp_tks_exit')) return; sessionStorage.setItem('kp_tks_exit', '1'); } catch (er) {}
       oeffnen('exit');
     });
@@ -286,5 +292,5 @@ var WE = [
   });
 
   /* ---------- Link ?anfrage=1 (z. B. aus dem Rundgang) öffnet direkt das Anfrageformular ---------- */
-  try { var q = new URLSearchParams(location.search); if (q.get('anfrage') || q.get('freischalten')) { var a0 = q.get('apt') || ''; oeffnen('anfrage', (PROJEKT.wohnungen[a0] || {}).status === 'frei' ? a0 : ''); } } catch (e) {}
+  try { var q = new URLSearchParams(location.search); if (q.get('anfrage') || (q.get('freischalten') && !zugang())) { var a0 = q.get('apt') || ''; oeffnen('anfrage', (PROJEKT.wohnungen[a0] || {}).status === 'frei' ? a0 : ''); } } catch (e) {}
 })();

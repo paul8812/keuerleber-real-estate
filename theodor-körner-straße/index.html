@@ -47,7 +47,7 @@
         <button class="btn-g" type="button" data-gate="hero">Unterlagen anfordern</button>
       </div>
       <p class="avail" id="avail" hidden><i class="dot" aria-hidden="true"></i><span></span></p>
-      <div class="trust"><span>Wohnung 01 ohne Anmeldung</span><span>Möbliert, Raum für Raum</span><span>Auch am Handy</span></div>
+      <div class="trust"><span>Flur ohne Anmeldung ansehen</span><span>Möbliert, Raum für Raum</span><span>Auch am Handy</span></div>
     </div>
     <a class="hero-media pano" href="rundgang/?apt=01" aria-label="360°-Rundgang Wohnung 01 starten">
       <video class="pvid" src="bilder/hero-360.mp4?v=3" poster="bilder/hero-360-poster.webp?v=3" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
@@ -70,7 +70,7 @@
   <div class="wrap">
     <p class="lbl">Die Wohnungen</p>
     <h2 id="h-un">Wählen Sie Ihre <em>Wohnung.</em></h2>
-    <p class="lead">Wohnung 01 sofort in 360° ansehen. Zu den freien Wohnungen 05 und 06 senden wir Ihnen gern Unterlagen und weitere Infos.</p>
+    <p class="lead">Den Flur von Wohnung 01 sofort in 360° ansehen – alle weiteren Räume nach vier kurzen Fragen. Zu den freien Wohnungen 05 und 06 senden wir Ihnen gern Unterlagen und weitere Infos.</p>
     <div class="units" id="units"></div>
     <div class="disc-box" role="note" style="margin-top:22px"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg><p><b>Alle Wohnungsbilder und Rundgänge sind Visualisierungen.</b> Möblierung beispielhaft, Ausführung kann abweichen. Flächen laut Grundriss (Balkon zur Hälfte angerechnet).</p></div>
     <div class="cta-band"><p>Nur noch 3 Wohnungen frei – wer zuerst anfragt, wählt zuerst.<small>Lieber vor Ort? Wir zeigen Ihnen das Haus persönlich.</small></p><a class="btn" href="#kontakt">Besichtigung sichern</a></div>
@@ -180,7 +180,7 @@
       <details><summary>Wie wird geheizt?</summary><p>Das Haus wird mit einer Wärmepumpe beheizt. Die Wärme kommt über die Fußbodenheizung in die Wohnungen – deshalb gibt es keine Heizkörper an den Wänden. Die Wohnungen erreichen Energieeffizienzklasse A/B.</p></details>
       <details><summary>Kann ich die Wohnungen kaufen oder mieten?</summary><p>Beides ist möglich – zum Selbstbewohnen oder als Kapitalanlage. Sagen Sie uns einfach, was Sie suchen.</p></details>
       <details><summary>Für wen lohnt sich die erhöhte AfA?</summary><p>Für Käufer, die die Wohnung vermieten. Je höher Ihr persönlicher Steuersatz, desto größer der Vorteil. Bei Selbstnutzung gibt es keine AfA.</p></details>
-      <details><summary>Welche Wohnungen sind noch frei?</summary><p>Frei sind die Wohnungen 01, 05 und 06; die Wohnungen 02, 03 und 04 sind reserviert. Wohnung 01 können Sie online in 360° besichtigen. Zu den Wohnungen 05 und 06 senden wir Ihnen Unterlagen und weitere Infos – einfach das kurze Anfrageformular ausfüllen, kostenlos und unverbindlich.</p></details>
+      <details><summary>Welche Wohnungen sind noch frei?</summary><p>Frei sind die Wohnungen 01, 05 und 06; die Wohnungen 02, 03 und 04 sind reserviert. Den Flur von Wohnung 01 sehen Sie sofort in 360°, alle weiteren Räume nach vier kurzen Fragen. Zu den Wohnungen 05 und 06 senden wir Ihnen Unterlagen und weitere Infos – einfach das kurze Anfrageformular ausfüllen, kostenlos und unverbindlich.</p></details>
       <details><summary>Wie genau sind Bilder und Rundgänge?</summary><p>Es sind Visualisierungen nach Grundriss. Raumaufteilung und Flächen stimmen mit der Planung überein; Ausführung, Materialien und Möblierung können abweichen.</p></details>
       <details><summary>Was passiert nach meiner Anfrage?</summary><p>Wir melden uns werktags innerhalb von 24 Stunden, beantworten Ihre Fragen und vereinbaren auf Wunsch einen Besichtigungstermin vor Ort in Hof.</p></details>
     </div>
@@ -226,8 +226,8 @@
     <button class="x" type="button" data-close aria-label="Schließen">×</button>
     <form id="gForm" novalidate>
       <p class="lbl" style="margin-bottom:10px">Kostenlos &amp; unverbindlich</p>
-      <h2 id="g-h">Unterlagen <em>anfordern.</em></h2>
-      <p class="sub" id="g-sub">Vier kurze Fragen – dann erhalten Sie Unterlagen und weitere Infos zu den freien Wohnungen.</p>
+      <h2 id="g-h">Rundgang <em>freischalten.</em></h2>
+      <p class="sub" id="g-sub">Vier kurze Fragen – dann sehen Sie alle Räume von Wohnung 01 im 360°-Rundgang und erhalten Unterlagen zu den freien Wohnungen.</p>
       <div class="prog" aria-hidden="true"><i id="g-bar"></i><span id="g-cnt">Schritt 1 von 4</span></div>
 
       <fieldset class="step on" data-s="1">
@@ -287,7 +287,7 @@
         <div class="field"><label for="gMail">E-Mail</label><input id="gMail" name="email" type="email" autocomplete="email" inputmode="email" required></div>
         <div class="field"><label for="gTel" id="gTelL">Telefon (optional, für Rückfragen)</label><input id="gTel" name="telefon" type="tel" autocomplete="tel" inputmode="tel"></div>
         <input class="hp" type="text" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <label class="cons"><input type="checkbox" name="einwilligung" required><span>Ich bin einverstanden, dass Keuerleber Immobilien mich zu diesem Projekt per E-Mail oder Telefon kontaktiert und meine Angaben dafür verarbeitet. Widerruf jederzeit möglich. Mehr in der <a href="/#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
+        <label class="cons"><input type="checkbox" name="einwilligung" required><span>Ich bin einverstanden, dass Keuerleber Immobilien mich zu diesem Projekt per E-Mail oder Telefon kontaktiert und meine Angaben dafür verarbeitet, und dass die Freischaltung 90 Tage in diesem Browser gespeichert wird. Widerruf jederzeit möglich. Mehr in der <a href="/#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>
       </fieldset>
 
       <p class="err" id="g-err" role="alert"></p>
@@ -296,12 +296,12 @@
 
     <div class="done" id="gDone" hidden>
       <div class="ok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <h2>Anfrage <em>gesendet.</em></h2>
-      <p class="sub" id="d-sub">Danke! Wir senden Ihnen die Unterlagen per E-Mail.</p>
-      <ul class="perks"><li>Unterlagen und Infos per E-Mail</li><li>Rückmeldung werktags innerhalb von 24 Stunden</li><li>Persönliche Beratung auf Wunsch</li></ul>
+      <h2>Alles <em>freigeschaltet.</em></h2>
+      <p class="sub" id="d-sub">Danke! Der komplette Rundgang von Wohnung 01 ist jetzt offen.</p>
+      <ul class="perks"><li>Alle Räume von Wohnung 01 in 360°, möbliert und unmöbliert</li><li>Unterlagen und Infos per E-Mail</li><li>Rückmeldung werktags innerhalb von 24 Stunden</li><li>Persönliche Beratung auf Wunsch</li></ul>
       <p class="q" style="margin-bottom:10px">Möchten Sie direkt einen Besichtigungstermin?</p>
       <div class="btns">
-        <a class="btn" id="d-tour" href="rundgang/?apt=01">Wohnung 01 in 360° ansehen</a>
+        <a class="btn" id="d-tour" href="rundgang/?apt=01">Rundgang fortsetzen</a>
         <a class="btn-g" id="d-termin" href="#kontakt" data-close>Besichtigungstermin vereinbaren</a>
       </div>
     </div>
@@ -323,7 +323,7 @@
   </div>
 </footer>
 
-<script src="projekt.js?v=9" defer></script>
+<script src="projekt.js?v=10" defer></script>
 <script src="/consent.js?v=2" defer></script>
 <script src="/lead-sync.js?v=2" defer></script>
 </body>
