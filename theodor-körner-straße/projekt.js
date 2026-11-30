@@ -7,7 +7,7 @@ var PROJEKT = {
   adresse: '',            // PLATZHALTER: z. B. 'Theodor-Körner-Straße 12, 95030 Hof'
   bezug: '',              // PLATZHALTER: z. B. 'Frühjahr 2027' → Kachel „Bezug“
   energie: '',            // PLATZHALTER: z. B. 'Effizienzklasse C' → Kachel „Energie“
-  heizung: '',            // PLATZHALTER: z. B. 'Wärmepumpe' → Kachel „Heizung“
+  heizung: '',            // leer lassen: Wärmepumpe steht bereits in der Kachel „Wärmepumpe & Fußbodenheizung“
   stellplatz: '',         // PLATZHALTER: z. B. 'Stellplatz im Hof optional' → Kachel „Stellplatz“
   terminLink: '',         // PLATZHALTER: z. B. Calendly-Link; leer = Sprung zum Kontaktbereich
   karte: null,            // PLATZHALTER: { lat: 50.31, lon: 11.91 } → Karte mit Markierung; null = Suche auf OpenStreetMap
