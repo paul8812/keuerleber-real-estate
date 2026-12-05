@@ -578,43 +578,54 @@ create table if not exists privat.mailsync (
   geaendert timestamptz not null default now()
 );
 insert into privat.mailsync (id) values (1) on conflict (id) do nothing;
+-- zweites Postfach (z. B. info@), Passwort im Vault unter „mailsync_imap2“
+alter table privat.mailsync add column if not exists postfach2 text;
 alter table privat.mailsync enable row level security;
 revoke all on privat.mailsync from public, anon, authenticated;
 
 create or replace function public.mailsync_status() returns jsonb language sql stable security definer set search_path = public, privat as $$
   select case when auth.uid() is not null and exists (select 1 from public.records r where r.user_id = auth.uid()) then
     (select jsonb_build_object('aktiv', m.aktiv, 'postfach', m.postfach, 'geaendert', m.geaendert,
-      'passwort', exists (select 1 from vault.secrets v where v.name = 'mailsync_imap')) from privat.mailsync m where m.id = 1)
+      'passwort', exists (select 1 from vault.secrets v where v.name = 'mailsync_imap'),
+      'postfach2', coalesce(m.postfach2, ''), 'passwort2', exists (select 1 from vault.secrets v where v.name = 'mailsync_imap2')) from privat.mailsync m where m.id = 1)
   end
 $$;
-create or replace function public.mailsync_setzen(p_passwort text, p_postfach text default null) returns jsonb language plpgsql security definer set search_path = public, privat as $$
-declare sid uuid;
+drop function if exists public.mailsync_setzen(text, text);
+create or replace function public.mailsync_setzen(p_passwort text, p_postfach text default null, p_nr int default 1) returns jsonb language plpgsql security definer set search_path = public, privat as $$
+declare sid uuid; sname text := case when p_nr = 2 then 'mailsync_imap2' else 'mailsync_imap' end;
 begin
   if auth.uid() is null or not exists (select 1 from public.records r where r.user_id = auth.uid()) then raise exception 'nicht berechtigt'; end if;
-  select v.id into sid from vault.secrets v where v.name = 'mailsync_imap';
+  select v.id into sid from vault.secrets v where v.name = sname;
   if coalesce(p_passwort, '') = '' then
     if sid is not null then delete from vault.secrets where id = sid; end if;
-    update privat.mailsync set aktiv = false, sperre_bis = null, geaendert = now() where id = 1;
+    if p_nr = 2 then update privat.mailsync set postfach2 = null, geaendert = now() where id = 1; end if;
+    update privat.mailsync set aktiv = exists (select 1 from vault.secrets v where v.name in ('mailsync_imap', 'mailsync_imap2')),
+      sperre_bis = null, geaendert = now() where id = 1;
   else
-    if sid is null then perform vault.create_secret(p_passwort, 'mailsync_imap', 'Strato-Postfach für den Mail-Abgleich (Server)');
+    if p_nr = 2 and coalesce(trim(p_postfach), '') = '' then raise exception 'Bitte die Adresse des zweiten Postfachs angeben'; end if;
+    if sid is null then perform vault.create_secret(p_passwort, sname, 'Strato-Postfach ' || p_nr || ' für den Mail-Abgleich (Server)');
     else perform vault.update_secret(sid, p_passwort); end if;
-    update privat.mailsync set aktiv = true, sperre_bis = null, geaendert = now(),
-      postfach = coalesce(nullif(lower(trim(p_postfach)), ''), postfach) where id = 1;
+    if p_nr = 2 then update privat.mailsync set postfach2 = lower(trim(p_postfach)) where id = 1;
+    else update privat.mailsync set postfach = coalesce(nullif(lower(trim(p_postfach)), ''), postfach) where id = 1; end if;
+    update privat.mailsync set aktiv = true, sperre_bis = null, geaendert = now() where id = 1;
   end if;
   return public.mailsync_status();
 end $$;
 create or replace function public.mailsync_start(p_geheim text) returns jsonb language plpgsql security definer set search_path = public, privat as $$
-declare m privat.mailsync; pw text; uid uuid;
+declare m privat.mailsync; pw text; pw2 text; uid uuid; konten jsonb := '[]'::jsonb;
 begin
   select * into m from privat.mailsync where id = 1 for update;
   if m.id is null or m.geheim is distinct from p_geheim then return jsonb_build_object('ok', false, 'grund', 'falsch'); end if;
   if not m.aktiv then return jsonb_build_object('ok', false, 'grund', 'nicht aktiv'); end if;
   if m.sperre_bis > now() then return jsonb_build_object('ok', false, 'grund', 'läuft bereits'); end if;
   select d.decrypted_secret into pw from vault.decrypted_secrets d where d.name = 'mailsync_imap';
-  if coalesce(pw, '') = '' then return jsonb_build_object('ok', false, 'grund', 'kein Passwort'); end if;
+  select d.decrypted_secret into pw2 from vault.decrypted_secrets d where d.name = 'mailsync_imap2';
+  if coalesce(pw, '') <> '' then konten := konten || jsonb_build_array(jsonb_build_object('nr', 1, 'postfach', m.postfach, 'passwort', pw)); end if;
+  if coalesce(pw2, '') <> '' and coalesce(m.postfach2, '') <> '' then konten := konten || jsonb_build_array(jsonb_build_object('nr', 2, 'postfach', m.postfach2, 'passwort', pw2)); end if;
+  if jsonb_array_length(konten) = 0 then return jsonb_build_object('ok', false, 'grund', 'kein Passwort'); end if;
   select r.user_id into uid from public.records r limit 1;
   update privat.mailsync set sperre_bis = now() + interval '5 minutes' where id = 1;
-  return jsonb_build_object('ok', true, 'postfach', m.postfach, 'passwort', pw, 'stand', m.stand, 'user_id', uid);
+  return jsonb_build_object('ok', true, 'postfach', m.postfach, 'passwort', pw, 'konten', konten, 'stand', m.stand, 'user_id', uid);
 end $$;
 create or replace function public.mailsync_ende(p_geheim text, p_stand jsonb) returns boolean language plpgsql security definer set search_path = public, privat as $$
 begin
@@ -622,11 +633,11 @@ begin
   return found;
 end $$;
 revoke all on function public.mailsync_status() from public, anon;
-revoke all on function public.mailsync_setzen(text, text) from public, anon;
+revoke all on function public.mailsync_setzen(text, text, int) from public, anon;
 revoke all on function public.mailsync_start(text) from public, anon, authenticated;
 revoke all on function public.mailsync_ende(text, jsonb) from public, anon, authenticated;
 grant execute on function public.mailsync_status() to authenticated;
-grant execute on function public.mailsync_setzen(text, text) to authenticated;
+grant execute on function public.mailsync_setzen(text, text, int) to authenticated;
 grant execute on function public.mailsync_start(text) to service_role;
 grant execute on function public.mailsync_ende(text, jsonb) to service_role;
 -- Auffangnetz: Website-Anfrage nur per Mail angekommen (lead-sync.js im Browser blockiert) → Telegram trotzdem
@@ -652,7 +663,7 @@ select cron.schedule('crm-mailsync', '*/3 * * * *', $c$
   from privat.mailsync m where m.id = 1 and m.aktiv
 $c$);`; };
 export async function mailsyncStatus() { if (!sb) throw new Error('Keine Cloud-Datenbank verbunden'); const { data, error } = await sb.rpc('mailsync_status'); if (error) throw error; return data; }
-export async function mailsyncSetzen(passwort, postfach) { if (!sb) throw new Error('Keine Cloud-Datenbank verbunden'); const { data, error } = await sb.rpc('mailsync_setzen', { p_passwort: passwort, p_postfach: postfach || null }); if (error) throw error; return data; }
+export async function mailsyncSetzen(passwort, postfach, nr = 1) { if (!sb) throw new Error('Keine Cloud-Datenbank verbunden'); const { data, error } = await sb.rpc('mailsync_setzen', { p_passwort: passwort, p_postfach: postfach || null, p_nr: nr }); if (error) throw error; return data; }
 export const SQL_URL = () => { const m = (cfg().url || '').match(/https:\/\/([^.]+)\.supabase\.co/); return m ? `https://supabase.com/dashboard/project/${m[1]}/sql/new` : 'https://supabase.com/dashboard'; };
 // Nur dieses Gerät abmelden. Ohne scope meldet supabase-js *global* ab und macht damit auch den
 // Zugang des Mail-Abgleichs auf dem Mac ungültig (refresh_token_not_found) – das passierte bei jedem Auto-Logout.

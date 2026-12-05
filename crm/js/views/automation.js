@@ -20,6 +20,11 @@ function mailCard() {
     <div class="grid" style="margin-top:12px"><label class="f"><span>Strato-Postfach</span><input id="mspf" autocomplete="off" spellcheck="false" placeholder="paul.keuerleber@keuerleber-immobilien.de"></label><label class="f"><span>Passwort des Postfachs</span><input id="mspw" type="password" autocomplete="off" placeholder="wird verschlüsselt gespeichert"></label></div>
     <div class="actions"><button type="button" class="btn primary" data-mson>Server-Abgleich aktivieren</button><button type="button" class="btn ghost" data-msoff hidden>Ausschalten</button></div>
     <p class="small" id="msmsg"></p>
+    <h3 style="margin:16px 0 6px">Zweites Postfach</h3>
+    <p class="muted small">Zum Beispiel info@keuerleber-immobilien.de. Mails aus beiden Postfächern landen zusammen im <a class="lnk" href="#/posteingang">Posteingang</a>; dort kannst du nach Postfach filtern. Übernommen werden Mails, die ab dem Einrichten ankommen.</p>
+    <div class="grid"><label class="f"><span>Adresse</span><input id="mspf2" autocomplete="off" spellcheck="false" placeholder="info@keuerleber-immobilien.de"></label><label class="f"><span>Passwort des Postfachs</span><input id="mspw2" type="password" autocomplete="off" placeholder="wird verschlüsselt gespeichert"></label></div>
+    <div class="actions"><button type="button" class="btn primary" data-mson2>Postfach hinzufügen</button><button type="button" class="btn ghost" data-msoff2 hidden>Entfernen</button></div>
+    <p class="small" id="msmsg2"></p>
     <div id="mssetup" hidden><p class="bad small">Einmalige Einrichtung fehlt noch:</p><ol class="steps"><li><a class="lnk" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor in Supabase öffnen</a></li><li><button type="button" class="btn" data-mssql>SQL kopieren</button> und dort einfügen, <b>Run</b> klicken</li><li>Edge Function <code>mailsync</code> bereitstellen (siehe crm/SETUP.md)</li></ol></div>
     <ul class="steps"><li><b>Anfragen</b> über ImmoScout24, Immowelt und Kleinanzeigen sowie Website-Mails, die nicht schon direkt ins CRM kamen → Kontakt anlegen, Vorgang in der Vertriebs-Pipeline, Aufgabe „Erstkontakt“. Terminwünsche landen als Termin „(angefragt)“ im Kalender.</li>
       <li><b>Mail von einem Kontakt</b> → Eintrag im Verlauf + Aufgabe „Antworten“.</li>
@@ -123,6 +128,12 @@ export function render(el) {
     q1('[data-msoff]').hidden = !st.aktiv;
     q1('[data-mson]').textContent = st.aktiv ? 'Passwort ändern' : 'Server-Abgleich aktivieren';
     if (st.aktiv && !q1('#msmsg').textContent) say('msmsg', '✓ Server-Abgleich aktiv – Passwort verschlüsselt hinterlegt.');
+    const zwei = !!(st.postfach2 && st.passwort2);
+    q1('#mspf2').value = st.postfach2 || '';
+    q1('[data-msoff2]').hidden = !zwei;
+    q1('[data-mson2]').textContent = zwei ? 'Passwort ändern' : 'Postfach hinzufügen';
+    if (zwei && !q1('#msmsg2').textContent) say('msmsg2', `✓ ${st.postfach2} wird mit abgeglichen.`);
+    if (!('postfach2' in st)) { const x = q1('#mssetup'); if (x) x.hidden = false; }
   };
   const msFehlt = e => /mailsync_(status|setzen)|PGRST202|42883|schema cache/i.test((e?.message || '') + (e?.code || ''));
   db.mailsyncStatus().then(msZeige).catch(e => { if (msFehlt(e)) { const x = q1('#mssetup'); if (x) x.hidden = false; } else say('msmsg', '⚠️ ' + e.message); });
@@ -137,6 +148,19 @@ export function render(el) {
     msZeige(st);
   }));
   q1('[data-msoff]')?.addEventListener('click', sicher('msmsg', async () => { const st = await db.mailsyncSetzen('', null); say('msmsg', 'Server-Abgleich ausgeschaltet, Passwort gelöscht.'); msZeige(st); }));
+  q1('[data-mson2]')?.addEventListener('click', sicher('msmsg2', async () => {
+    const pf = val('mspf2').toLowerCase(), pw = q1('#mspw2').value;
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(pf)) return say('msmsg2', 'Bitte die vollständige Adresse eingeben, z. B. info@keuerleber-immobilien.de.');
+    if (!pw) return say('msmsg2', 'Bitte das Passwort dieses Postfachs eingeben (wie bei Strato vergeben).');
+    say('msmsg2', 'Speichere …');
+    let st;
+    try { st = await db.mailsyncSetzen(pw, pf, 2); }
+    catch (e) { if (/mailsync_setzen|PGRST202|42883|schema cache|p_nr/i.test((e?.message || '') + (e?.code || ''))) { const x = q1('#mssetup'); if (x) x.hidden = false; return say('msmsg2', 'Dafür fehlt noch die einmalige Einrichtung (siehe oben: SQL kopieren und in Supabase ausführen).'); } throw e; }
+    q1('#mspw2').value = '';
+    say('msmsg2', `✓ Gespeichert. Ab dem nächsten Abgleich (spätestens in 3 Minuten) kommen neue Mails an ${pf} mit in den Posteingang.`);
+    msZeige(st);
+  }));
+  q1('[data-msoff2]')?.addEventListener('click', sicher('msmsg2', async () => { const st = await db.mailsyncSetzen('', null, 2); say('msmsg2', 'Zweites Postfach entfernt, Passwort gelöscht.'); msZeige(st); }));
   const msg = t => el.querySelector('#gmsg').textContent = t;
   const guard = f => async () => { try { msg('Bitte warten …'); await f(); } catch (e) { msg('Fehler: ' + e.message); } };
   el.querySelector('[data-gsave]').onclick = async () => { await db.saveSettings({ ...db.settings(), googleClientId: el.querySelector('#gid').value.trim() }); toast('Client-ID gespeichert'); };

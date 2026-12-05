@@ -1,4 +1,4 @@
-// Posteingang: Mails aus dem Strato-Postfach (Outlook), die der Mail-Abgleich auf dem Mac ins CRM legt.
+// Posteingang: Mails aus den Strato-Postfächern (z. B. paul.keuerleber@ und info@), die der Mail-Abgleich auf dem Server ins CRM legt – alle zusammen, filterbar nach Postfach.
 // Anfragen und Mails bekannter Kontakte ordnet der Abgleich selbst zu; hier landen vor allem unbekannte Absender.
 import * as db from '../db.js';
 import { html, raw, esc, fmtDT, toast, fullName, modal, sel, today, addDays, debounce } from '../util.js';
@@ -9,7 +9,11 @@ import * as ki from '../ki.js';
 
 const FILTERS = [['alle', 'Alle'], ['neu', 'Neu'], ['bearbeitet', 'Bearbeitet']];
 const TYP = { anfrage: ['Anfrage', '#5bbf8a'], kontakt: ['Kontakt', '#5fa8d3'], unbekannt: ['Unbekannt', '#e0a84a'] };
-let filter = 'alle', ordnerFilter = 'alle', suche = '', gewaehlt = '';
+let filter = 'alle', ordnerFilter = 'alle', postfachFilter = 'alle', suche = '', gewaehlt = '';
+// Postfach einer Mail: ältere Mails ohne Angabe stammen aus dem ersten Postfach
+const erstesPostfach = () => (db.get('sync', 'mailsync')?.postfaecher || [])[0] || String(db.get('sync', 'mailsync')?.postfach || '').split(',')[0].trim();
+const postfachVon = m => (m.postfach || erstesPostfach() || '').toLowerCase();
+const pfKurz = a => (a || '').split('@')[0];
 
 export const mails = () => db.all('mails') || [];
 // Portal-Anfragen (ohne-makler) stehen schon unter „Anfragen“ – sie zählen hier nicht mehr als „neu“
@@ -45,7 +49,7 @@ function lesen(m) {
     <h2 class="pe-betreff">${m.betreff || '(ohne Betreff)'}</h2>
     <div class="pe-von"><span class="pe-av" style="--k:${o ? o.farbe : '#888'}" aria-hidden="true">${ini(m)}</span>
       <div class="grow"><b>${m.vonName || m.vonAdresse}</b>${m.vonName ? html` <span class="muted small">${m.vonAdresse}</span>` : ''}
-        <div class="muted small">${fmtDT(m.datum)}${m.contactId ? html` · ${cLink(m.contactId)}` : ''}${istAnfrage(m) ? html` · <a class="lnk" href="#/anfragen">steht unter Anfragen →</a>` : ''}${o ? html` · <span class="pe-ord" style="--k:${o.farbe}">${o.name}</span>` : ''}</div>
+        <div class="muted small">${fmtDT(m.datum)}${m.postfach ? html` · an ${m.postfach}` : ''}${m.contactId ? html` · ${cLink(m.contactId)}` : ''}${istAnfrage(m) ? html` · <a class="lnk" href="#/anfragen">steht unter Anfragen →</a>` : ''}${o ? html` · <span class="pe-ord" style="--k:${o.farbe}">${o.name}</span>` : ''}</div>
         ${m.anhaenge?.length ? html`<div class="muted small">📎 ${m.anhaenge.join(', ')}</div>` : ''}</div></div>
     <div class="pe-akt">
       <a class="btn primary" href="${replyHref(m)}" data-a="reply">↩ Antworten</a>
@@ -91,7 +95,10 @@ export function render(el, arg) {
   const stat = { neu: istNeu, bearbeitet: m => !['neu', 'ignoriert', 'archiv'].includes(m.status) || (m.status === 'neu' && istAnfrage(m)), alle: () => true };
   const w = suche.toLowerCase().split(/\s+/).filter(Boolean);
   const passt = m => !w.length || w.every(x => [m.vonName, m.vonAdresse, m.betreff, m.text].join(' ').toLowerCase().includes(x));
-  const nachStatus = all.filter(stat[filter]).filter(passt);
+  const pfListe = [...new Set([...(db.get('sync', 'mailsync')?.postfaecher || []), ...all.map(postfachVon)].filter(Boolean).map(x => x.toLowerCase()))];
+  if (postfachFilter !== 'alle' && !pfListe.includes(postfachFilter)) postfachFilter = 'alle';
+  const pfZahl = a => all.filter(stat[filter]).filter(passt).filter(m => postfachVon(m) === a).length;
+  const nachStatus = all.filter(stat[filter]).filter(passt).filter(m => postfachFilter === 'alle' || postfachVon(m) === postfachFilter);
   const zahl = k => nachStatus.filter(m => (m.ordner || '') === k).length, unsortiert = nachStatus.filter(m => !m.ordner).length;
   if (ordnerFilter !== 'alle' && !zahl(ordnerFilter)) ordnerFilter = 'alle';
   const list = ordnerFilter === 'alle' ? nachStatus : nachStatus.filter(m => m.ordner === ordnerFilter);
@@ -107,6 +114,10 @@ export function render(el, arg) {
       <span class="muted small pe-sync">${st ? (st.error ? html`⚠️ ${st.error}` : html`abgeglichen ${fmtDT(st.lastOk || st.lastRun)}`) : 'Mail-Abgleich noch nicht eingerichtet'}</span></div>
     <div class="pe-body">
       <nav class="pe-ordner" aria-label="Ordner">
+        ${pfListe.length > 1 ? html`<p class="pe-nt">Postfächer</p>
+        <button type="button" class="${postfachFilter === 'alle' ? 'on' : ''}" data-pf="alle" title="Mails aus allen Postfächern zusammen"><span>⇆</span><b>Alle Postfächer</b><i>${all.filter(stat[filter]).filter(passt).length}</i></button>
+        ${pfListe.map(a => html`<button type="button" class="${postfachFilter === a ? 'on' : ''}" data-pf="${a}" title="${a}"><span>@</span><b>${pfKurz(a)}@</b><i>${pfZahl(a)}</i></button>`)}
+        <hr>` : ''}
         <button type="button" class="${ordnerFilter === 'alle' ? 'on' : ''}" data-o="alle"><span>✉</span><b>Alle E-Mails</b><i>${nachStatus.length}</i></button>
         <p class="pe-nt">Ordner</p>
         ${Object.entries(ORDNER).filter(([k]) => zahl(k) || ordnerFilter === k).map(([k, o]) => html`<button type="button" class="${ordnerFilter === k ? 'on' : ''}" data-o="${k}" title="${o.name}"><span class="kd" style="--k:${o.farbe}"></span><b>${o.name}</b><i>${zahl(k)}</i></button>`)}
@@ -119,7 +130,7 @@ export function render(el, arg) {
           ${filter === 'neu' && list.length > 1 ? html`<button type="button" class="btn ghost small" data-alle>Alle ${list.length} erledigen</button>` : ''}</div>
         <div class="pe-liste">${zeigen.length ? gruppen.map(([g, L]) => html`<div class="pe-tag">${g}</div><ul class="list mails">${L.map(m => { const o = m.ordner && ORDNER[m.ordner]; return html`<li data-m="${m.id}" class="${istNeu(m) ? 'unread' : 'gelesen'} ${sel && sel.id === m.id ? 'sel' : ''}">
             <span class="pe-av" style="--k:${o ? o.farbe : '#888'}" title="${o ? o.name : 'unsortiert'}" aria-hidden="true">${ini(m)}</span>
-            <div class="grow"><div class="pe-z1"><span class="ttl">${absender(m)}</span><time>${zeit(m.datum)}</time></div>
+            <div class="grow"><div class="pe-z1"><span class="ttl">${absender(m)}</span>${pfListe.length > 1 && postfachFilter === 'alle' ? html`<em class="pe-pf" title="an ${postfachVon(m)}">${pfKurz(postfachVon(m))}@</em>` : ''}<time>${zeit(m.datum)}</time></div>
               <div class="pe-z2">${m.typ === 'anfrage' ? `Anfrage über ${m.quelle || 'Website'}` : m.betreff || '(ohne Betreff)'}</div>
               <div class="pe-z3"><span class="sub">${snippet(m)}</span>${istAnfrage(m) ? html`<em class="pe-anf">Anfrage</em>` : ''}${filter === 'alle' && !istNeu(m) && !['ignoriert', 'archiv'].includes(m.status) ? html`<em class="pe-erl">✓ erledigt</em>` : ''}</div></div>
             ${istNeu(m) ? html`<button type="button" class="pe-ok" data-ok title="Erledigt" aria-label="${absender(m)}: als erledigt markieren">✓</button>` : ''}</li>`; })}</ul>`)
@@ -131,6 +142,7 @@ export function render(el, arg) {
   const inp = el.querySelector('#pe-suche'); inp.oninput = debounce(() => { suche = inp.value.trim(); render(el); }, 180); if (fokus) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
   el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filter = b.dataset.f; gewaehlt = ''; render(el); });
   el.querySelectorAll('[data-o]').forEach(b => b.onclick = () => { ordnerFilter = b.dataset.o; gewaehlt = ''; render(el); });
+  el.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { postfachFilter = b.dataset.pf; gewaehlt = ''; render(el); });
   el.querySelector('[data-sort]')?.addEventListener('click', async e => {
     const b = e.currentTarget; b.disabled = true; b.querySelector('b').textContent = 'sortiere …';
     try { const n = await sortieren({ nurNeue: false }); toast(n ? `${n} Mails sortiert${ki.hasKey() ? '' : ' (ohne KI-Schlüssel nur nach Stichwörtern)'}` : 'Alles schon sortiert'); }

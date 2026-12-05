@@ -13,7 +13,7 @@
 // der Aufruf ist durch einen Zufallswert in privat.mailsync geschützt (Header x-mailsync).
 // Keine Mail-Inhalte in Logs.
 
-const VERSION = "2.0 (Server)";
+const VERSION = "2.1 (Server, mehrere Postfächer)";
 const IMAP_HOST = Deno.env.get("MAILSYNC_IMAP_HOST") ?? "imap.strato.de";
 const IMAP_PORT = Number(Deno.env.get("MAILSYNC_IMAP_PORT") ?? "993");
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -259,6 +259,8 @@ type Mail = {
   key: string; folder: string; uid: number; message_id: string; datum: Date | null;
   von: string; von_name: string; von_adresse: string; antwort_an: string; antwort_name: string;
   an: string; cc: string; betreff: string; text: string; anhaenge: string[]; massenmail: boolean; automatisch: boolean;
+  /** Postfach, aus dem die Mail gelesen wurde (bei mehreren Postfächern) */
+  postfach?: string;
 };
 // Portal-Anfragen (ohne-makler.net): Im Nur-Text-Teil steht unter „Kontaktdaten des Interessenten“ nur der Name –
 // E-Mail und Telefon gibt es nur im HTML-Teil. Diese Zeilen werden in den Text übernommen (für CRM → Anfragen).
@@ -547,7 +549,10 @@ class Run {
   notes: string[] = [];
   /** Telegram-Texte für Website-Anfragen, die nicht über website_anfragen kamen (Auffangnetz) */
   pushes: string[] = [];
-  constructor(crm: Rec, public own: string, public stats: Rec, public spiegel: Spiegel) {
+  /** alle eigenen Adressen (Postfächer) – Mails von dort sind keine Eingänge, Empfänger dort keine Kontakte */
+  ownSet: Set<string>;
+  constructor(crm: Rec, public own: string, public stats: Rec, public spiegel: Spiegel, owns: string[] = []) {
+    this.ownSet = new Set([own, ...owns].map((x) => x.toLowerCase()));
     this.contacts = crm.contacts ?? []; this.tasks = crm.tasks ?? []; this.deals = crm.deals ?? []; this.props = crm.properties ?? [];
     this.mails = new Map((crm.mails ?? []).map((x: Rec) => [x.id, x])); this.acts = crm.activities ?? [];
     for (const c of this.contacts) for (const k of ["email", "email2"]) if (c[k]) { const e = String(c[k]).trim().toLowerCase(); if (!this.byEmail.has(e)) this.byEmail.set(e, c); }
@@ -570,7 +575,7 @@ class Run {
       ...old, id, richtung: "ein", messageId: m.message_id, vonName: m.von_name, vonAdresse: m.von_adresse,
       antwortAn: m.antwort_an !== m.von_adresse ? m.antwort_an : "", an: m.an.slice(0, 300), betreff: m.betreff.slice(0, 300),
       datum: isoUtc(m.datum), text: m.text.slice(0, 6000), anhaenge: m.anhaenge.slice(0, 20), status: old.status ?? status, typ,
-      contactId: contactId || old.contactId || "", quelle,
+      contactId: contactId || old.contactId || "", quelle, postfach: old.postfach || m.postfach || "",
     };
     this.mails.set(id, rec); this.put("mails", rec);
   }
@@ -584,7 +589,7 @@ class Run {
   }
 
   inbound(m: Mail) {
-    if (m.von_adresse === this.own) return;
+    if (this.ownSet.has(m.von_adresse)) return;
     this.stats.eingang = (this.stats.eingang ?? 0) + 1;
     const portal = portalOf(m.von_adresse) || portalOf(m.antwort_an || "");
     const form = formKind(m);
@@ -694,7 +699,7 @@ class Run {
   }
 
   outbound(m: Mail) {
-    const empf = [...new Set(getAddresses(m.an, m.cc))].filter((a) => a !== this.own).sort();
+    const empf = [...new Set(getAddresses(m.an, m.cc))].filter((a) => !this.ownSet.has(a)).sort();
     for (const addr of empf) {
       const c = this.byEmail.get(addr);
       if (c) {
@@ -757,9 +762,13 @@ export async function syncOnce(geheim: string, imapOpts: Rec = {}): Promise<Rec>
   if (!z?.ok) return { skipped: z?.grund ?? "nicht aktiv" };
   const stand: Rec = z.stand ?? {};
   const stats: Rec = stand.stats ?? (stand.stats = {});
-  const own = String(z.postfach).toLowerCase();
+  // Postfächer: neues Format „konten“ (mehrere), sonst das eine Postfach wie bisher
+  const konten: Rec[] = Array.isArray(z.konten) && z.konten.length ? z.konten : [{ nr: 1, postfach: z.postfach, passwort: z.passwort }];
+  const owns = konten.map((k) => String(k.postfach).toLowerCase());
+  const own = owns[0];
+  const fehler: string[] = [];
   const status = async (error = "", ok = true) => {
-    const rec: Rec = { id: "mailsync", lastRun: nowIso(), error, version: VERSION, stats, postfach: z.postfach, ort: "server" };
+    const rec: Rec = { id: "mailsync", lastRun: nowIso(), error, version: VERSION, stats, postfach: owns.join(", "), postfaecher: owns, ort: "server" };
     rec.lastOk = ok ? rec.lastRun : (stand.last_ok ?? "");
     if (ok) stand.last_ok = rec.lastOk;
     rec.created = rec.updated = nowIso();
@@ -767,29 +776,40 @@ export async function syncOnce(geheim: string, imapOpts: Rec = {}): Promise<Rec>
   };
   let summary = "";
   try {
-    let imap: Imap;
-    try {
-      imap = await Imap.connect(imapOpts);
-      await imap.login(z.postfach, z.passwort);
-    } catch (e) {
-      const msg = e instanceof ImapError ? e.message : `Mailserver nicht erreichbar (${(e as Error).message})`;
-      await status(msg, false);
-      return { error: msg };
+    let inbox: Mail[] = [], nachtrag: Mail[] = [], nachtragOk = false, angemeldet = 0;
+    const sent: Mail[] = [];
+    for (const k of konten) {
+      // Stand je Postfach: das erste wie bisher direkt im Stand, weitere unter „k<nr>“
+      const st: Rec = k.nr === 1 ? stand : (stand["k" + k.nr] ??= {});
+      const adr = String(k.postfach).toLowerCase();
+      let imap: Imap;
+      try {
+        imap = await Imap.connect(imapOpts);
+        await imap.login(k.postfach, k.passwort);
+      } catch (e) {
+        const msg = e instanceof ImapError ? e.message : `Mailserver nicht erreichbar (${(e as Error).message})`;
+        fehler.push(konten.length > 1 ? `${adr}: ${msg}` : msg);
+        continue;
+      }
+      angemeldet++;
+      try {
+        const [got, stIn] = await imap.fetchNew("INBOX", st.inbox ?? {}, MAX_PER_RUN);
+        for (const m of got) { m.postfach = adr; inbox.push(m); }
+        st.inbox = stIn;
+        const stSent: Rec = { ...(st.sent ?? {}) };
+        for (const folder of await imap.sentFolders()) {
+          const [g, s2] = await imap.fetchNew(folder, (st.sent ?? {})[folder] ?? {}, MAX_PER_RUN);
+          stSent[folder] = s2; for (const m of g) { m.postfach = adr; sent.push(m); }
+        }
+        st.sent = stSent;
+        // Einmalig: bereits abgeholte ohne-makler-Anfragen erneut lesen, um E-Mail/Telefon nachzutragen
+        if (k.nr === 1 && !stand.portalKontakt) {
+          try { nachtrag = await imap.fetchSearch("INBOX", 'SINCE 1-Sep-2026 FROM "anfragen.ohne-makler.net"', 60); nachtragOk = true; }
+          catch (e) { console.log("Portal-Nachtrag: " + (e as Error).message); }
+        }
+      } finally { await imap.logout(); }
     }
-    let inbox: Mail[] = [], stIn: Rec = {}, nachtrag: Mail[] = [], nachtragOk = false;
-    const sent: Mail[] = [], stSent: Rec = { ...(stand.sent ?? {}) };
-    try {
-      [inbox, stIn] = await imap.fetchNew("INBOX", stand.inbox ?? {}, MAX_PER_RUN);
-      for (const folder of await imap.sentFolders()) {
-        const [got, st] = await imap.fetchNew(folder, (stand.sent ?? {})[folder] ?? {}, MAX_PER_RUN);
-        stSent[folder] = st; sent.push(...got);
-      }
-      // Einmalig: bereits abgeholte ohne-makler-Anfragen erneut lesen, um E-Mail/Telefon nachzutragen
-      if (!stand.portalKontakt) {
-        try { nachtrag = await imap.fetchSearch("INBOX", 'SINCE 1-Sep-2026 FROM "anfragen.ohne-makler.net"', 60); nachtragOk = true; }
-        catch (e) { console.log("Portal-Nachtrag: " + (e as Error).message); }
-      }
-    } finally { await imap.logout(); }
+    if (!angemeldet) { await status(fehler.join(" · "), false); return { error: fehler.join(" · ") }; }
     if (!stand.portalKontakt && nachtragOk) {
       try {
         const vorhanden = new Map<string, Rec>(((await load(["mails"])).mails ?? []).map((x: Rec) => [x.id, x]));
@@ -809,7 +829,7 @@ export async function syncOnce(geheim: string, imapOpts: Rec = {}): Promise<Rec>
       const crm = await load(["contacts", "tasks", "deals", "properties", "mails"]);
       crm.activities = (await load(["activities"], `&data->>datum=gte.${encodeURIComponent(new Date(oldest - 4 * 3600_000).toISOString())}`)).activities;
       const spiegel = inbox.some((m) => formKind(m)) ? await spiegelLaden() : [];
-      const run = new Run(crm, own, stats, spiegel);
+      const run = new Run(crm, own, stats, spiegel, owns);
       const seen = new Set<string>(stand.seen ?? []);
       for (const m of inbox) {
         if (seen.has(m.key)) continue;
@@ -829,9 +849,8 @@ export async function syncOnce(geheim: string, imapOpts: Rec = {}): Promise<Rec>
       stand.seen = [...seen].slice(-800);
       summary = `${inbox.length} neu im Eingang, ${sent.length} gesendet, ${run.changes.size} Änderungen im CRM`;
     }
-    stand.inbox = stIn; stand.sent = stSent;
-    await status();
-    return { ok: true, summary, eingang: inbox.length, gesendet: sent.length };
+    await status(fehler.join(" · "), true);
+    return { ok: true, summary, eingang: inbox.length, gesendet: sent.length, fehler };
   } catch (e) {
     const msg = (e as Error).message;
     console.log("Fehler: " + msg);

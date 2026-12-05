@@ -97,3 +97,4 @@
   .pe-reiter{padding:4px 4px 0}
   .modal .pe-mehr-m{position:static;box-shadow:none;margin-top:8px}.modal .pe-mehr{margin-left:0;flex:1 1 100%}
 }
+.pe-z1 em.pe-pf{flex:0 0 auto;font-style:normal;font-size:10.5px;color:var(--gold);border:1px solid rgba(201,169,110,.35);border-radius:99px;padding:0 6px;line-height:16px}
