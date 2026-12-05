@@ -4,7 +4,7 @@ import * as db from './db.js';
 
 const LIVE = 'https://keuerleber-immobilien.de';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const daten = () => { const S = db.settings(); return { an: true, tel: '+49 151 67692176', ig: '', li: '', extra: '', name: S.inhaber || 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK) · Vertrieb Kapitalanlagen', email: 'paul.keuerleber@keuerleber-immobilien.de', ...(S.signatur || {}) }; };
+export const daten = () => { const S = db.settings(); return { an: true, tel: '+49 151 67692176', ig: '', li: '', extra: '', name: S.inhaber || 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK) · Vertrieb Kapitalanlagen', email: 'info@keuerleber-immobilien.de', ...(S.signatur || {}) }; };
 export const speichern = patch => db.saveSettings({ ...db.settings(), signatur: { ...(db.settings().signatur || {}), ...patch } });
 
 export function html(d = daten()) {

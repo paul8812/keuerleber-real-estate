@@ -10,7 +10,7 @@ import { haptik } from '../haptik.js';
 
 const BASIS = new URL('../../expose/', import.meta.url).href;
 export const STANDARD = {
-  kontakt: { name: 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK) · Keuerleber Immobilien', adresse: 'Hauptstraße 12 · 95145 Oberkotzau', telefon: '0151 67692176', email: 'paul.keuerleber@keuerleber-immobilien.de', web: 'keuerleber-immobilien.de' },
+  kontakt: { name: 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK) · Keuerleber Immobilien', adresse: 'Hauptstraße 12 · 95145 Oberkotzau', telefon: '0151 67692176', email: 'info@keuerleber-immobilien.de', web: 'keuerleber-immobilien.de' },
   annahmen: { ek_quote: 20, zins: 4.6, tilgung: 1, nebenkosten: 5.5, steuersatz: 42, gebaeudeanteil: 75, afa_standard: 2, rundung: 100 },
   disclaimer_kurz: 'Alle Angaben nach Unterlagen des Verkäufers, ohne Gewähr. Kalkulation ist ein unverbindliches Rechenbeispiel und keine Zusicherung.',
   disclaimer_lang: 'Alle Angaben beruhen auf Unterlagen des Verkäufers und wurden nach bestem Wissen zusammengestellt; eine Haftung für Vollständigkeit und Richtigkeit ist ausgeschlossen. Die Kalkulation ist ein unverbindliches Rechenbeispiel und keine Zusicherung. Sie ersetzt keine Steuer-, Rechts- oder Anlageberatung. Zwischenverkauf und Irrtum vorbehalten. Für Käufer fällt keine Provision an.',
