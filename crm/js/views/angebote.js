@@ -61,7 +61,7 @@ async function bild(p, k) {
 const standardBilder = p => { const Q = bildQuellen(p), fotos = Q.filter(q => !q.plan), plan = Q.find(q => q.plan); return [...fotos.slice(0, plan ? 5 : 6), ...(plan ? [plan] : [])].map(q => q.k); };
 
 // ---------------------------------------------------------------- Angebot ↔ Daten für die Ansicht
-const absender = () => { const S = db.settings(); return { name: S.inhaber || 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK)', adresse: [S.strasse || 'Hauptstraße 12', [S.plz || '95145', S.ort || 'Oberkotzau'].join(' ')].join(' · '), tel: S.tel || '0151 67692176', email: S.email || 'paul.keuerleber@keuerleber-immobilien.de' }; };
+const absender = () => { const S = db.settings(); return { name: S.inhaber || 'Paul Keuerleber', titel: 'Immobilienkaufmann (IHK)', adresse: [S.strasse || 'Hauptstraße 12', [S.plz || '95145', S.ort || 'Oberkotzau'].join(' ')].join(' · '), tel: S.tel || '0151 67692176', email: S.email || 'info@keuerleber-immobilien.de' }; };
 /** vollständige Daten für angebot.js (mit geladenen Bildern, wenn mitBildern) */
 async function daten(a, mitBildern = true) {
   const objs = [];
