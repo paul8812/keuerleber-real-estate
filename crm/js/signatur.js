@@ -32,7 +32,7 @@ export function html(d = daten()) {
     `<tr><td ${lab}>A</td><td ${val}>Hauptstraße 12 &middot; 95145 Oberkotzau</td></tr>` +
     `</table></td></tr></table></td></tr>` +
     `<tr><td style="padding:4px 0 10px 0;"><table cellpadding="0" cellspacing="0" border="0"><tr>${iconRow}</tr></table></td></tr>` +
-    `<tr><td style="${F}font-size:12px;font-style:italic;color:${G};padding:0 0 ${extra ? '2' : '10'}px 0;">Kernsanierte Eigentumswohnungen in Hof &amp; Oberfranken &middot; Beratung kostenfrei</td></tr>` +
+    `<tr><td style="${F}font-size:12px;font-style:italic;color:${G};padding:0 0 ${extra ? '2' : '10'}px 0;">Immobilien als Kapitalanlage &amp; Altersvorsorge in Hof &amp; Oberfranken &middot; Beratung kostenfrei</td></tr>` +
     (extra ? `<tr><td style="${F}font-size:12px;color:${M};padding:0 0 10px 0;">${esc(extra)}</td></tr>` : '') +
     `<tr><td style="${F}font-size:11px;color:#8a8378;line-height:1.5;padding:8px 0 0 0;border-top:1px solid #eee7d6;">Keuerleber Immobilien &middot; Inhaber: Paul Keuerleber &middot; Hauptstraße 12 &middot; 95145 Oberkotzau<br>Diese E-Mail kann vertrauliche Informationen enthalten. Wenn Sie nicht der richtige Adressat sind, informieren Sie mich bitte und löschen Sie die Nachricht.</td></tr>` +
     `</table>`;
@@ -40,7 +40,7 @@ export function html(d = daten()) {
 /** Dieselbe Signatur als reiner Text (für Mail-Programme ohne HTML-Anzeige) */
 export function text(d = daten()) {
   return ['Mit freundlichen Grüßen', '', d.name, d.titel, '', 'T ' + (d.tel || '+49 151 67692176'), 'E ' + d.email, 'W keuerleber-immobilien.de', 'A Hauptstraße 12 · 95145 Oberkotzau', '',
-    'Kernsanierte Eigentumswohnungen in Hof & Oberfranken · Beratung kostenfrei', ...(d.extra ? [d.extra] : []), '', 'Keuerleber Immobilien · Inhaber: Paul Keuerleber · Hauptstraße 12 · 95145 Oberkotzau'].join('\n');
+    'Immobilien als Kapitalanlage & Altersvorsorge in Hof & Oberfranken · Beratung kostenfrei', ...(d.extra ? [d.extra] : []), '', 'Keuerleber Immobilien · Inhaber: Paul Keuerleber · Hauptstraße 12 · 95145 Oberkotzau'].join('\n');
 }
 /** Grußformel am Ende entfernen (die Signatur bringt ihre eigene mit) – nur wenn danach höchstens ein paar kurze Zeilen stehen */
 export function ohneGruss(t) {
