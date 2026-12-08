@@ -1769,45 +1769,103 @@ html.no-intro #kp-intro{display:none!important}
 .mv-anz-werte span:first-child b{color:var(--cu-light);}
 .mv-anz-mehr{margin-top:12px;font-size:13.5px;font-weight:600;color:var(--cu-light);}
 .mv-anz-mehr::after{content:" →";}
-.mv-det{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.82);}
-.mv-det.offen{display:flex;}
-.mv-det-box{position:relative;display:grid;grid-template-columns:1.25fr 1fr;width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;background:#0f0f0f;border:1px solid rgba(201,169,110,0.3);}
-.mv-det-gal{position:relative;background:#080808;min-height:340px;}
-.mv-det-gal{overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
-.mv-det-gal img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .18s ease;pointer-events:none;-webkit-user-drag:none;}
-.mv-det-gal img.an{opacity:1;}
-.mv-det-pf{touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 0 3px;}
-.mv-det-nr{z-index:2;pointer-events:none;}
-.mv-det-pf{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;}
-.mv-det-zur{left:12px;} .mv-det-vor{right:12px;}
-.mv-det-nr{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,0.65);color:#fff;}
-.mv-det-inhalt{padding:30px 30px 28px;display:flex;flex-direction:column;gap:16px;}
-.mv-det-inhalt h3{margin:0;font-size:23px;line-height:1.25;font-weight:600;color:var(--offwhite);padding-right:36px;}
-.mv-det-ort{margin:-10px 0 0;font-size:13.5px;color:var(--gray-mid);}
-.mv-det-liste{margin:0;display:grid;grid-template-columns:auto 1fr;}
-.mv-det-liste dt,.mv-det-liste dd{margin:0;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;}
-.mv-det-liste dt{color:var(--gray-mid);padding-right:22px;}
-.mv-det-liste dd{color:var(--offwhite);font-weight:600;text-align:right;}
-.mv-det-kopf{margin:0 0 -6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cu-light);}
-.mv-det-aus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;}
-.mv-det-aus li{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,169,110,0.3);color:var(--offwhite);}
-.mv-det-energie{margin:0;font-size:12.5px;line-height:1.55;color:var(--gray-light);}
-.mv-det-form{display:flex;flex-direction:column;gap:9px;margin-top:4px;padding-top:16px;border-top:1px solid rgba(201,169,110,0.25);}
-.mv-det-form .mv-det-kopf{margin:0 0 2px;}
-.mv-det-form input[type=text],.mv-det-form input[type=tel],.mv-det-form input[type=email],.mv-det-form textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,0.04);border:1px solid rgba(201,169,110,0.2);border-radius:11px;padding:12px 14px;font-size:16px;color:var(--offwhite);font-family:inherit;outline:none;}
-.mv-det-form input:focus,.mv-det-form textarea:focus{border-color:rgba(201,169,110,0.6);}
+.mv-det{position:fixed;inset:0;z-index:9999;display:none;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:28px 20px 40px;background:rgba(4,4,4,0.93);overflow-x:hidden;}
+.mv-det.offen{display:block;}
+.mv-det-box:focus,.mv-det-box:focus-visible{outline:none !important;box-shadow:0 40px 120px rgba(0,0,0,0.6) !important;}
+.mv-det-box{position:relative;width:min(1120px,100%);margin:0 auto;border-radius:22px;overflow:hidden;background:#0c0c0c;border:1px solid rgba(201,169,110,0.22);box-shadow:0 40px 120px rgba(0,0,0,0.6);}
+.mv-det-zu{position:fixed;top:18px;right:18px;z-index:5;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.22);background:rgba(12,12,12,0.82);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:border-color .2s,background-color .2s;}
+.mv-det-zu:hover{border-color:var(--cu-light);background:#141414;}
+.mv-det-zu svg{width:18px;height:18px;}
+.mv-det-buehne{position:relative;aspect-ratio:16/9;max-height:64vh;width:100%;overflow:hidden;background:#060606;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+.mv-det-hg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(34px) brightness(0.42) saturate(0.9);transition:background-image .25s ease;}
+.mv-det-buehne img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .2s ease;pointer-events:none;-webkit-user-drag:none;}
+.mv-det-buehne img.an{opacity:1;}
+.mv-det-badge{position:absolute;left:20px;top:20px;z-index:2;font-size:12.5px;font-weight:600;line-height:1;padding:9px 14px;border-radius:999px;background:var(--cu-light);color:#141414;}
+.mv-det-pf{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,0.28);background:rgba(10,10,10,0.6);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color .2s,border-color .2s;}
+.mv-det-pf:hover{background:rgba(10,10,10,0.85);border-color:var(--cu-light);}
+.mv-det-pf svg{width:18px;height:18px;}
+.mv-det-zur{left:18px;} .mv-det-vor{right:18px;}
+.mv-det-nr{position:absolute;right:20px;bottom:18px;z-index:2;pointer-events:none;font-size:12.5px;font-variant-numeric:tabular-nums;padding:6px 12px;border-radius:999px;background:rgba(10,10,10,0.7);color:#fff;}
+.mv-det-daumen{display:flex;gap:8px;padding:12px 20px;overflow-x:auto;scrollbar-width:none;background:#090909;border-bottom:1px solid rgba(255,255,255,0.06);}
+.mv-det-daumen::-webkit-scrollbar{display:none;}
+.mv-det-d{flex:none;width:92px;height:64px;padding:0;border-radius:9px;overflow:hidden;border:1.5px solid transparent;background:#111;cursor:pointer;opacity:0.5;transition:opacity .2s,border-color .2s;}
+.mv-det-d img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;}
+.mv-det-d:hover{opacity:0.85;}
+.mv-det-d.an{opacity:1;border-color:var(--cu-light);}
+.mv-det-koerper{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:48px;padding:40px 44px 46px;align-items:start;}
+.mv-det-label{margin:0 0 10px;font-size:12px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--cu);}
+.mv-det-haupt h3{margin:0;font-family:var(--f-serif);font-weight:600;font-size:44px;line-height:1.05;letter-spacing:-.01em;color:var(--offwhite);text-wrap:balance;}
+.mv-det-haupt h3 em,.mv-det-anfrage h4 em{font-style:italic;font-weight:500;color:var(--cu-light);}
+.mv-det-ort{margin:10px 0 0;font-size:15.5px;color:var(--gray-mid);}
+.mv-det-fakten{display:grid;grid-template-columns:repeat(4,1fr);margin:30px 0 0;border-top:1px solid rgba(255,255,255,0.1);border-bottom:1px solid rgba(255,255,255,0.1);}
+.mv-det-fakten div{padding:20px 0 18px 22px;border-left:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;gap:4px;}
+.mv-det-fakten div:first-child{padding-left:0;border-left:0;}
+.mv-det-fakten b{font-family:var(--f-serif);font-weight:600;font-size:34px;line-height:1;font-variant-numeric:lining-nums;color:var(--offwhite);white-space:nowrap;}
+.mv-det-fakten div:first-child b{color:var(--cu-light);}
+.mv-det-fakten span{font-size:13px;color:var(--gray-mid);}
+.mv-det-karten{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:34px;}
+.mv-det-haupt h4{margin:0 0 6px;font-family:var(--f-serif);font-weight:600;font-size:25px;line-height:1.15;color:var(--offwhite);}
+.mv-det-karten dl{margin:0;}
+.mv-det-karten dl div{display:flex;justify-content:space-between;align-items:baseline;gap:18px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:15px;}
+.mv-det-karten dt{color:var(--gray-mid);white-space:nowrap;}
+.mv-det-karten dd{margin:0;text-align:right;font-weight:500;color:var(--offwhite);}
+.mv-det-karten dd small{display:block;font-size:12.5px;font-weight:400;color:var(--gray-mid);margin-top:2px;}
+.mv-det-abschnitt{margin-top:36px;}
+.mv-det-aus{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;}
+.mv-det-aus li{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--offwhite);}
+.mv-det-aus svg{flex:none;width:26px;height:26px;padding:5px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(201,169,110,0.4);color:var(--cu-light);}
+.mv-det-energie{margin:14px 0 0;display:grid;grid-template-columns:repeat(5,auto);justify-content:space-between;gap:16px 24px;padding:18px 22px;border-radius:14px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);}
+.mv-det-energie dt{font-size:12.5px;color:var(--gray-mid);margin-bottom:4px;}
+.mv-det-energie dd{margin:0;font-size:15px;font-weight:500;color:var(--offwhite);white-space:nowrap;}
+.mv-det-entext{margin:10px 0 0;font-size:15px;line-height:1.6;color:#b9b4ac;}
+.mv-det-anfrage{position:sticky;top:8px;padding:28px 26px 24px;border-radius:18px;background:linear-gradient(180deg,rgba(201,169,110,0.1),rgba(201,169,110,0.025));border:1px solid rgba(201,169,110,0.32);scroll-margin-top:16px;}
+.mv-det-anfrage h4{margin:0;font-family:var(--f-serif);font-weight:600;font-size:30px;line-height:1.1;color:var(--offwhite);}
+.mv-det-kurz{margin:8px 0 18px;font-size:14px;color:#b9b4ac;}
+.mv-det-form{display:flex;flex-direction:column;gap:10px;}
+.mv-det-form input[type=text],.mv-det-form input[type=tel],.mv-det-form input[type=email],.mv-det-form textarea{width:100%;box-sizing:border-box;background:rgba(8,8,8,0.6);border:1px solid rgba(255,255,255,0.12);border-radius:11px;padding:13px 15px;font-size:16px;color:var(--offwhite);font-family:inherit;outline:none;transition:border-color .2s;}
+.mv-det-form input:focus,.mv-det-form textarea:focus{border-color:var(--cu-light);}
 .mv-det-form input::placeholder,.mv-det-form textarea::placeholder{color:#8a8a8a;}
-.mv-det-form textarea{resize:none;height:74px;}
-.mv-det-ds{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.5;color:var(--gray-light);}
-.mv-det-ds input{margin-top:2px;flex:none;width:16px;height:16px;accent-color:#c9a96e;}
-.mv-det-ds a,.mv-det-hinweis a{color:var(--cu-light);}
-.mv-det-hinweis{margin:0;font-size:12.5px;line-height:1.5;min-height:0;}
+.mv-det-form textarea{resize:none;height:84px;}
+.mv-det-ds{display:flex;align-items:flex-start;gap:10px;margin:4px 0 2px;font-size:12.5px;line-height:1.5;color:#a8a39b;}
+.mv-det-ds input{margin-top:2px;flex:none;width:17px;height:17px;accent-color:#c9a96e;}
+.mv-det-ds a,.mv-det-hinweis a,.mv-det-tel a{color:var(--cu-light);}
+.mv-det-btn{width:100%;margin-top:4px;}
+.mv-det-hinweis{margin:0;font-size:13px;line-height:1.5;}
 .mv-det-hinweis:empty{display:none;}
-.mv-det-danke{margin:0;font-size:14.5px;line-height:1.6;color:var(--offwhite);}
-.mv-det-zu{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.55);color:#fff;font-size:21px;line-height:1;cursor:pointer;}
+.mv-det-danke{margin:0;font-size:15px;line-height:1.6;color:var(--offwhite);}
+.mv-det-danke b{display:block;font-family:var(--f-serif);font-size:24px;font-weight:600;color:var(--cu-light);margin-bottom:6px;}
+.mv-det-tel{margin:18px 0 0;padding-top:16px;border-top:1px solid rgba(201,169,110,0.2);font-size:14px;color:#b9b4ac;text-align:center;}
+.mv-det-tel a{font-weight:600;text-decoration:none;white-space:nowrap;}
+.mv-det-leiste{display:none;}
+@media(max-width:940px){
+  .mv-det{padding:0;background:#0c0c0c;}
+  .mv-det-box{width:100%;border:0;border-radius:0;box-shadow:none;padding-bottom:84px;}
+  .mv-det-zu{top:12px;right:12px;width:42px;height:42px;}
+  .mv-det-buehne{aspect-ratio:4/3;max-height:none;}
+  .mv-det-pf{width:42px;height:42px;} .mv-det-zur{left:10px;} .mv-det-vor{right:10px;}
+  .mv-det-badge{left:12px;top:14px;font-size:12px;padding:8px 12px;}
+  .mv-det-nr{right:12px;bottom:12px;}
+  .mv-det-daumen{padding:10px 14px;gap:7px;}
+  .mv-det-d{width:74px;height:54px;}
+  .mv-det-koerper{grid-template-columns:1fr;gap:34px;padding:26px 20px 30px;}
+  .mv-det-haupt h3{font-size:34px;}
+  .mv-det-fakten{grid-template-columns:1fr 1fr;margin-top:24px;}
+  .mv-det-fakten div{padding:16px 0 14px 18px;}
+  .mv-det-fakten div:nth-child(odd){padding-left:0;border-left:0;}
+  .mv-det-fakten div:nth-child(n+3){border-top:1px solid rgba(255,255,255,0.1);}
+  .mv-det-fakten b{font-size:30px;}
+  .mv-det-karten{grid-template-columns:1fr;gap:30px;margin-top:30px;}
+  .mv-det-abschnitt{margin-top:30px;}
+  .mv-det-energie{grid-template-columns:1fr 1fr;justify-content:stretch;padding:16px 18px;}
+  .mv-det-anfrage{position:static;padding:24px 20px 20px;}
+  .mv-det-leiste{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:rgba(10,10,10,0.94);border-top:1px solid rgba(201,169,110,0.28);transition:transform .25s ease;}
+  .mv-det-leiste.weg{transform:translateY(110%);}
+  .mv-det-leiste span{font-size:14px;color:#b9b4ac;white-space:nowrap;}
+  .mv-det-leiste b{font-family:var(--f-serif);font-size:24px;font-weight:600;color:var(--cu-light);margin-right:2px;}
+  .mv-det-leiste .btn-cu{padding:12px 26px;font-size:15px;flex:none;width:auto;min-width:0;max-width:none;margin:0;}
+}
+@media(max-width:420px){ .mv-det-aus{grid-template-columns:1fr;} .mv-det-haupt h3{font-size:31px;} }
 @media(max-width:1180px){ .mv-grid:has(.mv-anz){grid-template-columns:repeat(2,1fr);} }
-@media(min-width:761px){ .mv-det-gal{position:sticky;top:0;align-self:start;height:min(calc(100vh - 42px),680px);min-height:0;} }
-@media(max-width:760px){ .mv-det{padding:10px;} .mv-det-box{display:block;max-height:calc(100dvh - 20px);} .mv-det-gal{min-height:0;aspect-ratio:4/3;} .mv-det-inhalt{padding:20px 18px 22px;} .mv-det-inhalt h3{font-size:20px;padding-right:0;} }
 @media(max-width:600px){ .mv-grid:has(.mv-anz){grid-template-columns:1fr;} }
 
 @media(max-width:900px){
@@ -6287,7 +6345,7 @@ window.kreMietobjekte = function(){
   if (typeof window.kreReveal === 'function') window.kreReveal(grid);
 };
 
-  var MIET = {"w93": {"t": "3 Zimmer mit Einbauküche", "ort": "Hof · 2. Obergeschoss", "rows": [["Kaltmiete", "650 €"], ["Nebenkosten", "250 € (ohne Heizkosten)"], ["Kaution", "1.300 €"], ["Wohnfläche", "93 m²"], ["Zimmer", "3"], ["Etage", "2. Obergeschoss"], ["Verfügbar", "nach Vereinbarung"]], "aus": ["Einbauküche", "Vollbad mit Wanne", "Garten", "Keller"], "e": "Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904", "b": "3 Zimmer, 93 m², 650 € kalt (2. OG)", "imgs": ["/objektbilder/miete/miete-hof-93qm-04.jpg", "/objektbilder/miete/miete-hof-93qm-01.jpg", "/objektbilder/miete/miete-hof-93qm-02.jpg", "/objektbilder/miete/miete-hof-93qm-03.jpg", "/objektbilder/miete/miete-hof-93qm-05.jpg", "/objektbilder/miete/miete-hof-93qm-06.jpg", "/objektbilder/miete/miete-hof-93qm-07.jpg", "/objektbilder/miete/miete-hof-93qm-08.jpg", "/objektbilder/miete/miete-hof-93qm-09.jpg", "/objektbilder/miete/miete-hof-93qm-10.jpg", "/objektbilder/miete/miete-hof-93qm-11.jpg"]}, "w74": {"t": "3 Zimmer mit Balkon", "ort": "Hof · 3. Obergeschoss", "rows": [["Kaltmiete", "645 €"], ["Nebenkosten", "175 €"], ["Kaution", "2,5 Kaltmieten"], ["Wohnfläche", "74 m²"], ["Zimmer", "3"], ["Etage", "3. Obergeschoss"]], "aus": ["Einbauküche", "Duschbad mit Fenster", "Balkon", "Einbauschränke im Flur"], "e": "Der Energieausweis liegt zur Besichtigung vor.", "b": "3 Zimmer mit Balkon, 74 m², 645 € kalt (3. OG)", "imgs": ["/objektbilder/miete/miete-hof-74qm-03.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-01.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-02.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-04.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-05.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-06.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-07.jpg?v=3"]}, "w71": {"t": "Sanierte 3 Zimmer mit Balkon", "ort": "Hof · 3. Obergeschoss", "rows": [["Kaltmiete", "780 €"], ["Nebenkosten", "210 € (inkl. Heizung)"], ["Kaution", "1.950 €"], ["Wohnfläche", "71 m²"], ["Zimmer", "3"], ["Etage", "3. Obergeschoss"], ["Zustand", "Erstbezug nach Sanierung"]], "aus": ["Neue Einbauküche", "Duschbad", "Balkon"], "e": "Verbrauchsausweis · 139,6 kWh/(m²a) · Klasse E · Öl · Baujahr 1960", "b": "3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)", "imgs": ["/objektbilder/miete/miete-hof-71qm-01.jpg", "/objektbilder/miete/miete-hof-71qm-05.jpg", "/objektbilder/miete/miete-hof-71qm-02.jpg", "/objektbilder/miete/miete-hof-71qm-03.jpg", "/objektbilder/miete/miete-hof-71qm-04.jpg", "/objektbilder/miete/miete-hof-71qm-06.jpg", "/objektbilder/miete/miete-hof-71qm-07.jpg"]}, "w95": {"t": "3 Zimmer im Dachgeschoss", "ort": "Hof · Innenstadt", "rows": [["Kaltmiete", "900 €"], ["Nebenkosten", "200 €"], ["Kaution", "2.250 €"], ["Wohnfläche", "95 m²"], ["Zimmer", "3"], ["Etage", "3. Obergeschoss (Dachgeschoss)"], ["Verfügbar", "ab 01.02.2027"], ["Zustand", "2023 renoviert"]], "aus": ["Einbauküche", "Keller"], "e": "Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904", "b": "3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)", "imgs": ["/objektbilder/miete/miete-hof-95qm-01.jpg", "/objektbilder/miete/miete-hof-95qm-04.jpg", "/objektbilder/miete/miete-hof-95qm-02.jpg", "/objektbilder/miete/miete-hof-95qm-03.jpg", "/objektbilder/miete/miete-hof-95qm-05.jpg", "/objektbilder/miete/miete-hof-95qm-06.jpg", "/objektbilder/miete/miete-hof-95qm-07.jpg", "/objektbilder/miete/miete-hof-95qm-08.jpg", "/objektbilder/miete/miete-hof-95qm-09.jpg"]}};
+  var MIET = {"w93": {"t": "3 Zimmer", "t2": "mit Einbauküche", "ort": "Hof · 2. Obergeschoss", "badge": "", "fakten": [["650 €", "Kaltmiete"], ["250 €", "Nebenkosten"], ["93 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "650 €"], ["Nebenkosten", "250 €", "ohne Heizkosten"], ["Kaution", "1.300 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "2. Obergeschoss"], ["Verfügbar", "nach Vereinbarung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 93 m² · 650 € kalt", "imgs": ["/objektbilder/miete/miete-hof-93qm-04.jpg", "/objektbilder/miete/miete-hof-93qm-01.jpg", "/objektbilder/miete/miete-hof-93qm-02.jpg", "/objektbilder/miete/miete-hof-93qm-03.jpg", "/objektbilder/miete/miete-hof-93qm-05.jpg", "/objektbilder/miete/miete-hof-93qm-06.jpg", "/objektbilder/miete/miete-hof-93qm-07.jpg", "/objektbilder/miete/miete-hof-93qm-08.jpg", "/objektbilder/miete/miete-hof-93qm-09.jpg", "/objektbilder/miete/miete-hof-93qm-10.jpg", "/objektbilder/miete/miete-hof-93qm-11.jpg"], "aus": ["Einbauküche", "Vollbad mit Wanne", "Garten", "Keller"], "b": "3 Zimmer, 93 m², 650 € kalt (2. OG)"}, "w74": {"t": "3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "", "fakten": [["645 €", "Kaltmiete"], ["175 €", "Nebenkosten"], ["74 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "645 €"], ["Nebenkosten", "175 €"], ["Kaution", "2,5 Kaltmieten"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"]], "en": null, "enText": "Der Energieausweis liegt zur Besichtigung vor.", "kurz": "3 Zimmer · 74 m² · 645 € kalt", "imgs": ["/objektbilder/miete/miete-hof-74qm-03.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-01.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-02.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-04.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-05.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-06.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-07.jpg?v=3"], "aus": ["Einbauküche", "Duschbad mit Fenster", "Balkon", "Einbauschränke im Flur"], "b": "3 Zimmer mit Balkon, 74 m², 645 € kalt (3. OG)"}, "w71": {"t": "Sanierte 3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "Erstbezug nach Sanierung", "fakten": [["780 €", "Kaltmiete"], ["210 €", "Nebenkosten"], ["71 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "780 €"], ["Nebenkosten", "210 €", "inkl. Heizung"], ["Kaution", "1.950 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"], ["Zustand", "Erstbezug nach Sanierung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "139,6 kWh/(m²a)"], ["Klasse", "E"], ["Energieträger", "Öl"], ["Baujahr", "1960"]], "kurz": "3 Zimmer · 71 m² · 780 € kalt", "imgs": ["/objektbilder/miete/miete-hof-71qm-01.jpg", "/objektbilder/miete/miete-hof-71qm-05.jpg", "/objektbilder/miete/miete-hof-71qm-02.jpg", "/objektbilder/miete/miete-hof-71qm-03.jpg", "/objektbilder/miete/miete-hof-71qm-04.jpg", "/objektbilder/miete/miete-hof-71qm-06.jpg", "/objektbilder/miete/miete-hof-71qm-07.jpg"], "aus": ["Neue Einbauküche", "Duschbad", "Balkon"], "b": "3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)"}, "w95": {"t": "3 Zimmer", "t2": "im Dachgeschoss", "ort": "Hof · Innenstadt", "badge": "Frei ab 01.02.2027", "fakten": [["900 €", "Kaltmiete"], ["200 €", "Nebenkosten"], ["95 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "900 €"], ["Nebenkosten", "200 €"], ["Kaution", "2.250 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss (Dachgeschoss)"], ["Verfügbar", "ab 01.02.2027"], ["Zustand", "2023 renoviert"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 95 m² · 900 € kalt", "imgs": ["/objektbilder/miete/miete-hof-95qm-01.jpg", "/objektbilder/miete/miete-hof-95qm-04.jpg", "/objektbilder/miete/miete-hof-95qm-02.jpg", "/objektbilder/miete/miete-hof-95qm-03.jpg", "/objektbilder/miete/miete-hof-95qm-05.jpg", "/objektbilder/miete/miete-hof-95qm-06.jpg", "/objektbilder/miete/miete-hof-95qm-07.jpg", "/objektbilder/miete/miete-hof-95qm-08.jpg", "/objektbilder/miete/miete-hof-95qm-09.jpg"], "aus": ["Einbauküche", "Keller"], "b": "3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)"}};
   window.kreMietDetail = function(id, von){
     var w = MIET[id]; if (!w) return;
     var z = document.getElementById('mvDet');
@@ -6296,41 +6354,95 @@ window.kreMietobjekte = function(){
       z.setAttribute('role','dialog'); z.setAttribute('aria-modal','true');
       document.body.appendChild(z);
       z.addEventListener('click', function(e){ if (e.target === z || e.target.closest('.mv-det-zu')) z._zu(); });
-      document.addEventListener('keydown', function(e){ if (!z.classList.contains('offen')) return; if (e.key === 'Escape') z._zu(); else if (e.key === 'ArrowRight' && z._zeig) z._zeig(1); else if (e.key === 'ArrowLeft' && z._zeig) z._zeig(-1); });
+      document.addEventListener('keydown', function(e){
+        if (!z.classList.contains('offen')) return;
+        if (e.key === 'Escape') { z._zu(); return; }
+        if (/^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return;
+        if (e.key === 'ArrowRight' && z._zeig) z._zeig(1); else if (e.key === 'ArrowLeft' && z._zeig) z._zeig(-1);
+      });
       z._zu = function(){ z.classList.remove('offen'); document.documentElement.style.overflow = ''; if (z._von) z._von.focus(); };
     }
-    var esc = function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
-    z.setAttribute('aria-label', w.t);
-    z.innerHTML = '<div class="mv-det-box"><div class="mv-det-gal">' +
-      w.imgs.map(function(u, i){ return '<img' + (i === 0 ? ' class="an"' : '') + ' src="' + u + '" alt="' + esc(w.t) + ', Foto ' + (i + 1) + ' von ' + w.imgs.length + '" decoding="async" draggable="false"' + (i === 0 ? ' fetchpriority="high"' : '') + '>'; }).join('') +
-      (w.imgs.length > 1 ? '<button type="button" class="mv-det-pf mv-det-zur" aria-label="Vorheriges Foto">‹</button><button type="button" class="mv-det-pf mv-det-vor" aria-label="Nächstes Foto">›</button><span class="mv-det-nr">1 / ' + w.imgs.length + '</span>' : '') + '</div>' +
-      '<div class="mv-det-inhalt"><h3>' + esc(w.t) + '</h3><p class="mv-det-ort">' + esc(w.ort) + '</p>' +
-      '<dl class="mv-det-liste">' + w.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
-      '<p class="mv-det-kopf">Ausstattung</p><ul class="mv-det-aus">' + w.aus.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
-      (w.e ? '<p class="mv-det-kopf">Energie</p><p class="mv-det-energie">' + esc(w.e) + '</p>' : '') +
-      '<form class="mv-det-form" novalidate><p class="mv-det-kopf">Anfrage zu dieser Wohnung</p>' +
-      '<input type="text" name="name" autocomplete="name" placeholder="Ihr Name" aria-label="Ihr Name" required>' +
-      '<input type="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="Telefon" aria-label="Telefonnummer" required>' +
-      '<input type="email" name="mail" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse" required>' +
-      '<textarea name="msg" placeholder="Nachricht (optional), z. B. Wunschtermin für die Besichtigung" aria-label="Nachricht (optional)"></textarea>' +
-      '<label class="mv-det-ds"><input type="checkbox" name="ds" required><span>Ich habe die <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage einverstanden.</span></label>' +
-      '<button type="submit" class="btn-cu mv-det-btn">Anfrage senden</button>' +
-      '<p class="mv-det-hinweis" role="status" aria-live="polite"></p></form></div>' +
-      '<button type="button" class="mv-det-zu" aria-label="Schließen">×</button></div>';
-    var nr = 0, gal = z.querySelector('.mv-det-gal'), bilder = gal.querySelectorAll('img'), zahl = z.querySelector('.mv-det-nr');
-    var zeig = function(d){
-      bilder[nr].classList.remove('an');
-      nr = (nr + d + bilder.length) % bilder.length;
-      bilder[nr].classList.add('an');
+    var esc = function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); };
+    var zeilen = function(rows){ return rows.map(function(r){ return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + (r[2] ? '<small>' + esc(r[2]) + '</small>' : '') + '</dd></div>'; }).join(''); };
+    var haken = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.6 3.6 7.4-8.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var n = w.imgs.length, titel = w.t + ' ' + w.t2;
+    z.setAttribute('aria-label', titel);
+    z.innerHTML =
+      '<button type="button" class="mv-det-zu" aria-label="Schließen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
+      '<div class="mv-det-box">' +
+        '<div class="mv-det-gal">' +
+          '<div class="mv-det-buehne"><div class="mv-det-hg" style="background-image:url(' + w.imgs[0] + ')"></div>' +
+            w.imgs.map(function(u, i){ return '<img' + (i === 0 ? ' class="an"' : '') + ' src="' + u + '" alt="' + esc(titel) + ', Foto ' + (i + 1) + ' von ' + n + '" decoding="async" draggable="false"' + (i === 0 ? ' fetchpriority="high"' : '') + '>'; }).join('') +
+            (w.badge ? '<span class="mv-det-badge">' + esc(w.badge) + '</span>' : '') +
+            (n > 1 ? '<button type="button" class="mv-det-pf mv-det-zur" aria-label="Vorheriges Foto"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+              '<button type="button" class="mv-det-pf mv-det-vor" aria-label="Nächstes Foto"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
+              '<span class="mv-det-nr">1 / ' + n + '</span>' : '') +
+          '</div>' +
+          (n > 1 ? '<div class="mv-det-daumen">' + w.imgs.map(function(u, i){ return '<button type="button" class="mv-det-d' + (i === 0 ? ' an' : '') + '" data-i="' + i + '" aria-label="Foto ' + (i + 1) + ' zeigen"><img src="' + u + '" alt="" loading="lazy" decoding="async" draggable="false"></button>'; }).join('') + '</div>' : '') +
+        '</div>' +
+        '<div class="mv-det-koerper">' +
+          '<div class="mv-det-haupt">' +
+            '<p class="mv-det-label">Mietwohnung in Hof</p>' +
+            '<h3>' + esc(w.t) + ' <em>' + esc(w.t2) + '</em></h3>' +
+            '<p class="mv-det-ort">' + esc(w.ort) + '</p>' +
+            '<div class="mv-det-fakten">' + w.fakten.map(function(f){ return '<div><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
+            '<div class="mv-det-karten">' +
+              '<section><h4>Kosten</h4><dl>' + zeilen(w.kosten) + '</dl></section>' +
+              '<section><h4>Die Wohnung</h4><dl>' + zeilen(w.wohnung) + '</dl></section>' +
+            '</div>' +
+            '<section class="mv-det-abschnitt"><h4>Ausstattung</h4><ul class="mv-det-aus">' + w.aus.map(function(a){ return '<li>' + haken + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul></section>' +
+            '<section class="mv-det-abschnitt"><h4>Energie</h4>' +
+              (w.en ? '<dl class="mv-det-energie">' + w.en.map(function(r){ return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>'
+                    : '<p class="mv-det-entext">' + esc(w.enText || '') + '</p>') +
+            '</section>' +
+          '</div>' +
+          '<aside class="mv-det-anfrage" id="mvDetAnfrage">' +
+            '<h4>Besichtigung <em>anfragen</em></h4>' +
+            '<p class="mv-det-kurz">' + esc(w.kurz) + '</p>' +
+            '<form class="mv-det-form" novalidate>' +
+              '<input type="text" name="name" autocomplete="name" placeholder="Ihr Name" aria-label="Ihr Name" required>' +
+              '<input type="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="Telefon" aria-label="Telefonnummer" required>' +
+              '<input type="email" name="mail" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse" required>' +
+              '<textarea name="msg" placeholder="Nachricht (optional), z. B. Wunschtermin" aria-label="Nachricht (optional)"></textarea>' +
+              '<label class="mv-det-ds"><input type="checkbox" name="ds" required><span>Ich habe die <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage einverstanden.</span></label>' +
+              '<button type="submit" class="btn-cu mv-det-btn">Anfrage senden</button>' +
+              '<p class="mv-det-hinweis" role="status" aria-live="polite"></p>' +
+            '</form>' +
+            '<p class="mv-det-tel">Lieber telefonisch? <a href="tel:+4915167692176">0151 67692176</a></p>' +
+          '</aside>' +
+        '</div>' +
+      '</div>' +
+      '<div class="mv-det-leiste"><span><b>' + esc(w.fakten[0][0]) + '</b> kalt · ' + esc(w.fakten[2][0]) + '</span><button type="button" class="btn-cu">Anfragen</button></div>';
+
+    var nr = 0, buehne = z.querySelector('.mv-det-buehne'), bilder = buehne.querySelectorAll('img'),
+        zahl = z.querySelector('.mv-det-nr'), hg = z.querySelector('.mv-det-hg'),
+        leisteD = z.querySelector('.mv-det-daumen'), daumen = z.querySelectorAll('.mv-det-d');
+    var geh = function(i){
+      if (i === nr) return;
+      bilder[nr].classList.remove('an'); if (daumen[nr]) daumen[nr].classList.remove('an');
+      nr = (i + bilder.length) % bilder.length;
+      bilder[nr].classList.add('an'); hg.style.backgroundImage = 'url(' + w.imgs[nr] + ')';
       if (zahl) zahl.textContent = (nr + 1) + ' / ' + bilder.length;
+      if (daumen[nr]) { daumen[nr].classList.add('an'); leisteD.scrollTo({ left: daumen[nr].offsetLeft - leisteD.clientWidth / 2 + daumen[nr].clientWidth / 2, behavior: 'smooth' }); }
     };
+    var zeig = function(d){ geh((nr + d + bilder.length) % bilder.length); };
     z._zeig = zeig;
     var zur = z.querySelector('.mv-det-zur'), vor = z.querySelector('.mv-det-vor');
     if (zur) zur.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zeig(-1); });
     if (vor) vor.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zeig(1); });
+    if (leisteD) leisteD.addEventListener('click', function(e){ var b = e.target.closest('.mv-det-d'); if (b) geh(+b.getAttribute('data-i')); });
     var x0 = null, y0 = null;
-    gal.addEventListener('touchstart', function(e){ if (e.target.closest('.mv-det-pf')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
-    gal.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) zeig(dx < 0 ? 1 : -1); }, {passive:true});
+    buehne.addEventListener('touchstart', function(e){ if (e.target.closest('.mv-det-pf')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+    buehne.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) zeig(dx < 0 ? 1 : -1); }, {passive:true});
+
+    var anfrage = z.querySelector('.mv-det-anfrage'), leiste = z.querySelector('.mv-det-leiste');
+    leiste.querySelector('button').addEventListener('click', function(){ anfrage.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    if (z._io) z._io.disconnect();
+    if ('IntersectionObserver' in window) {
+      z._io = new IntersectionObserver(function(es){ leiste.classList.toggle('weg', es[0].isIntersecting); }, { root: z, threshold: 0.15 });
+      z._io.observe(anfrage);
+    }
+
     var form = z.querySelector('.mv-det-form'), hinweis = z.querySelector('.mv-det-hinweis');
     form.addEventListener('submit', function(e){
       e.preventDefault();
@@ -6357,7 +6469,7 @@ window.kreMietobjekte = function(){
         .then(function(r){ return r.json(); })
         .then(function(d){
           if (d && d.success === false) throw new Error('abgelehnt');
-          form.innerHTML = '<p class="mv-det-kopf">Anfrage gesendet</p><p class="mv-det-danke">Vielen Dank, ' + esc(name) + '. Ihre Anfrage zu dieser Wohnung ist bei uns eingegangen. Wir melden uns bei Ihnen wegen eines Besichtigungstermins.</p>';
+          form.innerHTML = '<p class="mv-det-danke"><b>Anfrage gesendet.</b> Vielen Dank, ' + esc(name) + '. Ihre Anfrage zu dieser Wohnung ist bei uns eingegangen. Wir melden uns bei Ihnen wegen eines Besichtigungstermins.</p>';
         })
         .catch(function(){
           hinweis.innerHTML = 'Das Senden hat nicht geklappt. Bitte schreiben Sie uns an <a href="mailto:' + KRE_MAIL + '">' + KRE_MAIL + '</a> oder rufen Sie an: +49 151 67692176.';
@@ -6365,7 +6477,7 @@ window.kreMietobjekte = function(){
         });
     });
     z._von = von || null; z.classList.add('offen'); document.documentElement.style.overflow = 'hidden';
-    z.querySelector('.mv-det-zu').focus();
+    z.scrollTop = 0; var kasten = z.querySelector('.mv-det-box'); kasten.setAttribute('tabindex','-1'); kasten.focus({ preventScroll: true });
   };
 
   window.kreMietBesichtigung = function(wohnung){
