@@ -1751,24 +1751,46 @@ html.no-intro #kp-intro{display:none!important}
   margin:0 auto;}
 .mv-cta{display:flex;align-items:center;gap:16px;margin-top:28px;flex-wrap:wrap;}
 .mv-cta-sub{font-size:12.5px;color:var(--gray-mid);}
-/* Mietanzeigen: kurze Karten mit Foto und Eckdaten */
+/* Mietanzeigen: kurze Karten, Details im Fenster */
 .mv-grid:has(.mv-anz){grid-template-columns:repeat(4,1fr);align-items:stretch;margin-top:34px;}
-.mv-anz{display:flex;flex-direction:column;border-radius:16px;overflow:hidden;background:#0d0d0d;border:1px solid rgba(201,169,110,0.18);}
-.mv-anz-bild{position:relative;line-height:0;background:#111;}
+.mv-anz{display:flex;border-radius:16px;overflow:hidden;background:#0d0d0d;border:1px solid rgba(201,169,110,0.18);transition:border-color .2s,transform .2s;}
+.mv-anz:hover{border-color:rgba(201,169,110,0.55);transform:translateY(-3px);}
+.mv-anz-auf{all:unset;box-sizing:border-box;display:flex;flex-direction:column;width:100%;cursor:pointer;font-family:inherit;}
+.mv-anz-auf:focus-visible{outline:2px solid var(--cu-light);outline-offset:-2px;border-radius:16px;}
+.mv-anz-bild{position:relative;display:block;line-height:0;background:#111;}
 .mv-anz-bild img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;}
 .mv-anz-badge{position:absolute;left:12px;top:12px;line-height:1;font-size:11.5px;font-weight:600;padding:7px 11px;border-radius:999px;background:var(--cu-light);color:#111;}
-.mv-anz-text{padding:18px 18px 20px;display:flex;flex-direction:column;gap:12px;flex:1;}
-.mv-anz h3{margin:0;font-size:17.5px;line-height:1.3;font-weight:600;color:var(--offwhite);}
-.mv-anz-ort{margin:-6px 0 0;font-size:13px;color:var(--gray-mid);}
-.mv-anz-werte{margin:0;display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;padding:12px 0;border-top:1px solid rgba(255,255,255,0.09);border-bottom:1px solid rgba(255,255,255,0.09);}
-.mv-anz-werte dd{margin:0;font-size:18px;font-weight:700;color:var(--offwhite);white-space:nowrap;}
-.mv-anz-werte div:first-child dd{color:var(--cu-light);}
-.mv-anz-werte dt{font-size:11.5px;color:var(--gray-mid);margin-top:2px;}
-.mv-anz-info{margin:0;font-size:13px;line-height:1.6;color:var(--gray-light);}
-.mv-anz-info span{color:var(--gray-mid);}
-.mv-anz-energie{margin:0;font-size:11px;line-height:1.5;color:var(--gray-mid);}
-.mv-anz-btn{margin-top:auto;align-self:flex-start;}
+.mv-anz-text{padding:18px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1;}
+.mv-anz-titel{font-size:17.5px;line-height:1.3;font-weight:600;color:var(--offwhite);}
+.mv-anz-ort{font-size:13px;color:var(--gray-mid);}
+.mv-anz-werte{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px;margin-top:10px;padding:13px 0;border-top:1px solid rgba(255,255,255,0.09);border-bottom:1px solid rgba(255,255,255,0.09);}
+.mv-anz-werte span{display:flex;flex-direction:column;font-size:11.5px;color:var(--gray-mid);}
+.mv-anz-werte b{font-size:19px;font-weight:700;color:var(--offwhite);white-space:nowrap;margin-bottom:2px;}
+.mv-anz-werte span:first-child b{color:var(--cu-light);}
+.mv-anz-mehr{margin-top:12px;font-size:13.5px;font-weight:600;color:var(--cu-light);}
+.mv-anz-mehr::after{content:" →";}
+.mv-det{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,0.82);}
+.mv-det.offen{display:flex;}
+.mv-det-box{position:relative;display:grid;grid-template-columns:1.25fr 1fr;width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;background:#0f0f0f;border:1px solid rgba(201,169,110,0.3);}
+.mv-det-gal{position:relative;background:#080808;min-height:340px;}
+.mv-det-gal img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;}
+.mv-det-pf{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;}
+.mv-det-zur{left:12px;} .mv-det-vor{right:12px;}
+.mv-det-nr{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,0.65);color:#fff;}
+.mv-det-inhalt{padding:30px 30px 28px;display:flex;flex-direction:column;gap:16px;}
+.mv-det-inhalt h3{margin:0;font-size:23px;line-height:1.25;font-weight:600;color:var(--offwhite);padding-right:36px;}
+.mv-det-ort{margin:-10px 0 0;font-size:13.5px;color:var(--gray-mid);}
+.mv-det-liste{margin:0;display:grid;grid-template-columns:auto 1fr;}
+.mv-det-liste dt,.mv-det-liste dd{margin:0;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.08);font-size:14px;}
+.mv-det-liste dt{color:var(--gray-mid);padding-right:22px;}
+.mv-det-liste dd{color:var(--offwhite);font-weight:600;text-align:right;}
+.mv-det-kopf{margin:0 0 -6px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cu-light);}
+.mv-det-aus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;}
+.mv-det-aus li{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,169,110,0.3);color:var(--offwhite);}
+.mv-det-energie{margin:0;font-size:12.5px;line-height:1.55;color:var(--gray-light);}
+.mv-det-zu{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.55);color:#fff;font-size:21px;line-height:1;cursor:pointer;}
 @media(max-width:1180px){ .mv-grid:has(.mv-anz){grid-template-columns:repeat(2,1fr);} }
+@media(max-width:760px){ .mv-det{padding:10px;} .mv-det-box{display:block;max-height:calc(100dvh - 20px);} .mv-det-gal{min-height:0;aspect-ratio:4/3;} .mv-det-inhalt{padding:20px 18px 22px;} .mv-det-inhalt h3{font-size:20px;padding-right:0;} }
 @media(max-width:600px){ .mv-grid:has(.mv-anz){grid-template-columns:1fr;} }
 
 @media(max-width:900px){
@@ -2310,57 +2332,48 @@ footer{flex-wrap:wrap}
 
   <div class="mv-grid" id="mietGrid">
     <article class="mv-anz">
-      <div class="mv-anz-bild">
-        <img src="/objektbilder/miete/miete-hof-93qm.jpg" alt="Mietwohnung in Hof, 93 m²: Wohnzimmer mit Durchgang und Holzboden" width="1200" height="900" loading="lazy" decoding="async">
-      </div>
-      <div class="mv-anz-text">
-        <h3>3 Zimmer mit Einbauküche</h3>
-        <p class="mv-anz-ort">Hof · 2. Obergeschoss</p>
-        <dl class="mv-anz-werte"><div><dd>650 €</dd><dt>Kaltmiete</dt></div><div><dd>93 m²</dd><dt>Wohnfläche</dt></div><div><dd>3</dd><dt>Zimmer</dt></div></dl>
-        <p class="mv-anz-info">Einbauküche, Vollbad mit Wanne, Garten, Keller<br><span>Nebenkosten 250 € ohne Heizkosten · Kaution 1.300 €</span></p>
-        <p class="mv-anz-energie">Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904</p>
-        <button type="button" class="btn-cu mv-anz-btn" onclick="kreMietBesichtigung('3 Zimmer, 93 m², 650 € kalt (2. OG)')">Besichtigung anfragen</button>
-      </div>
+      <button type="button" class="mv-anz-auf" onclick="kreMietDetail('w93',this)" aria-label="Details ansehen: 3 Zimmer mit Einbauküche, 93 m², 650 € Kaltmiete">
+        <span class="mv-anz-bild"><img src="/objektbilder/miete/miete-hof-93qm-04.jpg" alt="Mietwohnung in Hof, 93 m²: Wohnzimmer mit Durchgang und Holzboden" width="1200" height="900" loading="lazy" decoding="async"></span>
+        <span class="mv-anz-text">
+          <span class="mv-anz-titel">3 Zimmer mit Einbauküche</span>
+          <span class="mv-anz-ort">Hof · 2. Obergeschoss</span>
+          <span class="mv-anz-werte"><span><b>650 €</b>Kaltmiete</span><span><b>93 m²</b>Wohnfläche</span><span><b>3</b>Zimmer</span></span>
+          <span class="mv-anz-mehr">Details ansehen</span>
+        </span>
+      </button>
     </article>
     <article class="mv-anz">
-      <div class="mv-anz-bild">
-        <img src="/objektbilder/miete/miete-hof-74qm.jpg" alt="Mietwohnung in Hof, 74 m²: Wohnzimmer mit Fenster und dunklem Holzboden" width="1200" height="900" loading="lazy" decoding="async">
-      </div>
-      <div class="mv-anz-text">
-        <h3>3 Zimmer mit Balkon</h3>
-        <p class="mv-anz-ort">Hof</p>
-        <dl class="mv-anz-werte"><div><dd>645 €</dd><dt>Kaltmiete</dt></div><div><dd>74 m²</dd><dt>Wohnfläche</dt></div><div><dd>3</dd><dt>Zimmer</dt></div></dl>
-        <p class="mv-anz-info">Einbauküche, Duschbad mit Fenster, Balkon, Einbauschränke im Flur<br><span>Nebenkosten 175 €</span></p>
-        <button type="button" class="btn-cu mv-anz-btn" onclick="kreMietBesichtigung('3 Zimmer mit Balkon, 74 m², 645 € kalt')">Besichtigung anfragen</button>
-      </div>
+      <button type="button" class="mv-anz-auf" onclick="kreMietDetail('w74',this)" aria-label="Details ansehen: 3 Zimmer mit Balkon, 74 m², 645 € Kaltmiete">
+        <span class="mv-anz-bild"><img src="/objektbilder/miete/miete-hof-74qm-01.jpg" alt="Mietwohnung in Hof, 74 m²: Duschbad mit Glasdusche und Waschtisch" width="1200" height="900" loading="lazy" decoding="async"></span>
+        <span class="mv-anz-text">
+          <span class="mv-anz-titel">3 Zimmer mit Balkon</span>
+          <span class="mv-anz-ort">Hof</span>
+          <span class="mv-anz-werte"><span><b>645 €</b>Kaltmiete</span><span><b>74 m²</b>Wohnfläche</span><span><b>3</b>Zimmer</span></span>
+          <span class="mv-anz-mehr">Details ansehen</span>
+        </span>
+      </button>
     </article>
     <article class="mv-anz">
-      <div class="mv-anz-bild">
-        <img src="/objektbilder/miete/miete-hof-71qm.jpg" alt="Mietwohnung in Hof, 71 m²: Helles Zimmer mit Fenster und Holzboden" width="1200" height="900" loading="lazy" decoding="async">
-        <span class="mv-anz-badge">Erstbezug nach Sanierung</span>
-      </div>
-      <div class="mv-anz-text">
-        <h3>Sanierte 3 Zimmer mit Balkon</h3>
-        <p class="mv-anz-ort">Hof · 3. Obergeschoss</p>
-        <dl class="mv-anz-werte"><div><dd>780 €</dd><dt>Kaltmiete</dt></div><div><dd>71 m²</dd><dt>Wohnfläche</dt></div><div><dd>3</dd><dt>Zimmer</dt></div></dl>
-        <p class="mv-anz-info">Neue Einbauküche, Duschbad, Balkon<br><span>Nebenkosten 210 € inkl. Heizung · Kaution 1.950 €</span></p>
-        <p class="mv-anz-energie">Verbrauchsausweis · 139,6 kWh/(m²a) · Klasse E · Öl · Baujahr 1960</p>
-        <button type="button" class="btn-cu mv-anz-btn" onclick="kreMietBesichtigung('3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)')">Besichtigung anfragen</button>
-      </div>
+      <button type="button" class="mv-anz-auf" onclick="kreMietDetail('w71',this)" aria-label="Details ansehen: Sanierte 3 Zimmer mit Balkon, 71 m², 780 € Kaltmiete">
+        <span class="mv-anz-bild"><img src="/objektbilder/miete/miete-hof-71qm-05.jpg" alt="Mietwohnung in Hof, 71 m²: Helles Zimmer mit Fenster und Holzboden" width="1200" height="900" loading="lazy" decoding="async"><span class="mv-anz-badge">Erstbezug nach Sanierung</span></span>
+        <span class="mv-anz-text">
+          <span class="mv-anz-titel">Sanierte 3 Zimmer mit Balkon</span>
+          <span class="mv-anz-ort">Hof · 3. Obergeschoss</span>
+          <span class="mv-anz-werte"><span><b>780 €</b>Kaltmiete</span><span><b>71 m²</b>Wohnfläche</span><span><b>3</b>Zimmer</span></span>
+          <span class="mv-anz-mehr">Details ansehen</span>
+        </span>
+      </button>
     </article>
     <article class="mv-anz">
-      <div class="mv-anz-bild">
-        <img src="/objektbilder/miete/miete-hof-95qm.jpg" alt="Mietwohnung in Hof, 95 m²: Wohnzimmer im Dachgeschoss" width="1200" height="900" loading="lazy" decoding="async">
-        <span class="mv-anz-badge">Frei ab 01.02.2027</span>
-      </div>
-      <div class="mv-anz-text">
-        <h3>3 Zimmer im Dachgeschoss</h3>
-        <p class="mv-anz-ort">Hof · Innenstadt · 3. Obergeschoss</p>
-        <dl class="mv-anz-werte"><div><dd>900 €</dd><dt>Kaltmiete</dt></div><div><dd>95 m²</dd><dt>Wohnfläche</dt></div><div><dd>3</dd><dt>Zimmer</dt></div></dl>
-        <p class="mv-anz-info">Einbauküche, 2023 renoviert, Keller<br><span>Nebenkosten 200 € · Kaution 2.250 €</span></p>
-        <p class="mv-anz-energie">Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904</p>
-        <button type="button" class="btn-cu mv-anz-btn" onclick="kreMietBesichtigung('3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)')">Besichtigung anfragen</button>
-      </div>
+      <button type="button" class="mv-anz-auf" onclick="kreMietDetail('w95',this)" aria-label="Details ansehen: 3 Zimmer im Dachgeschoss, 95 m², 900 € Kaltmiete">
+        <span class="mv-anz-bild"><img src="/objektbilder/miete/miete-hof-95qm-04.jpg" alt="Mietwohnung in Hof, 95 m²: Wohnzimmer im Dachgeschoss" width="1200" height="900" loading="lazy" decoding="async"><span class="mv-anz-badge">Frei ab 01.02.2027</span></span>
+        <span class="mv-anz-text">
+          <span class="mv-anz-titel">3 Zimmer im Dachgeschoss</span>
+          <span class="mv-anz-ort">Hof · Innenstadt</span>
+          <span class="mv-anz-werte"><span><b>900 €</b>Kaltmiete</span><span><b>95 m²</b>Wohnfläche</span><span><b>3</b>Zimmer</span></span>
+          <span class="mv-anz-mehr">Details ansehen</span>
+        </span>
+      </button>
     </article>
     <div class="mv-leer" id="mietLeer">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>
@@ -6256,6 +6269,44 @@ window.kreMietobjekte = function(){
   if (typeof window.kreTilt === 'function') window.kreTilt(grid);
   if (typeof window.kreReveal === 'function') window.kreReveal(grid);
 };
+
+  var MIET = {"w93": {"t": "3 Zimmer mit Einbauküche", "ort": "Hof · 2. Obergeschoss", "rows": [["Kaltmiete", "650 €"], ["Nebenkosten", "250 € (ohne Heizkosten)"], ["Kaution", "1.300 €"], ["Wohnfläche", "93 m²"], ["Zimmer", "3"], ["Etage", "2. Obergeschoss"], ["Verfügbar", "nach Vereinbarung"]], "aus": ["Einbauküche", "Vollbad mit Wanne", "Garten", "Keller"], "e": "Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904", "b": "3 Zimmer, 93 m², 650 € kalt (2. OG)", "imgs": ["/objektbilder/miete/miete-hof-93qm-04.jpg", "/objektbilder/miete/miete-hof-93qm-01.jpg", "/objektbilder/miete/miete-hof-93qm-02.jpg", "/objektbilder/miete/miete-hof-93qm-03.jpg", "/objektbilder/miete/miete-hof-93qm-05.jpg", "/objektbilder/miete/miete-hof-93qm-06.jpg", "/objektbilder/miete/miete-hof-93qm-07.jpg", "/objektbilder/miete/miete-hof-93qm-08.jpg", "/objektbilder/miete/miete-hof-93qm-09.jpg", "/objektbilder/miete/miete-hof-93qm-10.jpg", "/objektbilder/miete/miete-hof-93qm-11.jpg"]}, "w74": {"t": "3 Zimmer mit Balkon", "ort": "Hof", "rows": [["Kaltmiete", "645 €"], ["Nebenkosten", "175 €"], ["Wohnfläche", "74 m²"], ["Zimmer", "3"]], "aus": ["Einbauküche", "Duschbad mit Fenster", "Balkon", "Einbauschränke im Flur"], "e": "", "b": "3 Zimmer mit Balkon, 74 m², 645 € kalt", "imgs": ["/objektbilder/miete/miete-hof-74qm-01.jpg", "/objektbilder/miete/miete-hof-74qm-02.jpg", "/objektbilder/miete/miete-hof-74qm-03.jpg", "/objektbilder/miete/miete-hof-74qm-04.jpg"]}, "w71": {"t": "Sanierte 3 Zimmer mit Balkon", "ort": "Hof · 3. Obergeschoss", "rows": [["Kaltmiete", "780 €"], ["Nebenkosten", "210 € (inkl. Heizung)"], ["Kaution", "1.950 €"], ["Wohnfläche", "71 m²"], ["Zimmer", "3"], ["Etage", "3. Obergeschoss"], ["Zustand", "Erstbezug nach Sanierung"]], "aus": ["Neue Einbauküche", "Duschbad", "Balkon"], "e": "Verbrauchsausweis · 139,6 kWh/(m²a) · Klasse E · Öl · Baujahr 1960", "b": "3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)", "imgs": ["/objektbilder/miete/miete-hof-71qm-05.jpg", "/objektbilder/miete/miete-hof-71qm-01.jpg", "/objektbilder/miete/miete-hof-71qm-02.jpg", "/objektbilder/miete/miete-hof-71qm-03.jpg", "/objektbilder/miete/miete-hof-71qm-04.jpg", "/objektbilder/miete/miete-hof-71qm-06.jpg", "/objektbilder/miete/miete-hof-71qm-07.jpg"]}, "w95": {"t": "3 Zimmer im Dachgeschoss", "ort": "Hof · Innenstadt", "rows": [["Kaltmiete", "900 €"], ["Nebenkosten", "200 €"], ["Kaution", "2.250 €"], ["Wohnfläche", "95 m²"], ["Zimmer", "3"], ["Etage", "3. Obergeschoss (Dachgeschoss)"], ["Verfügbar", "ab 01.02.2027"], ["Zustand", "2023 renoviert"]], "aus": ["Einbauküche", "Keller"], "e": "Verbrauchsausweis · 117,1 kWh/(m²a) · Klasse D · Gas · Baujahr 1904", "b": "3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)", "imgs": ["/objektbilder/miete/miete-hof-95qm-04.jpg", "/objektbilder/miete/miete-hof-95qm-01.jpg", "/objektbilder/miete/miete-hof-95qm-02.jpg", "/objektbilder/miete/miete-hof-95qm-03.jpg", "/objektbilder/miete/miete-hof-95qm-05.jpg", "/objektbilder/miete/miete-hof-95qm-06.jpg", "/objektbilder/miete/miete-hof-95qm-07.jpg", "/objektbilder/miete/miete-hof-95qm-08.jpg", "/objektbilder/miete/miete-hof-95qm-09.jpg"]}};
+  window.kreMietDetail = function(id, von){
+    var w = MIET[id]; if (!w) return;
+    var z = document.getElementById('mvDet');
+    if (!z) {
+      z = document.createElement('div'); z.id = 'mvDet'; z.className = 'mv-det';
+      z.setAttribute('role','dialog'); z.setAttribute('aria-modal','true');
+      document.body.appendChild(z);
+      z.addEventListener('click', function(e){ if (e.target === z || e.target.closest('.mv-det-zu')) z._zu(); });
+      document.addEventListener('keydown', function(e){ if (!z.classList.contains('offen')) return; if (e.key === 'Escape') z._zu(); else if (e.key === 'ArrowRight' && z._zeig) z._zeig(1); else if (e.key === 'ArrowLeft' && z._zeig) z._zeig(-1); });
+      z._zu = function(){ z.classList.remove('offen'); document.documentElement.style.overflow = ''; if (z._von) z._von.focus(); };
+    }
+    var esc = function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
+    z.setAttribute('aria-label', w.t);
+    z.innerHTML = '<div class="mv-det-box"><div class="mv-det-gal"><img src="' + w.imgs[0] + '" alt="' + esc(w.t) + ', Foto 1 von ' + w.imgs.length + '">' +
+      (w.imgs.length > 1 ? '<button type="button" class="mv-det-pf mv-det-zur" aria-label="Vorheriges Foto">‹</button><button type="button" class="mv-det-pf mv-det-vor" aria-label="Nächstes Foto">›</button><span class="mv-det-nr">1 / ' + w.imgs.length + '</span>' : '') + '</div>' +
+      '<div class="mv-det-inhalt"><h3>' + esc(w.t) + '</h3><p class="mv-det-ort">' + esc(w.ort) + '</p>' +
+      '<dl class="mv-det-liste">' + w.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
+      '<p class="mv-det-kopf">Ausstattung</p><ul class="mv-det-aus">' + w.aus.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
+      (w.e ? '<p class="mv-det-kopf">Energie</p><p class="mv-det-energie">' + esc(w.e) + '</p>' : '') +
+      '<button type="button" class="btn-cu mv-det-btn">Besichtigung anfragen</button></div>' +
+      '<button type="button" class="mv-det-zu" aria-label="Schließen">×</button></div>';
+    var nr = 0, bild = z.querySelector('.mv-det-gal img'), zahl = z.querySelector('.mv-det-nr');
+    var zeig = function(d){ nr = (nr + d + w.imgs.length) % w.imgs.length; bild.src = w.imgs[nr];
+      bild.alt = w.t + ', Foto ' + (nr + 1) + ' von ' + w.imgs.length; if (zahl) zahl.textContent = (nr + 1) + ' / ' + w.imgs.length;
+      var n = new Image(); n.src = w.imgs[(nr + 1) % w.imgs.length]; };
+    z._zeig = zeig;
+    var zur = z.querySelector('.mv-det-zur'), vor = z.querySelector('.mv-det-vor');
+    if (zur) zur.addEventListener('click', function(){ zeig(-1); });
+    if (vor) vor.addEventListener('click', function(){ zeig(1); });
+    var x0 = null;
+    bild.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+    bild.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) zeig(dx < 0 ? 1 : -1); }, {passive:true});
+    z.querySelector('.mv-det-btn').addEventListener('click', function(){ z._von = null; z._zu(); window.kreMietBesichtigung(w.b); });
+    z._von = von || null; z.classList.add('offen'); document.documentElement.style.overflow = 'hidden';
+    z.querySelector('.mv-det-zu').focus();
+  };
 
   window.kreMietBesichtigung = function(wohnung){
     var s = document.getElementById('cSubj');
