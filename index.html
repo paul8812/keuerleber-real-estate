@@ -1773,7 +1773,11 @@ html.no-intro #kp-intro{display:none!important}
 .mv-det.offen{display:flex;}
 .mv-det-box{position:relative;display:grid;grid-template-columns:1.25fr 1fr;width:min(1040px,100%);max-height:calc(100vh - 40px);overflow:auto;border-radius:20px;background:#0f0f0f;border:1px solid rgba(201,169,110,0.3);}
 .mv-det-gal{position:relative;background:#080808;min-height:340px;}
-.mv-det-gal img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;}
+.mv-det-gal{overflow:hidden;touch-action:pan-y;-webkit-user-select:none;user-select:none;}
+.mv-det-gal img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .18s ease;pointer-events:none;-webkit-user-drag:none;}
+.mv-det-gal img.an{opacity:1;}
+.mv-det-pf{touch-action:manipulation;-webkit-tap-highlight-color:transparent;z-index:2;display:flex;align-items:center;justify-content:center;padding:0 0 3px;}
+.mv-det-nr{z-index:2;pointer-events:none;}
 .mv-det-pf{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,0.3);background:rgba(0,0,0,0.6);color:#fff;font-size:24px;line-height:1;cursor:pointer;}
 .mv-det-zur{left:12px;} .mv-det-vor{right:12px;}
 .mv-det-nr{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:12px;padding:5px 11px;border-radius:999px;background:rgba(0,0,0,0.65);color:#fff;}
@@ -1802,6 +1806,7 @@ html.no-intro #kp-intro{display:none!important}
 .mv-det-danke{margin:0;font-size:14.5px;line-height:1.6;color:var(--offwhite);}
 .mv-det-zu{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.55);color:#fff;font-size:21px;line-height:1;cursor:pointer;}
 @media(max-width:1180px){ .mv-grid:has(.mv-anz){grid-template-columns:repeat(2,1fr);} }
+@media(min-width:761px){ .mv-det-gal{position:sticky;top:0;align-self:start;height:min(calc(100vh - 42px),680px);min-height:0;} }
 @media(max-width:760px){ .mv-det{padding:10px;} .mv-det-box{display:block;max-height:calc(100dvh - 20px);} .mv-det-gal{min-height:0;aspect-ratio:4/3;} .mv-det-inhalt{padding:20px 18px 22px;} .mv-det-inhalt h3{font-size:20px;padding-right:0;} }
 @media(max-width:600px){ .mv-grid:has(.mv-anz){grid-template-columns:1fr;} }
 
@@ -6296,7 +6301,8 @@ window.kreMietobjekte = function(){
     }
     var esc = function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;'); };
     z.setAttribute('aria-label', w.t);
-    z.innerHTML = '<div class="mv-det-box"><div class="mv-det-gal"><img src="' + w.imgs[0] + '" alt="' + esc(w.t) + ', Foto 1 von ' + w.imgs.length + '">' +
+    z.innerHTML = '<div class="mv-det-box"><div class="mv-det-gal">' +
+      w.imgs.map(function(u, i){ return '<img' + (i === 0 ? ' class="an"' : '') + ' src="' + u + '" alt="' + esc(w.t) + ', Foto ' + (i + 1) + ' von ' + w.imgs.length + '" decoding="async" draggable="false"' + (i === 0 ? ' fetchpriority="high"' : '') + '>'; }).join('') +
       (w.imgs.length > 1 ? '<button type="button" class="mv-det-pf mv-det-zur" aria-label="Vorheriges Foto">‹</button><button type="button" class="mv-det-pf mv-det-vor" aria-label="Nächstes Foto">›</button><span class="mv-det-nr">1 / ' + w.imgs.length + '</span>' : '') + '</div>' +
       '<div class="mv-det-inhalt"><h3>' + esc(w.t) + '</h3><p class="mv-det-ort">' + esc(w.ort) + '</p>' +
       '<dl class="mv-det-liste">' + w.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
@@ -6311,17 +6317,20 @@ window.kreMietobjekte = function(){
       '<button type="submit" class="btn-cu mv-det-btn">Anfrage senden</button>' +
       '<p class="mv-det-hinweis" role="status" aria-live="polite"></p></form></div>' +
       '<button type="button" class="mv-det-zu" aria-label="Schließen">×</button></div>';
-    var nr = 0, bild = z.querySelector('.mv-det-gal img'), zahl = z.querySelector('.mv-det-nr');
-    var zeig = function(d){ nr = (nr + d + w.imgs.length) % w.imgs.length; bild.src = w.imgs[nr];
-      bild.alt = w.t + ', Foto ' + (nr + 1) + ' von ' + w.imgs.length; if (zahl) zahl.textContent = (nr + 1) + ' / ' + w.imgs.length;
-      var n = new Image(); n.src = w.imgs[(nr + 1) % w.imgs.length]; };
+    var nr = 0, gal = z.querySelector('.mv-det-gal'), bilder = gal.querySelectorAll('img'), zahl = z.querySelector('.mv-det-nr');
+    var zeig = function(d){
+      bilder[nr].classList.remove('an');
+      nr = (nr + d + bilder.length) % bilder.length;
+      bilder[nr].classList.add('an');
+      if (zahl) zahl.textContent = (nr + 1) + ' / ' + bilder.length;
+    };
     z._zeig = zeig;
     var zur = z.querySelector('.mv-det-zur'), vor = z.querySelector('.mv-det-vor');
-    if (zur) zur.addEventListener('click', function(){ zeig(-1); });
-    if (vor) vor.addEventListener('click', function(){ zeig(1); });
-    var x0 = null;
-    bild.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
-    bild.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) zeig(dx < 0 ? 1 : -1); }, {passive:true});
+    if (zur) zur.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zeig(-1); });
+    if (vor) vor.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zeig(1); });
+    var x0 = null, y0 = null;
+    gal.addEventListener('touchstart', function(e){ if (e.target.closest('.mv-det-pf')) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, {passive:true});
+    gal.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) zeig(dx < 0 ? 1 : -1); }, {passive:true});
     var form = z.querySelector('.mv-det-form'), hinweis = z.querySelector('.mv-det-hinweis');
     form.addEventListener('submit', function(e){
       e.preventDefault();
