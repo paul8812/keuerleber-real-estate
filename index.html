@@ -1788,6 +1788,18 @@ html.no-intro #kp-intro{display:none!important}
 .mv-det-aus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:7px;}
 .mv-det-aus li{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid rgba(201,169,110,0.3);color:var(--offwhite);}
 .mv-det-energie{margin:0;font-size:12.5px;line-height:1.55;color:var(--gray-light);}
+.mv-det-form{display:flex;flex-direction:column;gap:9px;margin-top:4px;padding-top:16px;border-top:1px solid rgba(201,169,110,0.25);}
+.mv-det-form .mv-det-kopf{margin:0 0 2px;}
+.mv-det-form input[type=text],.mv-det-form input[type=tel],.mv-det-form input[type=email],.mv-det-form textarea{width:100%;box-sizing:border-box;background:rgba(255,255,255,0.04);border:1px solid rgba(201,169,110,0.2);border-radius:11px;padding:12px 14px;font-size:16px;color:var(--offwhite);font-family:inherit;outline:none;}
+.mv-det-form input:focus,.mv-det-form textarea:focus{border-color:rgba(201,169,110,0.6);}
+.mv-det-form input::placeholder,.mv-det-form textarea::placeholder{color:#8a8a8a;}
+.mv-det-form textarea{resize:none;height:74px;}
+.mv-det-ds{display:flex;align-items:flex-start;gap:9px;font-size:12px;line-height:1.5;color:var(--gray-light);}
+.mv-det-ds input{margin-top:2px;flex:none;width:16px;height:16px;accent-color:#c9a96e;}
+.mv-det-ds a,.mv-det-hinweis a{color:var(--cu-light);}
+.mv-det-hinweis{margin:0;font-size:12.5px;line-height:1.5;min-height:0;}
+.mv-det-hinweis:empty{display:none;}
+.mv-det-danke{margin:0;font-size:14.5px;line-height:1.6;color:var(--offwhite);}
 .mv-det-zu{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,0.25);background:rgba(0,0,0,0.55);color:#fff;font-size:21px;line-height:1;cursor:pointer;}
 @media(max-width:1180px){ .mv-grid:has(.mv-anz){grid-template-columns:repeat(2,1fr);} }
 @media(max-width:760px){ .mv-det{padding:10px;} .mv-det-box{display:block;max-height:calc(100dvh - 20px);} .mv-det-gal{min-height:0;aspect-ratio:4/3;} .mv-det-inhalt{padding:20px 18px 22px;} .mv-det-inhalt h3{font-size:20px;padding-right:0;} }
@@ -6290,7 +6302,14 @@ window.kreMietobjekte = function(){
       '<dl class="mv-det-liste">' + w.rows.map(function(r){ return '<dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>' +
       '<p class="mv-det-kopf">Ausstattung</p><ul class="mv-det-aus">' + w.aus.map(function(a){ return '<li>' + esc(a) + '</li>'; }).join('') + '</ul>' +
       (w.e ? '<p class="mv-det-kopf">Energie</p><p class="mv-det-energie">' + esc(w.e) + '</p>' : '') +
-      '<button type="button" class="btn-cu mv-det-btn">Besichtigung anfragen</button></div>' +
+      '<form class="mv-det-form" novalidate><p class="mv-det-kopf">Anfrage zu dieser Wohnung</p>' +
+      '<input type="text" name="name" autocomplete="name" placeholder="Ihr Name" aria-label="Ihr Name" required>' +
+      '<input type="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="Telefon" aria-label="Telefonnummer" required>' +
+      '<input type="email" name="mail" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse" required>' +
+      '<textarea name="msg" placeholder="Nachricht (optional), z. B. Wunschtermin für die Besichtigung" aria-label="Nachricht (optional)"></textarea>' +
+      '<label class="mv-det-ds"><input type="checkbox" name="ds" required><span>Ich habe die <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage einverstanden.</span></label>' +
+      '<button type="submit" class="btn-cu mv-det-btn">Anfrage senden</button>' +
+      '<p class="mv-det-hinweis" role="status" aria-live="polite"></p></form></div>' +
       '<button type="button" class="mv-det-zu" aria-label="Schließen">×</button></div>';
     var nr = 0, bild = z.querySelector('.mv-det-gal img'), zahl = z.querySelector('.mv-det-nr');
     var zeig = function(d){ nr = (nr + d + w.imgs.length) % w.imgs.length; bild.src = w.imgs[nr];
@@ -6303,7 +6322,39 @@ window.kreMietobjekte = function(){
     var x0 = null;
     bild.addEventListener('touchstart', function(e){ x0 = e.touches[0].clientX; }, {passive:true});
     bild.addEventListener('touchend', function(e){ if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) zeig(dx < 0 ? 1 : -1); }, {passive:true});
-    z.querySelector('.mv-det-btn').addEventListener('click', function(){ z._von = null; z._zu(); window.kreMietBesichtigung(w.b); });
+    var form = z.querySelector('.mv-det-form'), hinweis = z.querySelector('.mv-det-hinweis');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = form.elements, name = f.name.value.trim(), tel = f.tel.value.trim(), mail = f.mail.value.trim(), msg = f.msg.value.trim();
+      var fehler = !name ? 'Bitte geben Sie Ihren Namen an.' :
+        tel.replace(/\D/g,'').length < 6 ? 'Bitte geben Sie Ihre Telefonnummer an, damit wir Sie erreichen können.' :
+        !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Bitte geben Sie eine gültige E-Mail-Adresse an.' :
+        !f.ds.checked ? 'Bitte bestätigen Sie die Datenschutzerklärung.' : '';
+      hinweis.style.color = '#e0a07a'; hinweis.textContent = fehler;
+      if (fehler) return;
+      var knopf = form.querySelector('.mv-det-btn'); knopf.disabled = true; knopf.textContent = 'Wird gesendet…';
+      var betreff = 'Mietanfrage: ' + w.b;
+      var daten = {
+        access_key: KRE_FORM_KEY, from_name: 'Keuerleber Immobilien — Website', subject: 'Neue Anfrage: ' + betreff,
+        name: name, email: mail, 'Anfrage von': name, 'E-Mail': mail, 'Telefon': tel, 'Betreff': betreff,
+        'Eingegangen am': new Date().toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}),
+        message: 'NEUE MIETANFRAGE ÜBER DIE WEBSITE\n═══════════════════════════════════\n\n' +
+          'Wohnung:   ' + w.b + '\nName:      ' + name + '\nE-Mail:    ' + mail + '\nTelefon:   ' + tel + '\n\n' +
+          '─── Nachricht ─────────────────────\n\n' + (msg || 'Ich möchte einen Besichtigungstermin anfragen.') + '\n\n' +
+          '═══════════════════════════════════\nEingegangen: ' + new Date().toLocaleString('de-DE') + '\nKeuerleber Immobilien · keuerleber-immobilien.de',
+        botcheck: ''
+      };
+      fetch(KRE_FORM_URL, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(daten) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.success === false) throw new Error('abgelehnt');
+          form.innerHTML = '<p class="mv-det-kopf">Anfrage gesendet</p><p class="mv-det-danke">Vielen Dank, ' + esc(name) + '. Ihre Anfrage zu dieser Wohnung ist bei uns eingegangen. Wir melden uns bei Ihnen wegen eines Besichtigungstermins.</p>';
+        })
+        .catch(function(){
+          hinweis.innerHTML = 'Das Senden hat nicht geklappt. Bitte schreiben Sie uns an <a href="mailto:' + KRE_MAIL + '">' + KRE_MAIL + '</a> oder rufen Sie an: +49 151 67692176.';
+          knopf.disabled = false; knopf.textContent = 'Anfrage senden';
+        });
+    });
     z._von = von || null; z.classList.add('offen'); document.documentElement.style.overflow = 'hidden';
     z.querySelector('.mv-det-zu').focus();
   };
