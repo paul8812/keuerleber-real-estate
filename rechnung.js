@@ -1,18 +1,18 @@
 /* Keuerleber Immobilien – Abschnitt „Rechnung“ (Startseite)
-   Eine durchgerechnete Beispielwohnung. Alles wird aus den Eingangswerten berechnet.
+   Eine durchgerechnete Beispielwohnung (fiktive Zahlen). Alles wird aus den Eingangswerten berechnet.
    Global: nur window.kreRechnung. Keine Abhängigkeiten. */
 (function () {
   'use strict';
 
   /* ---------- Eingangswerte (fest) ---------- */
   var E = {
-    kp: 174300,          // Kaufpreis
+    kp: 200000,          // Kaufpreis (fiktives Rechenbeispiel)
     nkSatz: 0.055,       // Kaufnebenkosten
     darlQuote: 0.8,      // Darlehen = 80 % des Kaufpreises
     zins: 0.044,         // Sollzins p. a.
     tilg: 0.015,         // anfängliche Tilgung p. a.
-    miete: 724,          // Kaltmiete im Monat inkl. Garage
-    hausgeld: 127.74,    // nicht umlagefähig, im Monat
+    miete: 830,          // Kaltmiete im Monat
+    hausgeld: 145,       // nicht umlagefähig, im Monat
     gebAnteil: 0.85,     // Gebäudeanteil an Kaufpreis + Nebenkosten
     afaSatz: 0.0526      // Abschreibung p. a. (Restnutzungsdauer 19 Jahre)
   };
@@ -115,22 +115,22 @@
     var f = FIX, ok = true;
     function a(b, t) { if (!b) { ok = false; } if (typeof console !== 'undefined' && console.assert) console.assert(b, 'kreRechnung: ' + t); }
     function nah(x, y) { return Math.abs(x - y) < 0.005; }
-    a(f.nk === 9587, 'Nebenkosten'); a(f.ges === 183887, 'Gesamtinvestition');
-    a(f.darl === 139440, 'Darlehen'); a(f.ek === 44447, 'Eigenkapital');
-    a(nah(f.rate, 685.58), 'Monatsrate'); a(f.geb === 156304, 'Gebäudeanteil');
-    a(f.afa === 8222, 'Abschreibung'); a(f.zinsJ === 6093, 'Schuldzinsen');
-    a(f.tilgJ === 2134, 'Tilgung'); a(rd(f.tilgM) === 178, 'Tilgung im Monat');
-    a(f.hgJ === 1533, 'Hausgeld Jahr'); a(f.erg === -7160, 'steuerliches Ergebnis');
-    a(nah(f.vorSt, -89.32), 'Monat vor Steuern');
-    var soll = [[0.30, 2148, 89.68], [0.35, 2506, 119.51], [0.42, 3007, 161.26], [0.45, 3222, 179.18]];
+    a(f.nk === 11000, 'Nebenkosten'); a(f.ges === 211000, 'Gesamtinvestition');
+    a(f.darl === 160000, 'Darlehen'); a(f.ek === 51000, 'Eigenkapital');
+    a(nah(f.rate, 786.67), 'Monatsrate'); a(f.geb === 179350, 'Gebäudeanteil');
+    a(f.afa === 9434, 'Abschreibung'); a(f.zinsJ === 6991, 'Schuldzinsen');
+    a(f.tilgJ === 2449, 'Tilgung'); a(rd(f.tilgM) === 204, 'Tilgung im Monat');
+    a(f.hgJ === 1740, 'Hausgeld Jahr'); a(f.erg === -8205, 'steuerliches Ergebnis');
+    a(nah(f.vorSt, -101.67), 'Monat vor Steuern');
+    var soll = [[0.30, 2462, 103.50], [0.35, 2872, 137.67], [0.42, 3446, 185.50], [0.45, 3692, 206.00]];
     for (var i = 0; i < soll.length; i++) {
       var r = rechne(soll[i][0], 0.02);
       a(r.ersp === soll[i][1], 'Steuerersparnis ' + soll[i][0]);
       a(nah(rd2(r.bleibt), soll[i][2]), 'Monat nach Steuern ' + soll[i][0]);
     }
     var s = rechne(0.42, 0.02);
-    a(s.wzJ === 3486, 'Wertzuwachs'); a(s.w10 === 212471, 'Wert 10'); a(s.w20 === 259001, 'Wert 20');
-    a(s.r10 === 113226, 'Restschuld 10'); a(s.r20 === 72555, 'Restschuld 20');
+    a(s.wzJ === 4000, 'Wertzuwachs'); a(s.w10 === 243799, 'Wert 10'); a(s.w20 === 297189, 'Wert 20');
+    a(s.r10 === 129920, 'Restschuld 10'); a(s.r20 === 83253, 'Restschuld 20');
     return ok;
   }
 
