@@ -169,7 +169,7 @@
       lw: svg.querySelector('[data-c="lw"]'), ls: svg.querySelector('[data-c="ls"]'),
       desc: svg.querySelector('desc')
     } : null;
-    var L = null, YMAX = 320000, NS = 'http://www.w3.org/2000/svg';
+    var L = null, YMAX = 400000, NS = 'http://www.w3.org/2000/svg';
 
     function sv(name, attrs, txt) {
       var e = document.createElementNS(NS, name);
@@ -190,7 +190,7 @@
       svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
       /* Gitter und Achsen (statisch je Breite) */
       leer(C.gitter); leer(C.xachse);
-      for (var v = 0; v <= 300000; v += 100000) {
+      for (var v = 0; v <= 400000; v += 100000) {
         var y = n1(py(v));
         C.gitter.appendChild(sv('line', { x1: L.l, x2: W - L.r, y1: y, y2: y, 'class': v ? 'kr-c-grid' : 'kr-c-null' }));
         C.gitter.appendChild(sv('text', { x: L.l - 10, y: y + 4, 'text-anchor': 'end', 'class': 'kr-c-achse' },
