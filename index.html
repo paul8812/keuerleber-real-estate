@@ -6291,7 +6291,7 @@ Object.assign(I18N.es,{"nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","na
     if(!silent){try{history.replaceState(null,'','#'+id);}catch(e){}}
     setTimeout(function(){window.dispatchEvent(new Event('resize'));},40);
   }
-  function settle(t){[300,900,1700].forEach(function(ms){setTimeout(function(){var d=t.getBoundingClientRect().top-NAVH();if(Math.abs(d)>8)window.scrollTo({top:d+window.pageYOffset,behavior:'auto'});},ms);});}
+  function settle(t){var fix=function(){var d=t.getBoundingClientRect().top-NAVH();if(Math.abs(d)>8)window.scrollTo({top:d+window.pageYOffset,behavior:'auto'});};[300,900,1700,2600,3600].forEach(function(ms){setTimeout(fix,ms);});if(window.ResizeObserver){var aus=false,ro=new ResizeObserver(function(){if(!aus)fix();});ro.observe(document.body);var stop=function(){aus=true;ro.disconnect();};setTimeout(stop,5000);['wheel','touchstart','keydown','mousedown'].forEach(function(e){window.addEventListener(e,stop,{once:true,passive:true});});}}
   function toHub(h){
     try{h.setAttribute('tabindex','-1');h.focus({preventScroll:true});}catch(e){}
     function y(){return h.getBoundingClientRect().top+window.pageYOffset-NAVH();}

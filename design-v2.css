@@ -577,7 +577,6 @@ nav .nav-right .lang-btn{min-height:32px;padding:0 10px;font-size:11px}
 @media(min-width:901px) and (max-width:1275px){
   nav{--lk-n:19px;--lk-h:52px;padding-left:20px!important}
   nav .logo-mark{gap:11px}
-  .nav-mehr{display:none}
 }
 @media(min-width:901px) and (max-width:1150px){
   nav{--lk-n:16px;--lk-h:46px;gap:12px!important}
@@ -764,3 +763,6 @@ html.dlg-sperre body{overflow-x:clip!important;overflow-y:visible!important}
   footer .foot-nav a{min-height:44px!important;display:flex!important;align-items:center;padding:4px 0!important}
   .staging-label::after{content:"";position:absolute;inset:-8px -6px}
 }
+
+/* QA Dez. 2026: Label-Kontrast im hellen Abschnitt */
+.v4-light .section-label{color:#74591f!important}
