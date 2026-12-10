@@ -660,3 +660,107 @@ nav .nav-toggle[aria-expanded="true"] span:last-child{transform:translateY(-4.25
 @media(max-width:900px){.foot-themen b{flex-basis:100%;margin:0}.foot-themen{gap:0 22px}}
 .foot-nav .foot-themen a{font-size:13.5px;color:#8f897e}
 .foot-nav .foot-themen a:hover{color:#fff}
+
+/* ============================================================
+   ABNAHME STARTSEITE NEU – Ablauf, Übergänge, Dialog-Sperre, Mobil-Feinschliff
+   ============================================================ */
+
+/* --- Dialog offen: Seite sperren, Kopfleiste und Scrollposition bleiben stehen (Klasse setzt ein Script in index.html) --- */
+html.dlg-sperre{overflow:hidden!important;padding-right:var(--dlg-sb,0px)}
+html.dlg-sperre body{overflow-x:clip!important;overflow-y:visible!important}
+
+/* --- Reiterleiste: am Ende ihres Bereichs ausblenden statt unter der Kopfleiste durchzurutschen --- */
+.hub-bar{transition:opacity .18s ease}
+.hub-bar.is-weg{opacity:0!important;pointer-events:none!important}
+
+/* --- Bereiche mit Reitern: eigene ruhige Fläche, klare Kante zum Abschnitt davor --- */
+.hub{background:var(--black,#080808)}
+#hub-objekte{border-top:1px solid var(--v2-line)}
+.hub-panels>#referenz>.section-label,.hub-panels>#referenz>h2,.hub-panels>#referenz>p.lead{text-align:center;margin-left:auto;margin-right:auto}
+
+/* --- Kennzahlen: Fußnote dezenter, mit Luft zu den Objekten --- */
+.stat-fussnote{max-width:860px!important;margin:16px auto 0!important;padding:0 56px 32px!important;font-size:12.5px!important;line-height:1.55!important;color:#7f7a71!important;opacity:1!important}
+
+/* --- Rechnung → Ablauf: Abstand straffen --- */
+@media(min-width:901px){#rechnung{padding-bottom:88px}}
+
+/* --- ABLAUF: fünf Schritte --- */
+.ab{padding:88px 56px 100px!important}
+.ab-in{max-width:1180px;margin:0 auto}
+.ab-kopf{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:72px;align-items:center}
+.ab-kopf-t .section-label{margin:0 0 16px!important}
+.ab-kopf-t h2{margin:0 0 20px!important;color:var(--offwhite)}
+.ab .ab-lead{font-size:18px!important;line-height:1.65!important;color:#bdb8af!important;max-width:46ch;margin:0!important}
+.ab-bild{margin:0}
+.ab-bild img{width:100%!important;height:auto!important;aspect-ratio:16/10;object-fit:cover;display:block}
+.ab-schritte{list-style:none;margin:76px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.ab-schritte::before{content:"";position:absolute;left:24px;right:calc(20% - 24px);top:24px;height:1px;
+  background:linear-gradient(90deg,rgba(217,188,127,.8),rgba(217,188,127,.3));transform-origin:left center}
+.ab-s{position:relative;margin:0;padding:0 30px 0 0}
+.ab-nr{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(217,188,127,.6);background:#0c0c0b;box-shadow:0 0 0 9px var(--black,#080808);
+  font:italic 500 26px/1 var(--f-serif);color:#e6cd95;font-variant-numeric:lining-nums;padding-bottom:2px}
+.ab-s h3{margin:24px 0 8px;font:600 19px/1.25 var(--f-sans);letter-spacing:-.015em;color:var(--offwhite)}
+.ab-s p{margin:0;font-size:15.5px;line-height:1.6;color:#a9a49b;max-width:25ch}
+.ab-cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:60px}
+.ab-cta-sub{font-size:14.5px;color:#a39e95}
+
+/* Einblenden beim Einscrollen (Klassen setzt das kleine Script im Abschnitt) */
+.ab-schritte.ab-warten::before{transform:scaleX(0)}
+.ab-schritte.ab-warten .ab-s{opacity:0;transform:translateY(16px)}
+.ab-schritte.ab-warten.ab-da::before{transform:none;transition:transform 1.5s cubic-bezier(.16,1,.3,1) .1s}
+.ab-schritte.ab-warten.ab-da .ab-s{opacity:1;transform:none;transition:opacity .6s ease,transform .75s cubic-bezier(.16,1,.3,1)}
+.ab-schritte.ab-da .ab-s:nth-child(1){transition-delay:.05s}
+.ab-schritte.ab-da .ab-s:nth-child(2){transition-delay:.2s}
+.ab-schritte.ab-da .ab-s:nth-child(3){transition-delay:.35s}
+.ab-schritte.ab-da .ab-s:nth-child(4){transition-delay:.5s}
+.ab-schritte.ab-da .ab-s:nth-child(5){transition-delay:.65s}
+@media(prefers-reduced-motion:reduce){
+  .ab-schritte::before,.ab-schritte .ab-s,.ab-schritte .ab-s::before{opacity:1!important;transform:none!important;transition:none!important}
+}
+@media(max-width:1100px) and (min-width:901px){.ab-s{padding-right:20px}.ab-s h3{font-size:17.5px}.ab-s p{font-size:15px}}
+@media(max-width:900px){
+  .ab{padding:60px 22px 64px!important}
+  .ab-kopf{grid-template-columns:1fr;gap:28px}
+  .ab .ab-lead{font-size:16px!important;max-width:none}
+  .ab-bild img{aspect-ratio:16/9}
+  .ab-schritte{grid-template-columns:1fr;margin-top:40px}
+  .ab-schritte::before{display:none}
+  .ab-s{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px;padding:0 0 30px}
+  .ab-s:last-child{padding-bottom:0}
+  .ab-s::before{content:"";position:absolute;left:23.5px;top:0;bottom:0;width:1px;background:rgba(217,188,127,.42)}
+  .ab-s:first-child::before{top:24px}
+  .ab-s:last-child::before{bottom:auto;height:24px}
+  .ab-nr{box-shadow:0 0 0 7px var(--black,#080808)}
+  .ab-s h3{margin:11px 0 6px;font-size:18.5px}
+  .ab-s p{max-width:none}
+  .ab-cta{margin-top:38px;flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+  .ab-cta .btn-cu{width:100%}
+}
+
+/* --- FAQ: am Rechner zweispaltig (Überschrift links, Fragen rechts) statt halbleerer Fläche --- */
+@media(min-width:1000px){
+  #faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;column-gap:72px}
+  #faq>.section-label,#faq>h2,#faq>.lead{grid-column:1}
+  #faq>.faq-liste{grid-column:2;grid-row:1/span 3;max-width:none;width:100%;margin-top:0}
+}
+
+/* --- Mobil: Lesbarkeit und Tippflächen --- */
+@media(max-width:900px){
+  .stat-fussnote{padding:0 22px 24px!important;text-align:left!important;font-size:12.5px!important}
+  .stat-label{font-size:12.5px!important;letter-spacing:.04em!important}
+  .mv-anz-badge{font-size:12.5px}
+  .mv-anz-werte span{font-size:12.5px}
+  .film-cap small{font-size:12.5px}
+  .sig-text span{font-size:12.5px}
+  .c-detail strong{font-size:12.5px}
+  .c-detail span a{display:inline-block;padding:11px 0;margin:-11px 0}
+  .footer-right{font-size:12.5px!important;line-height:1.7}
+  .footer-right .fr-sep{display:none}
+  .footer-right .fr-adr,.footer-right .fr-recht{display:block}
+  .footer-right .fr-recht{white-space:nowrap}
+  .footer-right a{min-height:44px!important;padding:12px 0!important}
+  footer .foot-nav b{font-size:12.5px}
+  footer .foot-nav a{min-height:44px!important;display:flex!important;align-items:center;padding:4px 0!important}
+  .staging-label::after{content:"";position:absolute;inset:-8px -6px}
+}

@@ -2270,7 +2270,7 @@ footer{flex-wrap:wrap}
 #finder,#faq,#ueber-mich,#kontakt,#vorabliste,#drone-banner{content-visibility:auto;contain-intrinsic-size:auto 800px}
 @media(max-width:900px){#kp-grain{display:none!important}.hub-bar{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,8,8,.97)!important}}
 </style>
-<link rel="stylesheet" href="/design-v2.css?v=16">
+<link rel="stylesheet" href="/design-v2.css?v=17">
 <link rel="stylesheet" href="/rechnung.css?v=1">
 </head>
 <body>
@@ -2730,25 +2730,43 @@ footer{flex-wrap:wrap}
 </section>
 
 <!-- ABLAUF -->
-<section class="expose" id="ablauf">
-  <div class="expose-inner">
-    <div class="expose-img">
-      <img loading="lazy" src="/bilder/leistung-beratung-1400.webp" srcset="/bilder/leistung-beratung-800.webp 800w, /bilder/leistung-beratung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 45vw" alt="Beratungsgespräch am Schreibtisch mit Grundriss und Schlüsseln" width="1400" height="933">
-    </div>
-    <div class="expose-text">
-      <p class="section-label" data-i18n="exp_label">Ablauf</p>
-      <h2 data-i18n-html="exp_h2">In fünf Schritten <em>zur Anlage.</em></h2>
-      <p data-i18n="exp_p">Kein Druck, keine Verkaufsveranstaltung. Wir schauen gemeinsam, ob eine Kapitalanlage für Ihre Situation überhaupt sinnvoll ist, und wenn ja, welche.</p>
-      <div class="expose-features">
-        <div class="expose-feat"><div class="feat-dot"></div><span data-i18n="exp_f1">Erstgespräch: Ziele, Eigenkapital, Steuersituation</span></div>
-        <div class="expose-feat"><div class="feat-dot"></div><span data-i18n="exp_f2">Objektvorschlag mit vollständiger Kalkulation</span></div>
-        <div class="expose-feat"><div class="feat-dot"></div><span data-i18n="exp_f3">Finanzierung: auf Wunsch mit unseren Partnern</span></div>
-        <div class="expose-feat"><div class="feat-dot"></div><span data-i18n="exp_f4">Notartermin &amp; Kaufabwicklung</span></div>
-        <div class="expose-feat"><div class="feat-dot"></div><span data-i18n="exp_f5">Übergabe, Vermietung &amp; laufende Betreuung</span></div>
+<section class="expose ab" id="ablauf" aria-labelledby="abTitel">
+  <div class="ab-in">
+    <div class="ab-kopf">
+      <div class="expose-text ab-kopf-t">
+        <p class="section-label" data-i18n="exp_label">Ablauf</p>
+        <h2 id="abTitel" data-i18n-html="exp_h2">In fünf Schritten <em>zur Anlage.</em></h2>
+        <p class="ab-lead" data-i18n="exp_p">Kein Druck, keine Verkaufsveranstaltung. Wir schauen gemeinsam, ob eine Kapitalanlage für Ihre Situation überhaupt sinnvoll ist, und wenn ja, welche.</p>
       </div>
+      <div class="expose-img ab-bild">
+        <img loading="lazy" decoding="async" src="/bilder/leistung-beratung-1400.webp" srcset="/bilder/leistung-beratung-800.webp 800w, /bilder/leistung-beratung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 520px" alt="Beratungsgespräch am Schreibtisch mit Grundriss und Schlüsseln" width="1400" height="933">
+      </div>
+    </div>
+    <ol class="ab-schritte" id="abSchritte">
+      <li class="ab-s"><span class="ab-nr" aria-hidden="true">1</span><div class="ab-s-t"><h3 data-i18n="exp_t1">Erstgespräch</h3><p data-i18n="exp_f1">Wir klären Ihre Ziele, Ihr Eigenkapital und Ihre Steuersituation.</p></div></li>
+      <li class="ab-s"><span class="ab-nr" aria-hidden="true">2</span><div class="ab-s-t"><h3 data-i18n="exp_t2">Objektvorschlag</h3><p data-i18n="exp_f2">Sie erhalten eine passende Wohnung mit vollständiger Kalkulation.</p></div></li>
+      <li class="ab-s"><span class="ab-nr" aria-hidden="true">3</span><div class="ab-s-t"><h3 data-i18n="exp_t3">Finanzierung</h3><p data-i18n="exp_f3">Über Ihre Bank oder auf Wunsch mit unseren Finanzierungspartnern.</p></div></li>
+      <li class="ab-s"><span class="ab-nr" aria-hidden="true">4</span><div class="ab-s-t"><h3 data-i18n="exp_t4">Notartermin</h3><p data-i18n="exp_f4">Wir begleiten Sie zum Notartermin und durch die Kaufabwicklung.</p></div></li>
+      <li class="ab-s"><span class="ab-nr" aria-hidden="true">5</span><div class="ab-s-t"><h3 data-i18n="exp_t5">Übergabe und Vermietung</h3><p data-i18n="exp_f5">Nach der Übergabe unterstützen wir bei Vermietung und laufender Betreuung.</p></div></li>
+    </ol>
+    <div class="ab-cta">
+      <button class="btn-cu" type="button" onclick="openBooking()" data-i18n="exp_btn">Erstgespräch vereinbaren</button>
+      <span class="ab-cta-sub" data-i18n="exp_btn_sub">Kostenlos und unverbindlich</span>
     </div>
   </div>
 </section>
+<script>
+/* Ablauf: Schritte beim Einscrollen nacheinander einblenden (ohne JS und bei reduzierter Bewegung sofort sichtbar) */
+(function(){
+  var l=document.getElementById('abSchritte'); if(!l) return;
+  var red=false; try{red=matchMedia('(prefers-reduced-motion:reduce)').matches;}catch(e){}
+  if(red||!('IntersectionObserver' in window)) return;
+  l.classList.add('ab-warten');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){l.classList.add('ab-da');io.disconnect();}});},{threshold:.18,rootMargin:'0px 0px -8% 0px'});
+  io.observe(l);
+  setTimeout(function(){ if(l.getBoundingClientRect().top<0) l.classList.add('ab-da'); },1200);
+})();
+</script>
 
 <!-- ═══ BEREICH: Projekte ═══ -->
 <div class="hub" id="hub-projekte">
@@ -3437,10 +3455,9 @@ footer{flex-wrap:wrap}
   <a class="logo-mark" href="#" style="text-decoration:none;--lk-h:52px;--lk-n:19px" aria-label="Keuerleber Immobilien"><img class="logo-emblem" src="logo/Wappen_gold.svg" alt="" width="45" height="52"><span class="logo-lock"><span class="lk-name">Keuerleber</span> <span class="lk-sub"><i></i><span>Immobilien</span><i></i></span></span></a>
   <div class="footer-right">
     © 2026 Keuerleber Immobilien · Paul Keuerleber<br>
-    Hauptstraße 12 · 95145 Oberkotzau &nbsp;·&nbsp;
-    <a href="#impressum" onclick="openLegal(event)" data-i18n="footer_impressum">Impressum</a> &nbsp;·&nbsp;
+    <span class="fr-adr">Hauptstraße 12 · 95145 Oberkotzau</span><span class="fr-sep"> &nbsp;·&nbsp; </span><span class="fr-recht"><a href="#impressum" onclick="openLegal(event)" data-i18n="footer_impressum">Impressum</a> &nbsp;·&nbsp;
     <a href="#datenschutz" onclick="openLegal(event)" data-i18n="footer_datenschutz">Datenschutz</a> &nbsp;·&nbsp;
-    <a href="#" onclick="ckOeffnen();return false;" data-i18n="footer_cookies">Cookie-Einstellungen</a>
+    <a href="#" onclick="ckOeffnen();return false;" data-i18n="footer_cookies">Cookie-Einstellungen</a></span>
   </div>
   <div class="foot-nav" role="navigation" aria-label="Seitenübersicht">
     <div><b data-i18n="nav_immobilien">Objekte</b><a href="#immobilien" data-i18n="tab_kaufen">Kaufen</a><a href="#vermietung" data-i18n="tab_mieten">Mieten</a></div>
@@ -4997,7 +5014,7 @@ function zeigeErfolg(name){
   /* 2) Trennlinien zwischen die Sektionen setzen und aufziehen lassen */
   (function(){
     if (!('IntersectionObserver' in window)) return;
-    var ziele = ['#steuervorteil', '#rechner', '#referenz', '#konzept', '#ablauf', '#faq'];
+    var ziele = ['#ablauf'];
     var io = new IntersectionObserver(function(es){
       es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
     }, {threshold:.6});
@@ -6211,6 +6228,10 @@ Object.assign(I18N.en,{"rc_h2": "Do the maths yourself: <em>what is left over?</
 Object.assign(I18N.es,{"rc_h2": "Calcúlelo usted mismo: <em>¿qué le queda?</em>", "rc_lead": "Bastan seis datos. Verá al instante lo que la vivienda le cuesta o le aporta al mes.", "rf_g_ein": "Sus datos", "rf_mi": "Alquiler neto por m²", "rf_ek": "Capital propio", "rf_zi": "Tipo de interés", "rf_st": "Su tipo impositivo", "rf_nk": "Gastos de compra", "rf_ti": "Amortización del primer año", "rf_hg": "Cuota de comunidad al mes", "rf_hgn": "de ella, no repercutible", "rf_ga": "Parte del edificio en el precio", "rf_afa": "Amortización fiscal al año (AfA)", "rf_mehr": "Ajustar más datos", "rf_mehr_p": "Rellenado con valores habituales. Cámbielos solo si los conoce con más precisión.", "rc_r_haupt": "Lo que le queda", "rc_r_mtl": "al mes, después de impuestos", "rf_g_cf": "Cómo se compone (al mes)", "rf_c_miete": "+ Alquiler del inquilino", "rf_c_rate": "− Cuota al banco", "rf_c_hg": "− Comunidad que paga usted", "rf_c_vor": "= Queda antes de impuestos", "rf_c_st": "+ Efecto fiscal", "rf_c_nach": "= Queda después de impuestos", "rf_g_rend": "Rentabilidades e indicadores", "rf_g_eck": "Todas las cifras de la financiación", "rf_g_be": "¿A partir de cuándo se paga sola la vivienda?", "rc_s_plus": "La vivienda se paga sola. Le quedan unos {x} cada mes.", "rc_s_null": "La vivienda se paga prácticamente sola.", "rc_s_minus": "Usted aporta unos {x} cada mes. A cambio, con cada cuota la vivienda es un poco más suya.", "rh_kp": "Lo que cuesta la vivienda, sin gastos de compra.", "rh_qm": "Superficie de la vivienda según el dossier.", "rh_mi": "Alquiler neto mensual dividido entre la superficie. En Hof suele estar entre 8 y 11 €.", "rh_ek": "La parte del precio que paga usted. Los gastos de compra se suman aparte.", "rh_zi": "El tipo de interés que le ofrece su banco.", "rh_st": "El tipo sobre el último euro que gana. Si no lo conoce, elija aproximadamente:", "rh_nk": "Impuesto de transmisiones, notaría y registro. En Baviera, entre el 5 y el 5,5 %.", "rh_ti": "Cuánto del préstamo devuelve el primer año.", "rh_hg": "Pago mensual a la administración de la finca.", "rh_hgn": "La parte de la comunidad que no puede repercutir al inquilino, por ejemplo administración y fondo de reserva.", "rh_ga": "Solo se amortiza el edificio, no el suelo.", "rh_afa": "Lo habitual es el 2 %. Con un dictamen de vida útil restante el tipo puede ser mayor."});
 </script>
 <script>
+/* Ablauf: fünf Schritte mit Kurztitel und je einem Satz */
+Object.assign(I18N.de,{"exp_t1":"Erstgespräch","exp_t2":"Objektvorschlag","exp_t3":"Finanzierung","exp_t4":"Notartermin","exp_t5":"Übergabe und Vermietung","exp_f1":"Wir klären Ihre Ziele, Ihr Eigenkapital und Ihre Steuersituation.","exp_f2":"Sie erhalten eine passende Wohnung mit vollständiger Kalkulation.","exp_f3":"Über Ihre Bank oder auf Wunsch mit unseren Finanzierungspartnern.","exp_f4":"Wir begleiten Sie zum Notartermin und durch die Kaufabwicklung.","exp_f5":"Nach der Übergabe unterstützen wir bei Vermietung und laufender Betreuung.","exp_btn":"Erstgespräch vereinbaren","exp_btn_sub":"Kostenlos und unverbindlich"});
+Object.assign(I18N.en,{"exp_t1":"Initial talk","exp_t2":"Property proposal","exp_t3":"Financing","exp_t4":"Notary appointment","exp_t5":"Handover and letting","exp_f1":"We clarify your goals, your equity and your tax situation.","exp_f2":"You receive a suitable apartment with a complete calculation.","exp_f3":"Through your own bank or, if you wish, with our financing partners.","exp_f4":"We accompany you to the notary appointment and through the purchase.","exp_f5":"After handover we support you with letting and ongoing management.","exp_btn":"Book an initial talk","exp_btn_sub":"Free and without obligation"});
+Object.assign(I18N.es,{"exp_t1":"Primera conversación","exp_t2":"Propuesta de inmueble","exp_t3":"Financiación","exp_t4":"Cita notarial","exp_t5":"Entrega y alquiler","exp_f1":"Aclaramos sus objetivos, su capital propio y su situación fiscal.","exp_f2":"Recibe una vivienda adecuada con un cálculo completo.","exp_f3":"Con su banco o, si lo desea, con nuestros socios de financiación.","exp_f4":"Le acompañamos a la cita notarial y durante la tramitación de la compra.","exp_f5":"Tras la entrega le apoyamos en el alquiler y la gestión continua.","exp_btn":"Reservar primera conversación","exp_btn_sub":"Gratis y sin compromiso"});
 /* Navigation neu (Kopfleiste, Burgermenü, Fußzeile) */
 Object.assign(I18N.de,{"nav_rechnung":"Die Rechnung","nav_ueber2":"Über mich","nav_mehr":"Mehr","nav_tools_h":"Wissen & Werkzeuge","nav_rendite":"Renditerechner","nav_check":"Passt das zu mir?","nav_check_kurz":"Kurz-Check","nav_leitfaden":"Gratis-Leitfaden","nav_ratgeber":"Ratgeber","nav_faq2":"Häufige Fragen","nav_sprache":"Sprache","nav_tel":"Telefon","nav_wa":"Nachricht schreiben","nav_menu_auf":"Menü öffnen","nav_menu_zu":"Menü schließen","foot_kapital":"Kapitalanlage","foot_wissen":"Wissen","foot_themen":"Themen"});
 Object.assign(I18N.en,{"nav_rechnung":"The calculation","nav_ueber2":"About me","nav_mehr":"More","nav_tools_h":"Guides & tools","nav_rendite":"Yield calculator","nav_check":"Is this right for me?","nav_check_kurz":"Quick check","nav_leitfaden":"Free guide","nav_ratgeber":"Articles","nav_faq2":"FAQ","nav_sprache":"Language","nav_tel":"Phone","nav_wa":"Send a message","nav_menu_auf":"Open menu","nav_menu_zu":"Close menu","foot_kapital":"Investment","foot_wissen":"Guides","foot_themen":"Topics"});
@@ -6280,7 +6301,7 @@ Object.assign(I18N.es,{"nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","na
   }
   function reveal(el,scroll){var h=hubOf(el);if(!h)return false;var p=panelOf(h,el);if(!p)return false;activate(h,p.id);if(scroll)toHub(h);return true;}
   hubs.forEach(function(h){
-    [].forEach.call(h.querySelectorAll('.hub-tab'),function(b){b.addEventListener('click',function(){activate(h,b.dataset.target);var bar=h.querySelector('.hub-bar');var top=h.getBoundingClientRect().top;if(top<-20){window.scrollTo({top:h.getBoundingClientRect().top+window.pageYOffset-NAVH(),behavior:'smooth'});}});});
+    [].forEach.call(h.querySelectorAll('.hub-tab'),function(b){b.addEventListener('click',function(){activate(h,b.dataset.target);var bar=h.querySelector('.hub-bar');var top=h.getBoundingClientRect().top;if(top<NAVH()-2){window.scrollTo({top:h.getBoundingClientRect().top+window.pageYOffset-NAVH(),behavior:'smooth'});}});});
     activate(h,panels(h)[0].id,true);
   });
   document.addEventListener('click',function(e){
@@ -6338,6 +6359,23 @@ Object.assign(I18N.es,{"nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","na
 })();
 </script>
 <script>
+/* Dialog offen: Seite dahinter sperren, ohne dass Kopfleiste und Scrollposition wegspringen.
+   Die Dialoge setzen body.style.overflow='hidden'. Weil html overflow-x:clip trägt, würde der body damit
+   selbst zum Scrollbehälter (klebende Kopfleiste rutscht weg). Deshalb wird die Sperre aufs html-Element gelegt
+   (Regeln html.dlg-sperre in design-v2.css). */
+(function(){
+  var b=document.body, r=document.documentElement; if(!b||!('MutationObserver' in window)) return;
+  function f(){
+    var an=b.style.overflow==='hidden';
+    if(an===r.classList.contains('dlg-sperre')) return;
+    if(an){ var sb=window.innerWidth-r.clientWidth; r.style.setProperty('--dlg-sb',(sb>0?sb:0)+'px'); }
+    r.classList.toggle('dlg-sperre',an);
+  }
+  new MutationObserver(f).observe(b,{attributes:true,attributeFilter:['style']});
+  f();
+})();
+</script>
+<script>
 /* Dialog-Fokus: rein, Tab-Falle, zurück */
 (function(){
   var ids=['modal','bookModal','legalModal','agbModal','refModal','objModal'],last=null;
@@ -6371,7 +6409,7 @@ Object.assign(I18N.es,{"nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","na
 (function(){var h=document.querySelector('.hero');function f(){var g=h?h.offsetHeight*0.6:500;document.body.classList.toggle('v2-oben',window.scrollY<g);}addEventListener('scroll',f,{passive:true});f();})();
 </script>
 <script>document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".btn-cu,.nav-cta,.hub-tab,.san-tab,.agb-accept-btn,.v2-bar a,.v2-bar button");if(b&&navigator.vibrate&&matchMedia("(pointer:coarse)").matches){try{navigator.vibrate(8)}catch(_){}}},{passive:true});</script>
-<script>(function(){var bs=[].slice.call(document.querySelectorAll(".hub-bar"));if(!bs.length)return;var t;function f(){bs.forEach(function(b){var top=parseFloat(getComputedStyle(b).top)||0;var r=b.getBoundingClientRect();b.classList.toggle("is-stuck",r.height>0&&Math.abs(r.top-top)<2)})}addEventListener("scroll",function(){if(t)return;t=requestAnimationFrame(function(){t=0;f()})},{passive:true});f()})();</script>
+<script>(function(){var bs=[].slice.call(document.querySelectorAll(".hub-bar"));if(!bs.length)return;var t;function f(){bs.forEach(function(b){var top=parseFloat(getComputedStyle(b).top)||0;var r=b.getBoundingClientRect();b.classList.toggle("is-stuck",r.height>0&&Math.abs(r.top-top)<2);var hb=b.parentNode.getBoundingClientRect();b.classList.toggle("is-weg",r.height>0&&hb.bottom<top+r.height+4)})}addEventListener("scroll",function(){if(t)return;t=requestAnimationFrame(function(){t=0;f()})},{passive:true});f()})();</script>
 <script>(function(){var red=false;try{red=matchMedia("(prefers-reduced-motion:reduce)").matches}catch(e){}
 var els=[].slice.call(document.querySelectorAll(".stat-num"));if(red||!els.length||!("IntersectionObserver" in window))return;
 function lauf(el){var roh=el.textContent,teile=roh.split(/(\d+(?:,\d+)?)/),t0=0,D=1400;
