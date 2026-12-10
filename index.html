@@ -91,7 +91,7 @@
   /* Intro höchstens alle 12 Stunden pro Gerät, nicht bei Direktlinks (#...) und nicht bei reduzierter Bewegung */
   var seen=false; try{seen=sessionStorage.getItem('kp-intro')==='1'||(Date.now()-parseInt(localStorage.getItem('kp-intro-t')||'0',10))<12*3600e3;}catch(e){}
   var deep=location.hash.length>1;
-  if(reduce||seen||deep){ r.className+=' no-intro'; }
+  if(true||reduce||seen||deep){ r.className+=' no-intro'; }  /* Intro abgeschaltet: Seite ist sofort bedienbar */
   else{ r.className+=' intro-lock'; try{sessionStorage.setItem('kp-intro','1');localStorage.setItem('kp-intro-t',String(Date.now()));}catch(e){}
     setTimeout(function(){r.classList.remove('intro-lock');},2800); }  /* Notbremse */
 }catch(e){}})();
@@ -2365,7 +2365,7 @@ footer{flex-wrap:wrap}
     <div class="hz-side">
       <button type="button" class="v2-float v2-float-in" onclick="openRef()"><img src="bilder/referenz-abs-thumb.webp" alt="" width="64" height="64" loading="lazy"><span><b data-i18n="v2_ref_t">Referenzprojekt Münsterviertel</b><small data-i18n="v2_ref_s">6 von 6 Einheiten verkauft</small></span></button>
       <p class="hz-sub" data-i18n-html="hero_p">Eigentumswohnungen als Kapitalanlage und Altersvorsorge in Hof &amp; Oberfranken.<br class="hz-dbr"> Bezugsfertig, vermietbar und für Käufer provisionsfrei.</p>
-      <div class="hz-btns"><button class="btn-cu" type="button" onclick="openBooking()" data-i18n="hero_btn2">Beratung vereinbaren</button><button class="btn-ghost" type="button" onclick="document.getElementById('vorabliste').scrollIntoView({behavior:'smooth',block:'center'})" data-i18n="hero_btn1">Off-Market-Zugang</button></div>
+      <div class="hz-btns"><button class="btn-cu" type="button" onclick="openBooking()" data-i18n="hero_btn2">Beratung vereinbaren</button><button class="btn-ghost" type="button" onclick="document.getElementById('hub-objekte').scrollIntoView({behavior:'smooth',block:'start'})">Objekte ansehen</button></div>
       <div class="hz-trust"><span data-i18n="hero_t1">Kostenlos &amp; unverbindlich</span><span data-i18n="hero_t2">Provisionsfrei für Käufer</span><span data-i18n="hero_t3">Persönlich in Hof</span></div>
     </div>
   </div>
@@ -2380,56 +2380,6 @@ footer{flex-wrap:wrap}
   <div class="stat"><div class="stat-num">24&nbsp;h</div><div class="stat-label" data-i18n="stat4">Rückmeldung werktags</div></div>
 </div>
 <p class="stat-fussnote" data-i18n="stat_fn">* Erhöhte Abschreibung ist objektabhängig und setzt ein Restnutzungsdauer-Gutachten eines vereidigten Sachverständigen sowie die Anerkennung durch Ihr Finanzamt voraus. Sie gilt nur bei Vermietung und ist keine Zusicherung. Liegt für ein Objekt noch kein Gutachten vor, ist der angegebene Satz eine Annahme und als solche gekennzeichnet.</p>
-
-<!-- LAUFBAND -->
-<div class="v2-band" aria-hidden="true">
-  <div class="v2-reihe r1"><span><b>Kapitalanlage</b><i>✦</i><b>Altersvorsorge</b><i>✦</i><b>Steuervorteil</b><i>✦</i><b>Off-Market</b><i>✦</i><b>Hof</b><i>✦</i><b>Oberfranken</b><i>✦</i></span><span><b>Kapitalanlage</b><i>✦</i><b>Altersvorsorge</b><i>✦</i><b>Steuervorteil</b><i>✦</i><b>Off-Market</b><i>✦</i><b>Hof</b><i>✦</i><b>Oberfranken</b><i>✦</i></span></div>
-  <div class="v2-reihe r2"><span><b>Persönlich</b><i>✦</i><b>Ehrlich</b><i>✦</i><b>Provisionsfrei</b><i>✦</i><b>Regional</b><i>✦</i><b>Transparent</b><i>✦</i></span><span><b>Persönlich</b><i>✦</i><b>Ehrlich</b><i>✦</i><b>Provisionsfrei</b><i>✦</i><b>Regional</b><i>✦</i><b>Transparent</b><i>✦</i></span></div>
-</div>
-
-<!-- KLARSTELLUNG VERTRIEB -->
-<div style="background:var(--black-2);border-top:0.5px solid rgba(201,169,110,0.1);border-bottom:0.5px solid rgba(201,169,110,0.1);">
-  <div class="vertrieb-note" style="max-width:1000px;margin:0 auto;padding:26px 56px;display:flex;align-items:center;gap:18px;">
-    <div style="width:40px;height:40px;border-radius:12px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
-      <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
-    </div>
-    <p data-i18n-html="vertrieb_note" style="font-size:14.5px;color:var(--gray-light);line-height:1.65;margin:0;">
-      <strong style="color:var(--offwhite);font-weight:600;">Wir sind kein klassischer Makler.</strong>
-      Wir vertreiben Wohnungen, die die Firma Norderfranken selbst ankauft und kernsaniert. Deshalb kennen wir jedes Objekt, jede Sanierung und jede Zahl aus erster Hand.
-    </p>
-  </div>
-</div>
-
-<!-- OBJEKTFILM -->
-<section class="film" id="film" aria-labelledby="film_h2">
-  <div class="film-in">
-    <div class="film-txt">
-      <p class="section-label" data-i18n="film_label">Einblick</p>
-      <h2 id="film_h2" data-i18n-html="film_h2">Ein Projekt <em>im Film.</em></h2>
-      <p class="film-lead" data-i18n="film_lead">Sehen Sie in einer Minute, wie wir arbeiten: vom Bestandsgebäude bis zur bezugsfertigen Wohnung.</p>
-      <ul class="film-pts">
-        <li data-i18n="film_p1">Echte Objekte aus Hof &amp; Oberfranken</li>
-        <li data-i18n="film_p2">Persönlich begleitet von Paul Keuerleber</li>
-      </ul>
-      <button class="btn-cu" type="button" onclick="openBooking()" data-i18n="film_btn">Beratung vereinbaren</button>
-    </div>
-    <div class="film-card" id="filmCard">
-      <button class="film-play" type="button" id="filmPlay" aria-label="Video abspielen (lädt YouTube)">
-        <span class="film-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
-        <span class="film-cap"><b data-i18n="film_cap">Video ansehen</b><small data-i18n="film_hint">Beim Abspielen wird YouTube geladen und Daten an Google übertragen.</small></span>
-      </button>
-    </div>
-  </div>
-</section>
-<script>
-(function(){var b=document.getElementById('filmPlay');if(!b)return;b.addEventListener('click',function(){
-  var f=document.createElement('iframe');
-  f.src='https://www.youtube-nocookie.com/embed/Z6a4FsRUE9g?autoplay=1&rel=0&playsinline=1&modestbranding=1';
-  f.title='Keuerleber Immobilien – Objektfilm';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
-  var c=document.getElementById('filmCard');c.innerHTML='';c.appendChild(f);
-});})();
-</script>
-
 
 <!-- ═══ BEREICH: Objekte ═══ -->
 <div class="hub" id="hub-objekte">
@@ -2466,7 +2416,6 @@ footer{flex-wrap:wrap}
   <div class="listings-grid" id="listingsGrid">
     <div class="no-results" id="noResults">Aktuelle Projekte werden nur Off-Market angeboten.<br><span style="font-size:13px;color:#8a8a8a;">Sprechen Sie uns an, dann informieren wir Sie persönlich, sobald ein passendes Objekt verfügbar ist.</span></div>
   </div>
-  <div class="imm-cta"><button class="btn-cu" type="button" onclick="document.getElementById('vorabliste').scrollIntoView({behavior:'smooth',block:'center'})" data-i18n="imm_cta1">Off-Market-Zugang sichern</button><a class="btn-ghost" href="/leitfaden/" data-i18n="imm_cta2">Gratis-Leitfaden laden</a></div>
 </section>
 
 <!-- MIETOBJEKTE -->
@@ -2535,203 +2484,17 @@ footer{flex-wrap:wrap}
 </section>
 
 </div>
-<div class="hub-next"><p data-i18n="next_q1">Wie funktioniert das Ganze?</p><a class="btn-cu" href="#hub-konzept" data-i18n="next_b1">Zum Konzept</a></div>
 </div>
 
-<!-- VORAB-LISTE -->
-<div class="vl-band" id="vorabliste">
-  <div class="vl-band-inner">
-    <div class="vl-band-text">
-      <p class="section-label" data-i18n="vb_label">Off-Market-Zugang</p>
-      <h2 data-i18n-html="vb_h2">Projekte sehen, <em>bevor sie online sind.</em></h2>
-      <p data-i18n="vb_lead">Aktuelle Projekte bieten wir nur Off-Market an. Mit dem kostenlosen Zugang erhalten Sie Exposé und Kalkulation neuer Wohnungen, bevor sie öffentlich angeboten werden. Unverbindlich, jederzeit abbestellbar, keine Weitergabe Ihrer Daten.</p>
-    </div>
-    <form class="vl-band-form" id="vbForm" novalidate>
-      <div class="vl-band-felder">
-        <input type="email" id="vbMail" required autocomplete="email" inputmode="email" placeholder="Ihre E-Mail-Adresse" data-i18n-ph="vb_ph" aria-label="E-Mail-Adresse für die Vorab-Liste">
-        <input type="tel" id="vbTel" autocomplete="tel" inputmode="tel" placeholder="Telefon (optional)" data-i18n-ph="vb_ph_tel" aria-label="Telefonnummer (optional)">
-        <select id="vbBudget" aria-label="Budget (optional)"><option value="" data-i18n="vb_b0">Budget (optional)</option><option data-i18n="vb_b1">bis 150.000 €</option><option data-i18n="vb_b2">150.000 – 250.000 €</option><option data-i18n="vb_b3">über 250.000 €</option><option data-i18n="vb_b4">noch offen</option></select>
-        <button type="submit" id="vbBtn" data-i18n="vb_btn">Zugang anfordern</button>
-      </div>
-      <label class="vl-band-check">
-        <input type="checkbox" id="vbOk" required>
-        <span data-i18n-html="vb_ok">Ich möchte von Keuerleber Immobilien per E-Mail oder telefonisch über neue Objekte informiert werden. Diese Einwilligung kann ich jederzeit ohne Angabe von Gründen widerrufen, zum Beispiel per E-Mail an info@keuerleber-immobilien.de. <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a></span>
-      </label>
-      <p class="vl-band-hint" id="vbHint" role="status" aria-live="polite"></p>
-    </form>
-  </div>
-</div>
 
-<!-- VORTEILE BANNER -->
-<section class="v2-bento-wrap" id="vorteile">
-  <div class="v2-bento-head">
-    <p class="section-label" data-i18n="drone_label">Ihre Vorteile</p>
-    <h2 data-i18n-html="drone_h2">Sachwert mit<br><em>Steuerhebel.</em></h2>
-    <p class="v2-bento-lead" data-i18n="drone_p">Eine vermietete Eigentumswohnung verbindet drei Dinge: laufenden Mietertrag, einen realen Sachwert und einen steuerlichen Vorteil, der Ihre Belastung spürbar senken kann. So bauen Sie Schritt für Schritt Vermögen für später auf.</p>
-  </div>
-  <div class="v2-bento">
-    <div class="v2-b v2-b-wide"><span class="v2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21H3z"/><path d="M9 21v-7h6v7"/></svg></span><h3 data-i18n-html="bn1_h">Laufender <em>Mietertrag</em></h3><p data-i18n="bn1_p">Die Miete trägt einen großen Teil von Zins und Tilgung. Was übrig bleibt, rechnen wir vorab realistisch mit Ihnen durch.</p></div>
-    <div class="v2-b v2-b-green"><span class="v2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg></span><h3 data-i18n-html="bn2_h">Steuerlicher <em>Vorteil</em></h3><p data-i18n="bn2_p">Abschreibung, Zinsen und Kosten mindern die Steuer auf die Mieteinnahmen. Was davon bei Ihnen greift, prüft Ihr Steuerberater.</p></div>
-    <div class="v2-b v2-b-gold"><span class="v2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 7v10l9 5 9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></span><h3 data-i18n-html="bn3_h">Realer <em>Sachwert</em></h3><p data-i18n="bn3_p">Eine Wohnung in Hof statt Zahlen auf dem Konto: greifbar, vermietbar, vererbbar.</p></div>
-    <div class="v2-b"><span class="v2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16M6 20V9l6-5 6 5v11"/><path d="m9 14 2 2 4-4"/></svg></span><h3 data-i18n-html="bn4_h">Vorsorge <em>fürs Alter</em></h3><p data-i18n="bn4_p">Ist das Darlehen getilgt, wird die Miete zum zusätzlichen Einkommen im Ruhestand, neben der gesetzlichen Rente.</p></div>
-    <div class="v2-b"><span class="v2-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></span><h3 data-i18n-html="bn5_h">Für Käufer <em>provisionsfrei</em></h3><p data-i18n="bn5_p">Sie zahlen keine Käuferprovision. Wir werden vom Verkäufer vergütet.</p></div>
-  </div>
-</section>
-
-<!-- ═══ BEREICH: Konzept ═══ -->
-<div class="hub" id="hub-konzept">
-<div class="hub-bar" role="tablist" aria-label="Konzept"><button type="button" class="hub-tab" role="tab" data-target="konzept" data-i18n="tab_konzept" aria-selected="false">Konzept</button><button type="button" class="hub-tab" role="tab" data-target="wege" data-i18n="tab_fuerwen" aria-selected="false">Für wen</button><button type="button" class="hub-tab" role="tab" data-target="kapitalanlage" data-i18n="tab_pruefung" aria-selected="false">Prüfung</button><button type="button" class="hub-tab" role="tab" data-target="ablauf" data-i18n="tab_ablauf" aria-selected="false">Ablauf</button></div>
-<div class="hub-panels">
-<!-- KONZEPT -->
-<section class="section leistungen" id="konzept">
-  <p class="section-label" data-i18n="leist_label">Unser Konzept</p>
-  <h2 data-i18n-html="leist_h2">Alles aus <em>einer Hand.</em></h2>
-  <p class="lead" data-i18n="leist_lead">Die Firma Norderfranken erwirbt Mehrfamilienhäuser, saniert sie im Kern und lässt die steuerliche Bewertung durch vereidigte Sachverständige erstellen. Wir übernehmen den Vertrieb, und begleiten Sie von der ersten Frage bis nach dem Notartermin.</p>
-
-  <div class="leistung-big">
-    <img loading="lazy" decoding="async" src="bilder/leistung-sanierung-1400.webp" srcset="bilder/leistung-sanierung-800.webp 800w, bilder/leistung-sanierung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 1200px" alt="Symbolbild: Altbauwohnung während der Sanierung mit neuen Leitungen" width="1400" height="933">
-    <div class="leistung-overlay"></div>
-    <div class="leistung-content">
-      <div class="leistung-num" data-i18n="leist_01_num">01: Kernsanierung</div>
-      <h3 data-i18n="leist_01_h">Vollständig saniert übergeben</h3>
-      <p data-i18n="leist_01_p">Die Objekte werden bis auf den Rohbau zurückgebaut und komplett neu aufgebaut: Leitungen, Elektrik, Heizung, Bäder, Böden und Fenster. Sie kaufen keine Baustelle, sondern eine fertige, vermietbare Wohnung, mit dokumentierter Sanierung und Gewährleistung.</p>
-      <span class="leistung-pill" data-i18n="leist_01_pill">Technik neu · Energetisch · Dokumentiert</span>
-    </div>
-  </div>
-
-  <div class="leistung-grid-2">
-    <div class="leistung-small">
-      <img loading="lazy" decoding="async" src="bilder/leistung-ankauf-800.webp" srcset="bilder/leistung-ankauf-800.webp 800w, bilder/leistung-ankauf-1400.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Symbolbild: Gründerzeit-Mehrfamilienhaus im Abendlicht" width="800" height="533">
-      <div class="leistung-overlay"></div>
-      <div class="leistung-content">
-        <div class="leistung-num" data-i18n="leist_02_num">02: Ankauf</div>
-        <h3 data-i18n="leist_02_h">Geprüfte Standorte</h3>
-        <p data-i18n="leist_02_p">Unser Partner kauft gezielt Mehrfamilienhäuser in Lagen mit stabiler Mietnachfrage, geprüft auf Substanz, Mietniveau und Entwicklung.</p>
-        <span class="leistung-pill" data-i18n="leist_02_pill">Lageanalyse · Substanzprüfung</span>
-      </div>
-    </div>
-    <div class="leistung-small">
-      <img loading="lazy" decoding="async" src="bilder/leistung-gutachten-800.webp" srcset="bilder/leistung-gutachten-800.webp 800w, bilder/leistung-gutachten-1400.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Symbolbild: Gutachten, Grundriss und Messgerät auf dem Schreibtisch" width="800" height="533">
-      <div class="leistung-overlay"></div>
-      <div class="leistung-content">
-        <div class="leistung-num" data-i18n="leist_03_num">03: Steuerlich optimiert</div>
-        <h3 data-i18n="leist_03_h">Gutachten für die Abschreibung</h3>
-        <p data-i18n="leist_03_p">Vereidigte Sachverständige ermitteln die tatsächliche Restnutzungsdauer. Daraus kann sich eine deutlich höhere jährliche Abschreibung ergeben, je nach Objekt.</p>
-        <span class="leistung-pill" data-i18n="leist_03_pill">Vereidigte Gutachter · Individuell</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="leistung-grid-2">
-    <div class="leistung-small">
-      <img loading="lazy" decoding="async" src="bilder/leistung-vermietung-800.webp" srcset="bilder/leistung-vermietung-800.webp 800w, bilder/leistung-vermietung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Symbolbild: sanierte, bezugsfertige Altbauwohnung mit Parkett" width="800" height="533">
-      <div class="leistung-overlay"></div>
-      <div class="leistung-content">
-        <div class="leistung-num" data-i18n="leist_04_num">04: Vermietung</div>
-        <h3 data-i18n="leist_04_h">Vermietet oder vermietbar</h3>
-        <p data-i18n="leist_04_p">Viele Einheiten sind bereits vermietet oder werden auf Wunsch für Sie vermietet, inklusive Anbindung an eine Hausverwaltung.</p>
-        <span class="leistung-pill" data-i18n="leist_04_pill">Mieterauswahl · Verwaltung</span>
-      </div>
-    </div>
-    <div class="leistung-small">
-      <img loading="lazy" decoding="async" src="bilder/leistung-beratung-800.webp" srcset="bilder/leistung-beratung-800.webp 800w, bilder/leistung-beratung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 600px" alt="Symbolbild: persönliches Beratungsgespräch mit Kalkulation und Grundriss" width="800" height="533">
-      <div class="leistung-overlay"></div>
-      <div class="leistung-content">
-        <div class="leistung-num" data-i18n="leist_05_num">05: Betreuung</div>
-        <h3 data-i18n="leist_05_h">Ein Ansprechpartner</h3>
-        <p data-i18n="leist_05_p">Von der ersten Frage über die Finanzierung und den Notartermin bis zur Übergabe begleiten wir Sie persönlich, ehrlich und auf Augenhöhe.</p>
-        <span class="leistung-pill" data-i18n="leist_05_pill">Finanzierung · Notar · Übergabe</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ZWEI WEGE -->
-<section class="section" id="wege" style="background:var(--black);">
-  <p class="section-label" data-i18n="weg_label">Für wen</p>
-  <h2 data-i18n-html="weg_h2">Kapitalanlage oder <em>eigenes Zuhause.</em></h2>
-  <p class="lead" data-i18n="weg_lead" style="max-width:600px;">Unsere Wohnungen sind kernsaniert und bezugsfertig. Sie entscheiden, ob Sie vermieten oder selbst einziehen möchten.</p>
-
-  <div class="wege-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.16);border-radius:20px;padding:32px;">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
-        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-      </div>
-      <h3 data-i18n="weg_1_t" style="font-size:21px;font-weight:700;color:var(--offwhite);margin-bottom:10px;letter-spacing:-0.5px;">Als Kapitalanlage</h3>
-      <p data-i18n="weg_1_d" style="font-size:14.5px;color:var(--gray-light);line-height:1.7;margin-bottom:20px;">Sie vermieten die Wohnung und erzielen laufende Mieteinnahmen. Zusätzlich können Sie die Abschreibung steuerlich geltend machen, bei kernsanierten Objekten kann sie über ein Gutachten höher ausfallen als die üblichen 2 Prozent, abhängig vom jeweiligen Objekt.</p>
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_1_f1">Laufende Mieteinnahmen</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_1_f2">Erhöhte Abschreibung möglich</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_1_f3">Vermietung &amp; Verwaltung auf Wunsch</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_1_f4">Aufbau von Altersvorsorge</span></div>
-      </div>
-    </div>
-
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.16);border-radius:20px;padding:32px;">
-      <div style="width:44px;height:44px;border-radius:12px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:18px;">
-        <svg viewBox="0 0 24 24" style="width:20px;height:20px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>
-      </div>
-      <h3 data-i18n="weg_2_t" style="font-size:21px;font-weight:700;color:var(--offwhite);margin-bottom:10px;letter-spacing:-0.5px;">Zur Eigennutzung</h3>
-      <p data-i18n="weg_2_d" style="font-size:14.5px;color:var(--gray-light);line-height:1.7;margin-bottom:20px;">Sie ziehen selbst ein. Die Wohnung ist vollständig saniert und bezugsfertig. Sie sparen sich Handwerkersuche, Bauzeit und böse Überraschungen im Altbestand.</p>
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_2_f1">Sofort bezugsfertig</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_2_f2">Technik &amp; Bäder komplett neu</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_2_f3">Keine Sanierung, keine Bauzeit</span></div>
-        <div class="expose-feat" style="font-size:13.5px;"><div class="feat-dot"></div><span data-i18n="weg_2_f4">Wohnen statt Miete zahlen</span></div>
-      </div>
-    </div>
-
-  </div>
-
-  <p data-i18n="weg_hinweis" style="font-size:12.5px;color:#8a8a8a;line-height:1.7;margin-top:18px;max-width:760px;">Hinweis: Die steuerliche Abschreibung ist nur bei Vermietung möglich. Bei Eigennutzung entfällt dieser Vorteil. Dafür entfallen auch Mietausfallrisiko und Verwaltungsaufwand. Was für Sie sinnvoller ist, besprechen wir offen im Gespräch.</p>
-</section>
-
-<!-- KAPITALANLAGE-BEGLEITUNG -->
-<section class="section" id="kapitalanlage" style="background:var(--black);">
-  <p class="section-label" data-i18n="kap_label">Kapitalanlage</p>
-  <h2 data-i18n-html="kap_h2" style="color:var(--offwhite);font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-2px;line-height:1.05;max-width:620px;margin-bottom:14px;">Erst prüfen. <em>Dann kaufen.</em></h2>
-  <p class="lead" data-i18n="kap_lead" style="max-width:600px;">Bevor Sie kaufen, schauen wir gemeinsam auf die Zahlen, die wirklich zählen, offen, nachvollziehbar und ohne beschönigte Rechenbeispiele.</p>
-
-  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:8px;" class="kap-grid">
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.14);border-radius:20px;padding:26px;">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
-      </div>
-      <h3 data-i18n="kap_1_t" style="font-size:17px;font-weight:600;color:var(--offwhite);margin-bottom:8px;letter-spacing:-0.3px;">Tatsächlicher Cashflow</h3>
-      <p data-i18n="kap_1_d" style="font-size:13.5px;color:var(--gray-light);line-height:1.65;">Wir rechnen reale Einnahmen und Kosten durch. Keine geschönten Renditeversprechen.</p>
-    </div>
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.14);border-radius:20px;padding:26px;">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
-      </div>
-      <h3 data-i18n="kap_2_t" style="font-size:17px;font-weight:600;color:var(--offwhite);margin-bottom:8px;letter-spacing:-0.3px;">Vermietbarkeit</h3>
-      <p data-i18n="kap_2_d" style="font-size:13.5px;color:var(--gray-light);line-height:1.65;">Wir prüfen Lage, Nachfrage und realistische Mieten, wie gut lässt sich das Objekt wirklich vermieten?</p>
-    </div>
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.14);border-radius:20px;padding:26px;">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M2 20h20"/><path d="M4 20V8l8-5 8 5v12"/><path d="M9 20v-6h6v6"/></svg>
-      </div>
-      <h3 data-i18n="kap_3_t" style="font-size:17px;font-weight:600;color:var(--offwhite);margin-bottom:8px;letter-spacing:-0.3px;">Baulicher Zustand</h3>
-      <p data-i18n="kap_3_d" style="font-size:13.5px;color:var(--gray-light);line-height:1.65;">Sie erhalten Einblick in Sanierungsumfang, verbaute Technik und Instandhaltungsrücklage, inklusive Dokumentation.</p>
-    </div>
-    <div style="background:var(--black-2);border:0.5px solid rgba(201,169,110,0.14);border-radius:20px;padding:26px;">
-      <div style="width:40px;height:40px;border-radius:10px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;margin-bottom:16px;">
-        <svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg>
-      </div>
-      <h3 data-i18n="kap_4_t" style="font-size:17px;font-weight:600;color:var(--offwhite);margin-bottom:8px;letter-spacing:-0.3px;">Rentabilitäts-Check</h3>
-      <p data-i18n="kap_4_d" style="font-size:13.5px;color:var(--gray-light);line-height:1.65;">Was bleibt nach Zins, Tilgung und Kosten übrig? Wir rechnen Rendite, Risiken und Steuereffekt offen durch.</p>
-    </div>
-  </div>
-
-  <button class="btn-cu" data-i18n="kap_btn" style="margin-top:28px;padding:14px 28px;font-size:15px;" onclick="document.getElementById('kontakt').scrollIntoView({behavior:'smooth'})">Zahlen gemeinsam durchgehen</button>
-</section>
+<!-- ═══ RECHNUNG (Baustein wird hier eingesetzt) ═══ -->
+<!--RECHNUNG-->
 
 <!-- ABLAUF -->
 <section class="expose" id="ablauf">
   <div class="expose-inner">
     <div class="expose-img">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=900&q=85" alt="Ablauf Kapitalanlage" width="900" height="600">
+      <img loading="lazy" src="/bilder/leistung-beratung-1400.webp" srcset="/bilder/leistung-beratung-800.webp 800w, /bilder/leistung-beratung-1400.webp 1400w" sizes="(max-width:900px) 100vw, 45vw" alt="Beratungsgespräch am Schreibtisch mit Grundriss und Schlüsseln" width="1400" height="933">
     </div>
     <div class="expose-text">
       <p class="section-label" data-i18n="exp_label">Ablauf</p>
@@ -2748,333 +2511,9 @@ footer{flex-wrap:wrap}
   </div>
 </section>
 
-</div>
-<div class="hub-next"><p data-i18n="next_q2">Was bringt das steuerlich und wie rechnet es sich?</p><a class="btn-cu" href="#hub-steuer" data-i18n="next_b2">Steuer &amp; Rendite</a></div>
-</div>
-
-<!-- ═══ BEREICH: Steuer & Rendite ═══ -->
-<div class="hub" id="hub-steuer">
-<div class="hub-bar" role="tablist" aria-label="Steuer & Rendite"><button type="button" class="hub-tab" role="tab" data-target="steuervorteil" data-i18n="tab_steuer" aria-selected="false">Steuervorteil</button><button type="button" class="hub-tab" role="tab" data-target="rechner" data-i18n="tab_rechner" aria-selected="false">Renditerechner</button><button type="button" class="hub-tab" role="tab" data-target="vergleich" data-i18n="tab_vergleich" aria-selected="false">Immobilie vs. ETF</button></div>
-<div class="hub-panels">
-<!-- STEUERVORTEIL -->
-<section class="marktwert" id="steuervorteil">
-  <div class="marktwert-inner">
-    <div class="marktwert-text">
-      <p class="section-label" data-i18n="mw_label">Steuerlicher Vorteil</p>
-      <h2 data-i18n-html="mw_h2" style="color:var(--offwhite);font-size:clamp(28px,4vw,50px);font-weight:700;letter-spacing:-2px;line-height:1.05;max-width:480px;margin-bottom:16px;">Erhöhte AfA durch <em>Restnutzungsdauer-Gutachten</em></h2>
-      <p data-i18n="mw_p" style="font-size:16px;color:var(--gray-light);line-height:1.72;max-width:62ch;margin-bottom:36px;">Bei Bestandsimmobilien wird meist pauschal mit 2 % jährlicher Abschreibung gerechnet. Wird die tatsächliche Restnutzungsdauer durch ein Gutachten ermittelt, kann der Satz deutlich höher ausfallen, bei kernsanierten Objekten teilweise um 5&nbsp;% pro Jahr.</p>
-      <div class="marktwert-steps">
-        <div class="marktwert-step">
-          <div class="step-num">1</div>
-          <div class="step-text"><strong data-i18n="mw_s1_t">Gutachten</strong><span data-i18n="mw_s1_d">Ein vereidigter Sachverständiger bewertet das Objekt und ermittelt die tatsächliche Restnutzungsdauer.</span></div>
-        </div>
-        <div class="marktwert-step">
-          <div class="step-num">2</div>
-          <div class="step-text"><strong data-i18n="mw_s2_t">Höherer AfA-Satz</strong><span data-i18n="mw_s2_d">Aus der kürzeren Restnutzungsdauer ergibt sich ein höherer jährlicher Abschreibungssatz auf den Gebäudeanteil.</span></div>
-        </div>
-        <div class="marktwert-step">
-          <div class="step-num">3</div>
-          <div class="step-text"><strong data-i18n="mw_s3_t">Ihr Steuerberater prüft</strong><span data-i18n="mw_s3_d">Sie erhalten alle Unterlagen für Ihren Steuerberater. Er setzt die Abschreibung in Ihrer Erklärung an.</span></div>
-        </div>
-      </div>
-      <button class="btn-cu" data-i18n="mw_btn" style="margin-top:36px;padding:14px 28px;font-size:15px;" onclick="openBooking()">Unterlagen anfordern</button>
-    </div>
-  </div>
-</section>
-
-<!-- RENDITE-RECHNER -->
-<section class="rc" id="rechner">
-  <div class="rc-inner">
-    <div class="rc-head">
-      <p class="section-label" data-i18n="rc_label">Selbst durchrechnen</p>
-      <h2 data-i18n-html="rc_h2">Rechnen Sie selbst: <em>Was bleibt übrig?</em></h2>
-      <p data-i18n="rc_lead">Sechs Angaben genügen. Sie sehen sofort, was die Wohnung Sie im Monat kostet oder bringt.</p>
-    </div>
-    <div class="rc-grid">
-
-      <div class="rc-panel">
-        <p class="rf-gruppe" data-i18n="rf_g_ein">Ihre Angaben</p>
-<div class="rf-feld">
-  <label for="rcKp" data-i18n="rf_kp">Kaufpreis</label>
-  <small class="rf-hilfe" data-i18n="rh_kp">Was die Wohnung kostet, ohne Nebenkosten.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcKp" value="210000" min="50000" max="900000" step="500" inputmode="decimal">
-    <span>€</span>
-  </div>
-  <input type="range" id="rcKp_s" value="210000" min="50000" max="900000" step="500" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcQm" data-i18n="rf_qm">Wohnfläche</label>
-  <small class="rf-hilfe" data-i18n="rh_qm">Größe der Wohnung laut Exposé.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcQm" value="78" min="20" max="250" step="0.01" inputmode="decimal">
-    <span>m²</span>
-  </div>
-  <input type="range" id="rcQm_s" value="78" min="20" max="250" step="0.01" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcMi" data-i18n="rf_mi">Kaltmiete pro m²</label>
-  <small class="rf-hilfe" data-i18n="rh_mi">Monatliche Kaltmiete geteilt durch die Wohnfläche. In Hof oft zwischen 8 und 11 €.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcMi" value="11" min="3" max="30" step="0.05" inputmode="decimal">
-    <span>€</span>
-  </div>
-  <input type="range" id="rcMi_s" value="11" min="3" max="30" step="0.05" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcEkP" data-i18n="rf_ek">Eigenkapital</label>
-  <small class="rf-hilfe" data-i18n="rh_ek">So viel vom Kaufpreis zahlen Sie selbst. Die Kaufnebenkosten kommen noch dazu.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcEkP" value="10" min="0" max="100" step="1" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcEkP_s" value="10" min="0" max="100" step="1" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcZiP" data-i18n="rf_zi">Zinssatz</label>
-  <small class="rf-hilfe" data-i18n="rh_zi">Der Zinssatz, den Ihre Bank anbietet.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcZiP" value="3.6" min="0.5" max="8" step="0.05" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcZiP_s" value="3.6" min="0.5" max="8" step="0.05" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcStP" data-i18n="rf_st">Ihr Steuersatz</label>
-  <small class="rf-hilfe" data-i18n="rh_st">Der Steuersatz auf Ihren letzten verdienten Euro. Wenn Sie ihn nicht kennen, wählen Sie ungefähr:</small>
-  <div class="rf-chips" id="rfStChips"><button type="button" data-v="30">30 %</button><button type="button" data-v="35">35 %</button><button type="button" data-v="42">42 %</button></div>
-  <div class="rf-eing">
-    <input type="number" id="rcStP" value="35" min="0" max="45" step="1" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcStP_s" value="35" min="0" max="45" step="1" tabindex="-1" aria-hidden="true">
-</div>
-<details class="rf-details rf-mehr">
-<summary data-i18n="rf_mehr">Weitere Angaben anpassen</summary>
-<p class="rf-mini" data-i18n="rf_mehr_p">Vorbelegt mit üblichen Werten. Ändern Sie sie nur, wenn Sie es genauer wissen.</p>
-<div class="rf-feld">
-  <label for="rcNkP" data-i18n="rf_nk">Kaufnebenkosten</label>
-  <small class="rf-hilfe" data-i18n="rh_nk">Grunderwerbsteuer, Notar und Grundbuch. In Bayern rund 5 bis 5,5 %.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcNkP" value="5.5" min="0" max="15" step="0.1" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcNkP_s" value="5.5" min="0" max="15" step="0.1" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcTiP" data-i18n="rf_ti">Tilgung im ersten Jahr</label>
-  <small class="rf-hilfe" data-i18n="rh_ti">So viel vom Darlehen zahlen Sie im ersten Jahr zurück.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcTiP" value="2" min="0.5" max="10" step="0.05" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcTiP_s" value="2" min="0.5" max="10" step="0.05" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcHgG" data-i18n="rf_hg">Hausgeld pro Monat</label>
-  <small class="rf-hilfe" data-i18n="rh_hg">Monatliche Zahlung an die Hausverwaltung.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcHgG" value="195" min="0" max="800" step="5" inputmode="decimal">
-    <span>€</span>
-  </div>
-  <input type="range" id="rcHgG_s" value="195" min="0" max="800" step="5" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcHgN" data-i18n="rf_hgn">davon nicht umlegbar</label>
-  <small class="rf-hilfe" data-i18n="rh_hgn">Der Teil des Hausgelds, den Sie nicht auf den Mieter umlegen dürfen, zum Beispiel Verwaltung und Rücklage.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcHgN" value="40" min="0" max="400" step="0.05" inputmode="decimal">
-    <span>€</span>
-  </div>
-  <input type="range" id="rcHgN_s" value="40" min="0" max="400" step="0.05" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcGa" data-i18n="rf_ga">Anteil des Gebäudes am Kaufpreis</label>
-  <small class="rf-hilfe" data-i18n="rh_ga">Nur das Gebäude wird abgeschrieben, nicht das Grundstück.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcGa" value="80" min="50" max="100" step="1" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcGa_s" value="80" min="50" max="100" step="1" tabindex="-1" aria-hidden="true">
-</div>
-<div class="rf-feld">
-  <label for="rcAfP" data-i18n="rf_afa">Abschreibung pro Jahr (AfA)</label>
-  <small class="rf-hilfe" data-i18n="rh_afa">Üblich sind 2 %. Mit Restnutzungsdauer-Gutachten kann der Satz höher sein.</small>
-  <div class="rf-eing">
-    <input type="number" id="rcAfP" value="2" min="1" max="8" step="0.01" inputmode="decimal">
-    <span>%</span>
-  </div>
-  <input type="range" id="rcAfP_s" value="2" min="1" max="8" step="0.01" tabindex="-1" aria-hidden="true">
-</div>
-</details>
-        <button type="button" class="rf-reset" id="rfReset" data-i18n="rf_reset">Auf Beispielwerte zurücksetzen</button>
-      </div>
-
-      <div class="rc-panel rc-erg">
-        <div class="rc-haupt">
-          <div class="rc-haupt-l" data-i18n="rc_r_haupt">Das bleibt Ihnen</div>
-          <div class="rc-haupt-v" id="rcNach">–</div>
-          <div class="rc-haupt-s" data-i18n="rc_r_mtl">pro Monat, nach Steuern</div>
-          <p class="rc-satz" id="rcSatz" aria-live="polite"></p>
-        </div>
-
-        <p class="rf-gruppe" data-i18n="rf_g_cf">So setzt es sich zusammen (pro Monat)</p>
-        <div class="rf-block">
-          <div class="rf-z plus"><span data-i18n="rf_c_miete">+ Miete vom Mieter</span><b id="rfCfMiete">–</b></div>
-          <div class="rf-z minus"><span data-i18n="rf_c_rate">− Rate an die Bank</span><b id="rfCfRate">–</b></div>
-          <div class="rf-z minus"><span data-i18n="rf_c_hg">− Hausgeld, das Sie selbst tragen</span><b id="rfCfHg">–</b></div>
-          <div class="rf-z zwischen"><span data-i18n="rf_c_vor">= Übrig vor Steuern</span><b id="rfCfVor">–</b></div>
-          <div class="rf-z plus"><span data-i18n="rf_c_st">+ Steuerwirkung</span><b id="rfCfSt">–</b></div>
-          <div class="rf-z ergebnis"><span data-i18n="rf_c_nach">= Übrig nach Steuern</span><b id="rfCfNach">–</b></div>
-        </div>
-
-        <details class="rf-details">
-          <summary data-i18n="rf_g_rend">Renditen und Kennzahlen</summary>
-          <div class="rc-kennz">
-          <div><b id="rfBrutto">–</b><span data-i18n="rf_k1">Brutto-Mietrendite</span></div>
-          <div><b id="rfBruttoNk">–</b><span data-i18n="rf_k2">Brutto inkl. Nebenkosten</span></div>
-          <div><b id="rfNetto">–</b><span data-i18n="rf_k3">Netto-Mietrendite*</span></div>
-          <div><b id="rfFaktor">–</b><span data-i18n="rf_k4">Kaufpreisfaktor</span></div>
-        </div>
-        </details>
-
-        <details class="rf-details">
-          <summary data-i18n="rf_g_eck">Alle Zahlen zur Finanzierung</summary>
-          <div class="rf-block">
-          <div class="rf-z"><span data-i18n="rf_r_miete">Kaltmiete pro Monat</span><b id="rfMieteM">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_mietej">Jahreskaltmiete</span><b id="rfMieteJ">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_nk">Kaufnebenkosten</span><b id="rfNk">–</b></div>
-          <div class="rf-z summe"><span data-i18n="rf_r_ges">Gesamtinvestition</span><b id="rfGes">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_ek">Eigenkapital (Quote + Nebenkosten)</span><b id="rfEk">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_dar">Darlehen</span><b id="rfDar">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_geb">Gebäudewert (für AfA)</span><b id="rfGeb">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_zins">Zinsen Jahr 1</span><b id="rfZins">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_tilg">Tilgung Jahr 1</span><b id="rfTilg">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_afa">AfA Gebäude p. a.</span><b id="rfAfa">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_rate">Monatsrate (Zins + Tilgung)</span><b id="rfRate">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_r_qmp">Kaufpreis pro m²</span><b id="rfQmPreis">–</b></div>
-          </div>
-        </details>
-
-        <details class="rf-details">
-          <summary data-i18n="rf_g_be">Ab wann trägt sich die Wohnung selbst?</summary>
-          <div class="rf-block">
-          <div class="rf-z"><span data-i18n="rf_b_miete">Erforderliche Kaltmiete pro Monat</span><b id="rfBeMiete">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_b_qm">… entspricht pro m²</span><b id="rfBeQm">–</b></div>
-          <div class="rf-z"><span data-i18n="rf_b_kp">Erforderlicher Kaufpreis</span><b id="rfBeKp">–</b></div>
-          </div>
-          <p class="rf-mini" data-i18n="rf_be_note">Werte, bei denen der Cashflow vor Steuern genau null wird. Alle übrigen Eingaben bleiben unverändert.</p>
-        </details>
-
-<div class="gv">
-  <p class="gv-t" data-i18n="gv_t">Wirkung des Gutachtens</p>
-  <p class="gv-h" data-i18n="gv_h">Was das Restnutzungsdauer-Gutachten bringt</p>
-  <div class="gv-paar">
-    <div>
-      <small data-i18n="gv_ohne">Ohne Gutachten · 2 % AfA</small>
-      <b id="gvOhne">− 338 €</b>
-      <em data-i18n="gv_pj">pro Jahr</em>
-    </div>
-    <div class="stark">
-      <small data-i18n="gv_mit">Mit Gutachten</small>
-      <b id="gvMit">1.963 €</b>
-      <em data-i18n="gv_pj2">pro Jahr</em>
-    </div>
-  </div>
-  <div class="gv-diff">
-    <span data-i18n="gv_diff">Mehr in Ihrer Tasche, allein durch das Gutachten</span>
-    <b id="gvDiff">+ 2.300 €</b>
-  </div>
-  <div class="gv-amo">
-    <div class="rc-feld">
-      <div class="rc-feld-top">
-        <label data-i18n="gv_kosten">Kosten des Gutachtens</label>
-        <span class="rc-wert" id="gvKostenV">800 €</span>
-      </div>
-      <input type="range" id="gvKosten" min="300" max="2500" step="50" value="800" aria-label="Kosten des Gutachtens">
-    </div>
-    <p class="gv-satz" id="gvAmo"></p>
-  </div>
-</div>
-<div class="vl">
-  <div class="vl-kopf">
-    <span class="vl-t" data-i18n="vl_t">Vermögensverlauf</span>
-    <div class="vl-jahre" id="vlJahre">
-      <button data-jahre="10">10 J.</button>
-      <button data-jahre="20">20 J.</button>
-      <button data-jahre="30" class="aktiv">30 J.</button>
-    </div>
-  </div>
-  <div class="vl-legende">
-    <span><i style="background:linear-gradient(90deg,#e6cf9c,#c9a96e)"></i><span data-i18n="vl_l1">Ihr Vermögen</span></span>
-    <span><i style="background:#7a7a7a"></i><span data-i18n="vl_l2">Restschuld</span></span>
-  </div>
-  <svg class="vl-svg" id="vlSvg" viewBox="0 0 620 240" role="img" aria-labelledby="vlTitel"><title id="vlTitel" data-i18n="vl_alt">Entwicklung von Vermögen und Restschuld über die Laufzeit</title></svg>
-  <p class="vl-kreuz" id="vlKreuz"></p>
-  <div class="vl-tab" id="vlTab"></div>
-</div>
-        <button type="button" class="rf-pdf" id="rfPdf" data-i18n-html="rf_pdf"><svg viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z"/></svg>Berechnung als PDF speichern</button>
-        <button class="rc-btn" data-i18n="rc_btn" onclick="openBooking()">Zahlen gemeinsam durchgehen</button>
-        <p class="rc-note" data-i18n="rc_note">Unverbindliches Rechenbeispiel, keine Steuer- oder Anlageberatung.</p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- VERGLEICH -->
-<section class="vg" id="vergleich">
-  <div class="vg-inner">
-    <div class="rc-head">
-      <p class="section-label" data-i18n="vg_label">Warum Immobilie</p>
-      <h2 data-i18n-html="vg_h2">Immobilie, ETF <em>oder Sparbuch?</em></h2>
-      <p data-i18n="vg_lead">Derselbe Einsatz, drei Wege. Die Zahlen kommen aus Ihrer eigenen Berechnung oben. Sie stellen nur ein, womit Sie vergleichen wollen.</p>
-    </div>
-
-    <div class="vg-regler">
-      <div class="rc-feld">
-        <div class="rc-feld-top"><label for="vgEtf" data-i18n="vg_r1">Rendite ETF / Aktien p. a.</label><span class="rc-wert" id="vgEtfV">6,0 %</span></div>
-        <input type="range" id="vgEtf" min="0" max="12" step="0.1" value="6" aria-label="Rendite ETF">
-      </div>
-      <div class="rc-feld">
-        <div class="rc-feld-top"><label for="vgSpar" data-i18n="vg_r2">Zins Sparbuch / Tagesgeld p. a.</label><span class="rc-wert" id="vgSparV">1,5 %</span></div>
-        <input type="range" id="vgSpar" min="0" max="6" step="0.1" value="1.5" aria-label="Zins Sparbuch">
-      </div>
-      <div class="rc-feld">
-        <div class="rc-feld-top"><label for="vgWert" data-i18n="vg_r3">Wertsteigerung Immobilie p. a.</label><span class="rc-wert" id="vgWertV">0,0 %</span></div>
-        <input type="range" id="vgWert" min="0" max="4" step="0.1" value="0" aria-label="Wertsteigerung">
-      </div>
-    </div>
-
-    <div class="vg-kopf">
-      <div class="vg-legende">
-        <span><i style="background:linear-gradient(90deg,#e6cf9c,#c9a96e)"></i><span data-i18n="vg_l1">Immobilie</span></span>
-        <span><i style="background:#7f9ec4"></i><span data-i18n="vg_l2">ETF / Aktien</span></span>
-        <span><i style="background:#7a7a7a"></i><span data-i18n="vg_l3">Sparbuch</span></span>
-      </div>
-      <div class="vl-jahre" id="vgJahre">
-        <button data-jahre="10">10 J.</button>
-        <button data-jahre="20">20 J.</button>
-        <button data-jahre="30" class="aktiv">30 J.</button>
-      </div>
-    </div>
-
-    <svg class="vg-svg" id="vgSvg" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="vgTitel"><title id="vgTitel" data-i18n="vg_alt">Vergleich der Vermögensentwicklung von Immobilie, ETF und Sparbuch</title></svg>
-
-    <div class="vg-karten" id="vgKarten"></div>
-    <p class="vg-fazit" id="vgFazit"></p>
-    <p class="rc-note" data-i18n="vg_note">Alle drei Wege starten mit demselben Eigenkapital und derselben monatlichen Belastung wie Ihre Berechnung oben. Bei ETF und Sparbuch sind 26,375 % Abgeltungsteuer auf den Gewinn abgezogen, bei der Immobilie ist der Verkauf nach zehn Jahren steuerfrei unterstellt. Beim ETF ist die Teilfreistellung von 30 % für Aktienfonds berücksichtigt. Die Abschreibung der Immobilie endet, sobald das Gebäude vollständig abgeschrieben ist, bei 5,23 % nach rund 19 Jahren. Der laufende Überschuss der Immobilie wird nicht wieder angelegt. Vergangene Renditen sind keine Zusage für die Zukunft; die Wertsteigerung ist eine reine Annahme und steht standardmäßig auf null. Unverbindliches Rechenbeispiel, keine Anlageberatung.</p>
-  </div>
-
-  </section>
-
-</div>
-<div class="hub-next"><p data-i18n="next_q3">Wie und wo wurde saniert?</p><a class="btn-cu" href="#hub-projekte" data-i18n="next_b3">Projekte ansehen</a></div>
-</div>
-
 <!-- ═══ BEREICH: Projekte ═══ -->
 <div class="hub" id="hub-projekte">
-<div class="hub-bar" role="tablist" aria-label="Projekte"><button type="button" class="hub-tab" role="tab" data-target="sanierung" data-i18n="tab_sanierung" aria-selected="false">Sanierung</button><button type="button" class="hub-tab" role="tab" data-target="referenz" data-i18n="tab_referenz" aria-selected="false">Referenzprojekt</button><button type="button" class="hub-tab" role="tab" data-target="investment" data-i18n="tab_partner" aria-selected="false">Partner</button><button type="button" class="hub-tab" role="tab" data-target="lage" data-i18n="tab_region" aria-selected="false">Region &amp; Preise</button></div>
+<div class="hub-bar" role="tablist" aria-label="Projekte"><button type="button" class="hub-tab" role="tab" data-target="sanierung" data-i18n="tab_sanierung" aria-selected="false">Sanierung</button><button type="button" class="hub-tab" role="tab" data-target="referenz" data-i18n="tab_referenz" aria-selected="false">Referenzprojekt</button></div>
 <div class="hub-panels">
 <!-- SANIERUNG -->
 <section class="section staging" id="sanierung">
@@ -3141,183 +2580,52 @@ footer{flex-wrap:wrap}
   </div>
 </section>
 
-<!-- PARTNERSCHAFT -->
-<section class="section" id="investment" style="background:var(--black);">
-  <p class="section-label" data-i18n="inv_label">Zwei Partner, ein Ziel</p>
-  <h2 data-i18n-html="inv_h2" style="color:var(--offwhite);font-size:clamp(28px,4vw,52px);font-weight:700;letter-spacing:-2px;line-height:1.05;max-width:620px;margin-bottom:14px;">Wer hinter Ihrer<br><em>Kapitalanlage</em> steht.</h2>
-  <p class="lead" data-i18n="inv_lead" style="max-width:600px;">Wir sind keine Vermittler, die irgendwelche Objekte weiterreichen. Wir kennen jedes Haus, jede Sanierung und jede Zahl, weil wir eng mit der Firma Norderfranken zusammenarbeiten, die die Objekte selbst ankauft und saniert.</p>
-
-  <div class="investment-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
-
-    <div style="border-radius:24px;overflow:hidden;position:relative;">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=900&q=85" alt="Ankauf und Sanierung" style="width:100%;height:420px;object-fit:cover;display:block;filter:brightness(0.45);" width="900" height="600">
-      <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(8,8,8,0.97) 100%);"></div>
-      <div style="position:absolute;bottom:0;left:0;right:0;padding:36px;">
-        <div data-i18n="inv_strat01" style="font-size:10px;letter-spacing:0.2em;color:var(--cu);text-transform:uppercase;margin-bottom:10px;font-weight:500;">Norderfranken</div>
-        <h3 data-i18n="inv_flip_h" style="font-size:28px;font-weight:700;letter-spacing:-1px;color:#fff;margin-bottom:12px;">Ankauf &amp; Sanierung</h3>
-        <p data-i18n="inv_flip_p" style="font-size:14px;color:rgba(237,232,224,0.58);line-height:1.7;margin-bottom:20px;">Die Firma Norderfranken erwirbt Mehrfamilienhäuser, saniert sie im Kern und teilt sie in einzelne Eigentumswohnungen auf. Die steuerliche Bewertung übernehmen vereidigte Sachverständige, Objekt für Objekt.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          <span data-i18n="inv_flip_t1" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Ankauf</span>
-          <span data-i18n="inv_flip_t2" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Kernsanierung</span>
-          <span data-i18n="inv_flip_t3" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Aufteilung</span>
-          <span data-i18n="inv_flip_t4" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Gutachten</span>
-        </div>
-      </div>
-    </div>
-
-    <div style="border-radius:24px;overflow:hidden;position:relative;">
-      <img loading="lazy" src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=900&q=85" alt="Vertrieb und Betreuung" style="width:100%;height:420px;object-fit:cover;display:block;filter:brightness(0.45);" width="900" height="600">
-      <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(8,8,8,0.97) 100%);"></div>
-      <div style="position:absolute;bottom:0;left:0;right:0;padding:36px;">
-        <div data-i18n="inv_strat02" style="font-size:10px;letter-spacing:0.2em;color:var(--cu);text-transform:uppercase;margin-bottom:10px;font-weight:500;">Keuerleber Immobilien</div>
-        <h3 data-i18n="inv_hold_h" style="font-size:28px;font-weight:700;letter-spacing:-1px;color:#fff;margin-bottom:12px;">Vertrieb &amp; Betreuung</h3>
-        <p data-i18n="inv_hold_p" style="font-size:14px;color:rgba(237,232,224,0.58);line-height:1.7;margin-bottom:20px;">Wir übernehmen den Verkauf der fertigen Einheiten, und bleiben Ihre Ansprechpartner: bei der Auswahl, den Zahlen, der Finanzierung, dem Notartermin und darüber hinaus.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:7px;">
-          <span data-i18n="inv_hold_t1" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Objektauswahl</span>
-          <span data-i18n="inv_hold_t2" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Zahlen &amp; Prüfung</span>
-          <span data-i18n="inv_hold_t3" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Finanzierung</span>
-          <span data-i18n="inv_hold_t4" style="background:rgba(201,169,110,0.12);border:0.5px solid rgba(201,169,110,0.35);border-radius:20px;padding:5px 13px;font-size:11px;color:var(--cu-light);letter-spacing:0.05em;">Notar &amp; Übergabe</span>
-        </div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="partner-karte rv">
-    <div class="partner-kopf">
-      <div>
-        <p class="partner-label" data-i18n="pt_label">Unser Partner</p>
-        <h3 data-i18n="pt_name">Norderfranken</h3>
-        <p class="partner-ort" data-i18n="pt_ort">Zedtwitz bei Hof &middot; Ankauf, Kernsanierung und energetische Aufwertung</p>
-      </div>
-    </div>
-    <p class="partner-text" data-i18n="pt_text">Norderfranken erwirbt Mehrfamilienh&auml;user in Hof und Umgebung und saniert sie vollst&auml;ndig &#8212; vom Grundriss &uuml;ber die Haustechnik bis zur D&auml;mmung, den Heizsystemen und den Materialien. Der Anspruch: Wohnraum, der energetisch auf heutigem Stand ist und sich als Kapitalanlage rechnet. Das Referenzobjekt auf dieser Seite, das M&uuml;nsterviertel, stammt aus dieser Zusammenarbeit.</p>
-    <div class="partner-zahlen">
-      <div><b data-i18n="pt_z1_w">80+</b><span data-i18n="pt_z1_t">sanierte Wohneinheiten</span></div>
-      <div><b data-i18n="pt_z2_w">20+</b><span data-i18n="pt_z2_t">Jahre Immobilien-Erfahrung</span></div>
-      <div><b data-i18n="pt_z3_w">6,2 Mio. &euro;</b><span data-i18n="pt_z3_t">Transaktionsvolumen</span></div>
-      <div><b data-i18n="pt_z4_w">4</b><span data-i18n="pt_z4_t">Projekte in Hof</span></div>
-    </div>
-    <p class="partner-fn" data-i18n="pt_fn">Angaben des Partners. Projekte u.&nbsp;a. Leopoldstra&szlig;e, M&uuml;nsterviertel, Uhlandstra&szlig;e&nbsp;18 und Jahnstra&szlig;e&nbsp;38 in Hof.</p>
-  </div>
-
-  <div class="investment-quote" style="margin-top:16px;border-radius:20px;background:var(--black-2);border:0.5px solid rgba(201,169,110,0.12);padding:36px;display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center;">
-    <div>
-      <p data-i18n="inv_drive_label" style="font-size:11px;letter-spacing:0.16em;color:var(--cu);text-transform:uppercase;margin-bottom:10px;font-weight:500;">Unser Anspruch</p>
-      <p data-i18n="inv_quote" style="font-size:18px;font-weight:500;color:var(--offwhite);letter-spacing:-0.4px;line-height:1.55;max-width:580px;">„Eine Kapitalanlage muss sich rechnen, nicht nur auf dem Papier. Deshalb zeigen wir unseren Kunden auch die Zahlen, die andere lieber weglassen."</p>
-      <p data-i18n="inv_quote_by" style="font-size:13px;color:#8a8a8a;margin-top:14px;">— Paul Keuerleber</p>
-    </div>
-    <button class="btn-cu" data-i18n="inv_btn" style="white-space:nowrap;padding:14px 26px;font-size:14px;" onclick="openBooking()">Gespräch vereinbaren</button>
-  </div>
-</section>
-
-<!-- LAGEKARTE -->
-<section class="kt" id="lage">
-  <div class="kt-inner">
-    <div class="rc-head">
-      <p class="section-label" data-i18n="kt_label">Unser Gebiet</p>
-      <h2 data-i18n-html="kt_h2">Hof und <em>der Landkreis</em></h2>
-      <p data-i18n="kt_lead">Unser Schwerpunkt liegt in Hof und Umgebung. Kurze Wege, stabile Mieten und Einstiegspreise, die es im Ballungsraum nicht mehr gibt.</p>
-    </div>
-
-    <div class="kt-karte" id="ktKarte">
-      <div class="kt-zustimmung" id="ktZustimmung">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-        <p data-i18n="kt_hinweis">Die Karte wird von OpenStreetMap geladen. Dabei wird Ihre IP-Adresse an deren Server übertragen.</p>
-        <button type="button" id="ktLaden" data-i18n="kt_laden">Karte laden</button>
-      </div>
-    </div>
-
-    <div class="kt-orte" id="ktOrte"></div>
-
-  <div class="st-block">
-    <div class="rc-head" style="margin-bottom:26px;">
-      <p class="section-label" data-i18n="st_label">Warum Oberfranken</p>
-      <h2 data-i18n-html="st_h2">Was Sie für Ihr Geld <em>bekommen</em></h2>
-      <p data-i18n="st_lead">Derselbe Betrag, vier Städte. Bewegen Sie den Regler und sehen Sie, wie viel Wohnung dabei herauskommt.</p>
-    </div>
-    <div class="rc-feld st-regler">
-      <div class="rc-feld-top"><label for="stBudget" data-i18n="st_budget">Ihr Budget</label><span class="rc-wert" id="stBudgetV">200.000 €</span></div>
-      <input type="range" id="stBudget" min="80000" max="800000" step="10000" value="200000" aria-label="Budget">
-    </div>
-    <div class="st-reihe" id="stReihe"></div>
-    <p class="rc-note" data-i18n="st_note">Grobe Richtwerte für Angebotspreise bestehender Eigentumswohnungen, Stand 2026. Der Wert für Hof orientiert sich am Quadratmeterpreis unserer sanierten Objekte. Tatsächliche Preise hängen von Lage, Zustand und Ausstattung ab.</p>
-  </div>
-
-  </div>
-</section>
-
 </div>
-<div class="hub-next"><p data-i18n="next_q4">Passt eine Kapitalanlage zu Ihnen?</p><a class="btn-cu" href="#finder" data-i18n="next_b4">Zum Kurz-Check</a></div>
 </div>
-<!-- FINDER -->
-<section class="fd" id="finder">
-  <div class="fd-inner">
-    <div class="rc-head">
-      <p class="section-label" data-i18n="fd_label">In vier Fragen</p>
-      <h2 data-i18n-html="fd_h2">Passt eine Kapitalanlage <em>zu Ihnen?</em></h2>
-      <p data-i18n="fd_lead">Vier kurze Fragen, keine Anmeldung. Am Ende sagen wir Ihnen ehrlich, ob und wie es für Sie sinnvoll ist.</p>
+
+<!-- OBJEKTFILM -->
+<section class="film" id="film" aria-labelledby="film_h2">
+  <div class="film-in">
+    <div class="film-txt">
+      <p class="section-label" data-i18n="film_label">Einblick</p>
+      <h2 id="film_h2" data-i18n-html="film_h2">Ein Projekt <em>im Film.</em></h2>
+      <p class="film-lead" data-i18n="film_lead">Sehen Sie in einer Minute, wie wir arbeiten: vom Bestandsgebäude bis zur bezugsfertigen Wohnung.</p>
+      <ul class="film-pts">
+        <li data-i18n="film_p1">Echte Objekte aus Hof &amp; Oberfranken</li>
+        <li data-i18n="film_p2">Persönlich begleitet von Paul Keuerleber</li>
+      </ul>
+      <button class="btn-cu" type="button" onclick="openBooking()" data-i18n="film_btn">Beratung vereinbaren</button>
     </div>
-
-    <div class="fd-box">
-      <div class="fd-fortschritt"><i id="fdBalken"></i></div>
-      <div class="fd-zaehler"><span id="fdNr">1</span> / 4</div>
-
-      <div class="fd-frage aktiv" data-schritt="1">
-        <h3 data-i18n="fd_q1">Was haben Sie vor?</h3>
-        <div class="fd-optionen">
-          <button data-w="anlage" data-i18n="fd_q1_a">Vermieten und Vermögen aufbauen</button>
-          <button data-w="eigen" data-i18n="fd_q1_b">Selbst einziehen</button>
-          <button data-w="offen" data-i18n="fd_q1_c">Noch unentschieden</button>
-        </div>
-      </div>
-
-      <div class="fd-frage" data-schritt="2">
-        <h3 data-i18n="fd_q2">Wie viel Eigenkapital können Sie einsetzen?</h3>
-        <div class="fd-optionen">
-          <button data-w="0" data-i18n="fd_q2_a">Unter 20.000 €</button>
-          <button data-w="1" data-i18n="fd_q2_b">20.000 bis 50.000 €</button>
-          <button data-w="2" data-i18n="fd_q2_c">50.000 bis 100.000 €</button>
-          <button data-w="3" data-i18n="fd_q2_d">Mehr als 100.000 €</button>
-        </div>
-      </div>
-
-      <div class="fd-frage" data-schritt="3">
-        <h3 data-i18n="fd_q3">Wie ist Ihr zu versteuerndes Einkommen?</h3>
-        <div class="fd-optionen">
-          <button data-w="0" data-i18n="fd_q3_a">Unter 40.000 €</button>
-          <button data-w="1" data-i18n="fd_q3_b">40.000 bis 70.000 €</button>
-          <button data-w="2" data-i18n="fd_q3_c">Über 70.000 €</button>
-          <button data-w="x" data-i18n="fd_q3_d">Möchte ich nicht sagen</button>
-        </div>
-      </div>
-
-      <div class="fd-frage" data-schritt="4">
-        <h3 data-i18n="fd_q4">Wann möchten Sie kaufen?</h3>
-        <div class="fd-optionen">
-          <button data-w="bald" data-i18n="fd_q4_a">In den nächsten Monaten</button>
-          <button data-w="jahr" data-i18n="fd_q4_b">Innerhalb eines Jahres</button>
-          <button data-w="info" data-i18n="fd_q4_c">Ich informiere mich erst</button>
-        </div>
-      </div>
-
-      <div class="fd-ergebnis" id="fdErgebnis">
-        <div class="fd-erg-kopf">
-          <span class="fd-erg-label" data-i18n="fd_erg_label">Unsere Einschätzung</span>
-          <h3 id="fdErgTitel"></h3>
-        </div>
-        <p id="fdErgText"></p>
-        <p class="rc-note" style="margin-bottom:18px;" data-i18n="fd_note">Eine erste Einschätzung, keine Steuer- oder Anlageberatung. Ihre Angaben bleiben in Ihrem Browser und werden nicht übertragen. Was für Sie sinnvoll ist, klären wir im persönlichen Gespräch und mit Ihrem Steuerberater.</p>
-          <div class="fd-erg-btns">
-          <button class="btn-cu" id="fdWeiter" data-i18n="fd_btn">Kostenlos besprechen</button>
-          <button class="fd-neu" id="fdNeu" data-i18n="fd_neu">Nochmal</button>
-        </div>
-      </div>
-
-      <button class="fd-zurueck" id="fdZurueck" data-i18n="fd_zurueck">← Zurück</button>
+    <div class="film-card" id="filmCard">
+      <button class="film-play" type="button" id="filmPlay" aria-label="Video abspielen (lädt YouTube)">
+        <span class="film-btn" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+        <span class="film-cap"><b data-i18n="film_cap">Video ansehen</b><small data-i18n="film_hint">Beim Abspielen wird YouTube geladen und Daten an Google übertragen.</small></span>
+      </button>
     </div>
   </div>
 </section>
+<script>
+(function(){var b=document.getElementById('filmPlay');if(!b)return;b.addEventListener('click',function(){
+  var f=document.createElement('iframe');
+  f.src='https://www.youtube-nocookie.com/embed/Z6a4FsRUE9g?autoplay=1&rel=0&playsinline=1&modestbranding=1';
+  f.title='Keuerleber Immobilien – Objektfilm';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;
+  var c=document.getElementById('filmCard');c.innerHTML='';c.appendChild(f);
+});})();
+</script>
+
+
+<!-- KLARSTELLUNG VERTRIEB -->
+<div style="background:var(--black-2);border-top:0.5px solid rgba(201,169,110,0.1);border-bottom:0.5px solid rgba(201,169,110,0.1);">
+  <div class="vertrieb-note" style="max-width:1000px;margin:0 auto;padding:26px 56px;display:flex;align-items:center;gap:18px;">
+    <div style="width:40px;height:40px;border-radius:12px;background:rgba(201,169,110,0.1);border:0.5px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+      <svg viewBox="0 0 24 24" style="width:19px;height:19px;stroke:var(--cu);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;"><path d="M20 7h-9M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+    </div>
+    <p data-i18n-html="vertrieb_note" style="font-size:14.5px;color:var(--gray-light);line-height:1.65;margin:0;">
+      <strong style="color:var(--offwhite);font-weight:600;">Wir sind kein klassischer Makler.</strong>
+      Wir vertreiben Wohnungen, die die Firma Norderfranken selbst ankauft und kernsaniert. Deshalb kennen wir jedes Objekt, jede Sanierung und jede Zahl aus erster Hand.
+    </p>
+  </div>
+</div>
 
 <!-- FAQ -->
 <section class="section" id="faq" style="background:var(--black-2);">
@@ -5310,7 +4618,7 @@ function zeigeErfolg(name){
 
 <div id="leseBalken"></div>
 <div class="v2-bar" role="navigation" aria-label="Schnellkontakt">
-  <button type="button" class="v2-bar-main" onclick="document.getElementById('vorabliste').scrollIntoView({behavior:'smooth',block:'center'})" data-i18n="v2_bar_b">Off-Market-Zugang</button>
+  <button type="button" class="v2-bar-main" onclick="openBooking()" data-i18n="nav_cta">Beratung vereinbaren</button>
   <a class="v2-bar-ic" href="tel:+4915167692176" aria-label="Anrufen"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
   <a class="v2-bar-ic" href="https://wa.me/4915167692176" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2 2.5 4.3 4.6 4.7l1.2-1.2 2 .9c-.2 1.3-1.3 2-2.6 1.8C11 15.2 8.8 13 8.3 9.8 8.1 8.5 8.8 7.4 10.1 7.2l.9 2z"/></svg></a>
 </div>
@@ -6707,7 +6015,6 @@ Object.assign(I18N.es,{"rc_h2": "Calcúlelo usted mismo: <em>¿qué le queda?</e
   var L=document.documentElement.lang;if(L&&L!=='de'&&typeof setLang==='function'){try{setLang(L);}catch(e){}}
 })();
 </script>
-<script src="/beratung-popup.js" defer></script>
 <script>
 /* Merkt Scrollposition und gewählte Reiter und stellt sie nach Neuladen, Zurück oder erneutem Öffnen wieder her.
    (Safari am iPhone verwirft Tabs oft; ohne das landet man wieder ganz oben im Hero.) */
@@ -6791,6 +6098,23 @@ function lauf(el){var roh=el.textContent,teile=roh.split(/(\d+(?:,\d+)?)/),t0=0,
  requestAnimationFrame(f)}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);lauf(e.target)}})},{threshold:.6});
 els.forEach(function(el){io.observe(el)})})();</script>
+<script>
+/* Alte Anker bleiben gültig: Unterseiten und Lesezeichen verweisen noch auf entfernte Abschnitte */
+(function(){
+  var ZIEL={vorteile:'rechnung',steuervorteil:'rechnung',vergleich:'rechnung','hub-steuer':'rechnung',konzept:'ablauf',wege:'ablauf',kapitalanlage:'ablauf','hub-konzept':'ablauf',investment:'hub-projekte',lage:'hub-projekte'};
+  var SEITE={rechner:'/rendite/',finder:'/kapitalanlage-check/'};
+  function geh(h, klick){
+    h=(h||'').replace(/^#/,''); if(!h) return false;
+    if(SEITE[h]){ location.href=SEITE[h]; return true; }
+    if(h==='vorabliste'){ var o=document.getElementById('hub-objekte'); if(o) o.scrollIntoView({behavior:klick?'smooth':'auto',block:'start'}); if(typeof window.kreKaufMehr==='function') setTimeout(function(){window.kreKaufMehr();}, klick?450:900); return true; }
+    if(ZIEL[h]){ var z=document.getElementById(ZIEL[h]); if(z){ z.scrollIntoView({behavior:klick?'smooth':'auto',block:'start'}); try{history.replaceState(null,'','#'+ZIEL[h]);}catch(e){} } return true; }
+    return false;
+  }
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;if(geh(a.getAttribute('href'),true)){e.preventDefault();}},true);
+  addEventListener('hashchange',function(){geh(location.hash,false);});
+  addEventListener('load',function(){setTimeout(function(){geh(location.hash,false);},350);});
+})();
+</script>
 <script src="/consent.js?v=2" defer></script>
 <script src="/lead-sync.js?v=2" defer></script>
 <style media="print">
