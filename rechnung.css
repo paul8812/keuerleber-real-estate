@@ -1,0 +1,245 @@
+/* Keuerleber Immobilien – Abschnitt „Rechnung“ (Startseite)
+   Nur Regeln mit Präfix .kr . Nutzt die Variablen der Seite, jeweils mit Fallback. */
+
+.kr{
+  --kr-gold:var(--cu,#c9a96e);
+  --kr-gold-hell:var(--cu-light,#d9c08a);
+  --kr-text:var(--offwhite,#ede8e0);
+  --kr-text-2:#bdb8af;
+  --kr-text-3:#a39e95;
+  --kr-karte:var(--v2-card,#121311);
+  --kr-linie:var(--v2-line,rgba(255,255,255,.08));
+  --kr-linie-2:var(--v2-line-2,rgba(255,255,255,.14));
+  --kr-serif:var(--f-serif,'Cormorant Garamond','Iowan Old Style',Georgia,serif);
+  --kr-sans:var(--f-sans,'Jost',-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif);
+  --kr-ez:cubic-bezier(.16,1,.3,1);
+  padding:112px 56px;
+  color:var(--kr-text);
+  font-family:var(--kr-sans);
+  scroll-margin-top:84px;
+}
+.kr,.kr *,.kr *::before,.kr *::after{box-sizing:border-box}
+.kr-wrap{max-width:1180px;margin:0 auto}
+.kr p,.kr h2,.kr h3,.kr h4,.kr ol,.kr ul,.kr dl,.kr dd,.kr dt{margin:0;padding:0}
+.kr ol,.kr ul{list-style:none}
+.kr-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Kopf ---------- */
+.kr-kopf{text-align:center;max-width:860px;margin:0 auto}
+.kr .kr-label{font-size:11.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--kr-gold-hell);margin:0 auto 18px}
+.kr .kr-h2{font-size:clamp(34px,4.4vw,62px);line-height:1.04;color:var(--kr-text);margin:0 auto 20px;max-width:none}
+.kr-lead{font-size:18px;line-height:1.65;color:var(--kr-text-2);max-width:60ch;margin:0 auto}
+.kr .kr-lead{margin:0 auto}
+
+.kr-objekt{margin:44px auto 0;padding:26px 0 0;border-top:1px solid var(--kr-linie-2)}
+.kr-objekt-name{font-size:16px;line-height:1.5;color:var(--kr-text)}
+.kr .kr-fakten{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:22px}
+.kr-fakten>div{padding:4px 12px;border-left:1px solid var(--kr-linie)}
+.kr-fakten>div:first-child{border-left:0}
+.kr-fakten dt{font-size:14px;line-height:1.4;color:var(--kr-text-3)}
+.kr .kr-fakten dd{margin-top:4px;font-family:var(--kr-serif);font-weight:600;font-size:28px;line-height:1.1;color:var(--kr-text);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+
+/* ---------- Umschalter ---------- */
+.kr-wahl{display:flex;align-items:center;justify-content:space-between;gap:28px;margin:64px 0 0;padding:22px 24px 22px 30px;border:1px solid rgba(201,169,110,.34);border-radius:26px;background:rgba(201,169,110,.06)}
+.kr-wahl-titel{font-size:19px;font-weight:600;line-height:1.3;color:var(--kr-text)}
+.kr-wahl-titel span{display:block;font-size:14px;font-weight:400;color:var(--kr-text-3)}
+.kr .kr-wahl-hilfe{margin-top:4px;font-size:14.5px;line-height:1.5;color:var(--kr-text-2);max-width:44ch}
+.kr-seg{display:inline-flex;flex:none;gap:4px;padding:5px;border-radius:999px;border:1px solid var(--kr-linie-2);background:rgba(0,0,0,.35)}
+.kr .kr-seg-b{appearance:none;-webkit-appearance:none;min-width:84px;min-height:50px;margin:0;padding:0 18px;border:0;border-radius:999px;background:transparent;color:var(--kr-text-2);font:600 17px/1 var(--kr-sans);font-variant-numeric:lining-nums tabular-nums;letter-spacing:0;cursor:pointer;transition:background-color .25s,color .25s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.kr .kr-seg-b:hover{color:var(--kr-text);background:rgba(255,255,255,.06)}
+.kr .kr-seg-b[aria-pressed="true"]{background:var(--kr-gold-hell);color:#14110b}
+.kr .kr-seg-b:focus-visible,.kr .kr-zettel-s:focus-visible,.kr .kr-btn:focus-visible{outline:2px solid #f2deae;outline-offset:3px}
+.kr-seg-klein .kr-seg-b{min-width:64px;min-height:46px;font-size:16px;padding:0 14px}
+
+/* ---------- große Zahlen ---------- */
+.kr .kr-gross{font-family:var(--kr-serif);font-weight:600;font-size:clamp(52px,5.2vw,72px);line-height:1;letter-spacing:-.01em;color:var(--kr-gold-hell);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.kr-gross small{font-family:var(--kr-sans);font-weight:400;font-size:16px;letter-spacing:0;color:var(--kr-text-2);white-space:nowrap}
+.kr .kr-gross-xl{font-size:clamp(54px,5.6vw,80px)}
+
+/* ---------- drei Kacheln ---------- */
+.kr .kr-kacheln{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.kr-kachel{position:relative;padding:34px 32px 34px;border:1px solid var(--kr-linie);border-radius:26px;background:var(--kr-karte);min-width:0}
+.kr-kachel-nr{font-family:var(--kr-serif);font-style:italic;font-weight:500;font-size:22px;line-height:1;color:var(--kr-gold)}
+.kr .kr-kachel-titel{margin-top:14px;font-family:var(--kr-sans);font-size:17px;font-weight:500;line-height:1.35;letter-spacing:0;color:var(--kr-text)}
+.kr-kachel .kr-gross{margin-top:22px}
+.kr .kr-kachel-sub{margin-top:16px;font-size:16px;line-height:1.5;color:var(--kr-text)}
+.kr-kachel-sub strong{font-weight:600;white-space:nowrap}
+.kr .kr-kachel-text{margin-top:10px;padding-top:14px;border-top:1px solid var(--kr-linie);font-size:15px;line-height:1.55;color:var(--kr-text-2)}
+
+/* ---------- Karten allgemein ---------- */
+.kr-karte{border:1px solid var(--kr-linie);border-radius:26px;background:var(--kr-karte);padding:36px 36px 34px;min-width:0}
+.kr .kr-h3{font-family:var(--kr-serif);font-weight:600;font-size:30px;line-height:1.15;letter-spacing:-.005em;color:var(--kr-text)}
+.kr .kr-notiz{margin-top:22px;font-size:15px;line-height:1.55;color:var(--kr-text-2)}
+
+/* ---------- Monatsbilanz ---------- */
+.kr-bilanz{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;margin-top:18px}
+.kr-monat{display:flex;flex-direction:column}
+.kr-wf{margin-top:26px;flex:1 1 auto;display:flex;flex-direction:column;justify-content:space-between}
+.kr-wf-z{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n b" "s s";column-gap:16px;row-gap:9px;padding:13px 0;border-top:1px solid var(--kr-linie)}
+.kr-wf-z:first-child{border-top:0;padding-top:0}
+.kr-wf-n{grid-area:n;font-size:16px;line-height:1.35;color:var(--kr-text)}
+.kr-wf-b{grid-area:b;font-size:17px;font-weight:500;line-height:1.35;color:var(--kr-text);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;text-align:right}
+.kr-wf-spur{grid-area:s;position:relative;display:block;height:12px;border-radius:6px;background:rgba(255,255,255,.045)}
+.kr-wf-bar{position:absolute;top:0;bottom:0;display:block;border-radius:6px;transform-origin:left center}
+.kr-wf-bar.kr-plus{background:var(--kr-gold)}
+.kr-wf-bar.kr-minus{background:#55524a;transform-origin:right center}
+.kr-wf-bar.kr-erg{background:#f0dcab}
+.kr[data-kr-vz="minus"] .kr-wf-bar.kr-erg{background:#b98a7a;transform-origin:right center}
+.kr-wf-null{position:absolute;top:-4px;bottom:-4px;display:block;width:1px;background:rgba(255,255,255,.34)}
+.kr-wf-sum{border-top-color:var(--kr-linie-2)}
+.kr-wf-sum .kr-wf-n{font-weight:600}
+.kr-wf-sum .kr-wf-b{font-family:var(--kr-serif);font-weight:600;font-size:26px;line-height:1;color:var(--kr-gold-hell)}
+
+/* ---------- Unterm Strich ---------- */
+.kr-strich{display:flex;flex-direction:column;border-color:rgba(201,169,110,.34);background:rgba(201,169,110,.07)}
+.kr-strich-z{padding-top:26px}
+.kr-strich-z+.kr-strich-z{margin-top:28px;border-top:1px solid rgba(201,169,110,.24)}
+.kr-strich-l{font-size:17px;font-weight:500;line-height:1.35;color:var(--kr-text)}
+.kr-strich .kr-gross{margin-top:12px}
+.kr .kr-strich-t{margin-top:12px;font-size:15px;line-height:1.5;color:var(--kr-text-2)}
+.kr .kr-summe{margin-top:16px}
+.kr-summe li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-top:1px solid rgba(255,255,255,.08);font-size:15.5px;line-height:1.4;color:var(--kr-text-2)}
+.kr-summe b{font-weight:500;color:var(--kr-text);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+
+/* ---------- Verlauf über 20 Jahre ---------- */
+.kr-verlauf{margin-top:18px}
+.kr-verlauf-kopf{display:flex;align-items:flex-end;justify-content:space-between;gap:32px}
+.kr .kr-verlauf-text{margin-top:10px;font-size:16px;line-height:1.55;color:var(--kr-text-2);max-width:48ch}
+.kr-wahl-klein{flex:none}
+.kr-wahl-klein .kr-wahl-titel{font-size:16px;margin-bottom:10px}
+.kr-wahl-klein .kr-wahl-titel span{display:inline;margin-left:6px}
+.kr-chart{margin-top:30px}
+.kr-svg{display:block;width:100%;height:auto;overflow:visible}
+.kr-c-grid{stroke:rgba(255,255,255,.07);stroke-width:1}
+.kr-c-null{stroke:rgba(255,255,255,.22);stroke-width:1}
+.kr-c-achse{font:400 13px var(--kr-sans);fill:var(--kr-text-3);font-variant-numeric:lining-nums tabular-nums}
+.kr-c-flaeche{fill:rgba(201,169,110,.16)}
+.kr-c-linie{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:0}
+.kr-c-wert{stroke:#ecd6a3;stroke-width:3}
+.kr-c-schuld{stroke:#8f8b82;stroke-width:2.5}
+.kr-c-lw{font:500 14px var(--kr-sans);fill:#ecd6a3}
+.kr-c-ls{font:500 14px var(--kr-sans);fill:#b3aea5}
+.kr-c-spanne{stroke:rgba(255,255,255,.5);stroke-width:1;stroke-dasharray:3 4}
+.kr-c-pw{fill:#ecd6a3;stroke:#121311;stroke-width:2}
+.kr-c-ps{fill:#8f8b82;stroke:#121311;stroke-width:2}
+.kr-c-mlabel{font:400 13px var(--kr-sans);fill:var(--kr-text-2)}
+.kr-c-mwert{font:600 22px var(--kr-serif);fill:var(--kr-text);font-variant-numeric:lining-nums tabular-nums}
+
+.kr-jahre{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:26px}
+.kr-jahr{padding:24px 26px 22px;border:1px solid var(--kr-linie);border-radius:20px;background:rgba(255,255,255,.02)}
+.kr .kr-jahr-t{font-family:var(--kr-sans);font-size:16px;font-weight:600;line-height:1.3;letter-spacing:0;color:var(--kr-gold-hell)}
+.kr .kr-jahr dl{margin-top:10px}
+.kr-jahr dl>div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:9px 0;border-bottom:1px solid var(--kr-linie)}
+.kr-jahr dt{font-size:15.5px;line-height:1.4;color:var(--kr-text-2)}
+.kr-jahr dd{font-size:16.5px;font-weight:500;color:var(--kr-text);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.kr-jahr dl>.kr-jahr-sum{border-bottom:0;padding:14px 0 0}
+.kr-jahr-sum dt{font-weight:600;color:var(--kr-text);white-space:nowrap}
+.kr .kr-jahr-sum dd{font-family:var(--kr-serif);font-weight:600;font-size:36px;line-height:1;color:var(--kr-gold-hell)}
+
+/* ---------- Rechenzettel ---------- */
+.kr-zettel{margin-top:18px;border:1px solid var(--kr-linie-2);border-radius:26px;background:transparent}
+.kr-zettel-s{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px;padding:14px 26px 14px 36px;border-radius:26px;font-size:18px;font-weight:500;line-height:1.3;color:var(--kr-text);cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+.kr-zettel-s::-webkit-details-marker{display:none}
+.kr-zettel-s:hover{background:rgba(255,255,255,.03)}
+.kr-zettel-s i{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--kr-linie-2)}
+.kr-zettel-s i::before,.kr-zettel-s i::after{content:"";position:absolute;left:50%;top:50%;width:14px;height:1.5px;margin:-.75px 0 0 -7px;background:var(--kr-gold-hell);transition:transform .3s var(--kr-ez)}
+.kr-zettel-s i::after{transform:rotate(90deg)}
+.kr-zettel[open] .kr-zettel-s i::after{transform:rotate(0deg)}
+.kr-zettel-in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding:14px 36px 36px}
+.kr-tab{width:100%;border-collapse:collapse;align-self:start}
+.kr-tab caption{padding:0 0 12px;text-align:left;font-family:var(--kr-serif);font-weight:600;font-size:24px;line-height:1.2;color:var(--kr-text)}
+.kr-tab th,.kr-tab td{padding:11px 0;border-top:1px solid var(--kr-linie);font-size:15.5px;line-height:1.4;vertical-align:baseline}
+.kr-tab th{padding-right:14px;text-align:left;font-weight:400;color:var(--kr-text-2)}
+.kr-tab td{text-align:right;color:var(--kr-text);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.kr-tab-sum th,.kr-tab-sum td{border-top-color:var(--kr-linie-2);font-weight:600;color:var(--kr-text)}
+.kr-tab-end td{color:var(--kr-gold-hell)}
+
+/* ---------- Abschluss ---------- */
+.kr-schluss{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:56px}
+.kr .kr-btn{display:inline-flex;align-items:center;width:auto;max-width:none;min-height:52px;margin:0;text-decoration:none;cursor:pointer;white-space:nowrap}
+.kr .kr-btn-1{justify-content:space-between;gap:14px;padding:7px 7px 7px 26px;border-radius:999px;background:var(--kr-gold-hell);color:#14110b;font:600 15px/1.15 var(--kr-sans)}
+.kr .kr-btn-2{justify-content:center;padding:15px 26px;border-radius:999px;border:1px solid var(--kr-linie-2);color:var(--kr-text);font:500 15px/1.15 var(--kr-sans)}
+.kr .kr-fuss{max-width:920px;margin:36px auto 0;font-size:13.5px;line-height:1.65;color:var(--kr-text-3);text-align:center}
+
+/* ---------- Bewegung (nur wenn das Skript sie einschaltet) ---------- */
+.kr-motion .kr-kachel{transition:opacity .7s ease,transform .9s var(--kr-ez)}
+.kr-motion .kr-kachel:nth-child(2){transition-delay:.1s}
+.kr-motion .kr-kachel:nth-child(3){transition-delay:.2s}
+.kr-motion .kr-kacheln:not(.kr-in) .kr-kachel{opacity:0;transform:translateY(18px)}
+.kr-motion .kr-wf-bar{transition:transform .8s var(--kr-ez)}
+.kr-motion .kr-wf-z:nth-child(2) .kr-wf-bar{transition-delay:.18s}
+.kr-motion .kr-wf-z:nth-child(3) .kr-wf-bar{transition-delay:.36s}
+.kr-motion .kr-wf-z:nth-child(4) .kr-wf-bar{transition-delay:.54s}
+.kr-motion .kr-wf-z:nth-child(5) .kr-wf-bar{transition-delay:.72s}
+.kr-motion .kr-monat:not(.kr-in) .kr-wf-bar{transform:scaleX(0)}
+.kr-motion .kr-c-linie{transition:stroke-dashoffset 1.5s cubic-bezier(.3,.1,.2,1)}
+.kr-motion .kr-c-flaeche{transition:opacity .9s ease .8s}
+.kr-motion .kr-c-marken,.kr-motion .kr-c-texte{transition:opacity .6s ease 1.3s}
+.kr-motion .kr-chart:not(.kr-in) .kr-c-linie{stroke-dashoffset:1}
+.kr-motion .kr-chart:not(.kr-in) .kr-c-flaeche,
+.kr-motion .kr-chart:not(.kr-in) .kr-c-marken,
+.kr-motion .kr-chart:not(.kr-in) .kr-c-texte{opacity:0}
+@media print{
+  .kr-motion .kr-kacheln .kr-kachel{opacity:1!important;transform:none!important}
+  .kr-motion .kr-wf-bar{transform:none!important}
+  .kr-motion .kr-chart .kr-c-linie{stroke-dashoffset:0!important}
+  .kr-motion .kr-chart .kr-c-flaeche,.kr-motion .kr-chart .kr-c-marken,.kr-motion .kr-chart .kr-c-texte{opacity:1!important}
+}
+
+/* ---------- Tablet ---------- */
+@media(max-width:1080px){
+  .kr{padding:96px 32px}
+  .kr-kachel{padding:28px 24px}
+  .kr .kr-gross{font-size:clamp(44px,5.6vw,60px)}
+  .kr-zettel-in{grid-template-columns:1fr 1fr;gap:34px 40px}
+  .kr-verlauf-kopf{flex-direction:column;align-items:flex-start;gap:22px}
+  .kr .kr-jahr-sum dd{font-size:32px}
+}
+@media(max-width:900px){
+  .kr .kr-kacheln{grid-template-columns:1fr}
+  .kr-kachel{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end;padding:28px 30px}
+  .kr-kachel-nr,.kr-kachel-titel,.kr-kachel-sub,.kr-kachel-text{grid-column:1/-1}
+  .kr-kachel .kr-gross{grid-column:1/-1;margin-top:14px}
+  .kr .kr-gross{font-size:clamp(52px,9vw,68px)}
+  .kr-bilanz{grid-template-columns:1fr}
+  .kr-wahl{flex-direction:column;align-items:stretch;gap:18px;padding:24px}
+  .kr-wahl .kr-seg{display:flex}
+  .kr-wahl .kr-seg-b{flex:1 1 0;min-width:0}
+  .kr .kr-wahl-hilfe{max-width:none}
+}
+
+/* ---------- Telefon ---------- */
+@media(max-width:640px){
+  .kr{padding:72px 16px}
+  .kr .kr-h2{font-size:clamp(34px,10vw,44px)}
+  .kr-lead{font-size:17px}
+  .kr-objekt{margin-top:34px}
+  .kr .kr-fakten{grid-template-columns:1fr 1fr;row-gap:18px}
+  .kr-fakten>div:nth-child(3){border-left:0}
+  .kr .kr-fakten dd{font-size:26px}
+  .kr-wahl{margin-top:44px;padding:22px 16px 16px;border-radius:22px}
+  .kr-wahl-text{padding:0 4px}
+  .kr-wahl .kr-seg-b{padding:0 4px}
+  .kr-kachel{padding:26px 22px;border-radius:22px}
+  .kr-karte{padding:28px 20px 26px;border-radius:22px}
+  .kr .kr-h3{font-size:27px}
+  .kr .kr-gross-xl{font-size:clamp(52px,15vw,64px)}
+  .kr-wf-n{font-size:15.5px}
+  .kr-wahl-klein{align-self:stretch}
+  .kr-wahl-klein .kr-wahl-titel span{display:block;margin-left:0}
+  .kr-seg-klein{display:flex}
+  .kr-seg-klein .kr-seg-b{flex:1 1 0;min-width:0}
+  .kr-chart{margin:24px -6px 0}
+  .kr-c-achse{font-size:12.5px}
+  .kr-c-lw,.kr-c-ls{font-size:13px}
+  .kr-c-mwert{font-size:19px}
+  .kr-jahre{grid-template-columns:1fr;gap:12px}
+  .kr-jahr{padding:20px 18px 18px}
+  .kr-zettel{border-radius:22px}
+  .kr-zettel-s{padding:12px 16px 12px 20px;font-size:17px;border-radius:22px}
+  .kr-zettel-in{grid-template-columns:1fr;gap:30px;padding:10px 20px 26px}
+  .kr-schluss{flex-direction:column;align-items:stretch;margin-top:40px}
+  .kr .kr-btn{width:100%;white-space:normal;text-align:left}
+  .kr .kr-btn-2{text-align:center}
+  .kr .kr-fuss{font-size:13px;text-align:left}
+}
