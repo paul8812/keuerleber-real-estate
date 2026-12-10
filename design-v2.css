@@ -790,3 +790,20 @@ html.dlg-sperre body{overflow-x:clip!important;overflow-y:visible!important}
 @media(max-width:900px){
   #mobileNav .mn-scroll{padding-bottom:24px}
 }
+
+/* QA Dez. 2026: Handy oben + PC-Gestaltung */
+.kr-btn-1{border:0;cursor:pointer;font:inherit}
+@media(max-width:900px){
+  .hz-btns .btn-ghost{display:inline-flex!important}
+  .hero.hz p.hz-eyebrow{display:inline-block;background:rgba(8,8,8,.55);padding:6px 12px;border-radius:999px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .mv-det-leiste{background:#0a0a0a!important}
+  .mv-det-zu,.mv-det-pf{width:44px!important;height:44px!important}
+}
+.hero.hz .hz-side p,.hero.hz .hz-txt p{text-shadow:0 1px 3px rgba(0,0,0,.7),0 2px 24px rgba(0,0,0,.6)}
+@media(min-width:901px){
+  .fab-box .fab-tel,.fab-box .fab-wa{display:none!important}
+  .film-in{align-items:start}
+  .film{padding-top:72px!important}
+}
+nav.kp-shrunk{background:rgba(10,11,10,.94)!important}
+#vermietung .btn-cu{margin-left:auto;margin-right:auto}
