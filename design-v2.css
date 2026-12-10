@@ -541,3 +541,226 @@ html{scroll-behavior:smooth}
 .rc-satz.gut{color:#a9dcb6}
 .rc-satz.dazu{color:#e3c9b8}
 .rf-details .rc-kennz{padding:4px 15px 16px}
+
+/* ===== Navigation neu (Dez. 2026): Kopfleiste, Burgermenü, Fußzeile ===== */
+nav a:focus-visible,nav button:focus-visible,#mobileNav a:focus-visible,#mobileNav button:focus-visible,.foot-nav a:focus-visible{
+  outline:2px solid #e9cf98!important;outline-offset:3px;border-radius:8px}
+
+/* --- Kopfleiste Desktop: sechs schlichte Links, rechts Sprache + Termin --- */
+nav .nav-links{align-items:center;gap:clamp(16px,2.1vw,34px)!important}
+nav .nav-links>a,.nav-mehr-btn{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 1px;
+  font:500 14px/1 var(--f-sans)!important;letter-spacing:.03em!important;color:#bdb6a9;text-decoration:none;white-space:nowrap;
+  background:none;border:0;cursor:pointer;transition:color .2s}
+nav .nav-links>a::after{content:"";position:absolute;left:1px;right:1px;bottom:9px;height:1px;background:#d9bc7f;
+  transform:scaleX(0);transform-origin:0 50%;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+nav .nav-links>a:hover,.nav-mehr-btn:hover,.nav-mehr-btn[aria-expanded="true"]{color:#fff}
+nav .nav-links>a:hover::after{transform:scaleX(1);opacity:.55}
+nav .nav-links>a[aria-current]{color:#f0d9a2}
+nav .nav-links>a[aria-current]::after{transform:scaleX(1);opacity:1}
+.nav-mehr{position:relative;display:flex;align-items:center}
+.nav-mehr-btn{color:#8f897e;gap:7px}
+.nav-mehr-btn::after{content:"";width:5px;height:5px;margin-top:-3px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;
+  transform:rotate(45deg);transition:transform .2s}
+.nav-mehr-btn[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:3px}
+.nav-mehr-liste{position:absolute;top:calc(100% + 16px);right:-18px;min-width:236px;display:flex;flex-direction:column;padding:8px;
+  border-radius:18px;border:1px solid var(--v2-line-2);background:rgba(15,16,14,.98);box-shadow:0 28px 60px -22px rgba(0,0,0,.95);
+  animation:navMehrAuf .18s cubic-bezier(.2,.7,.2,1)}
+.nav-mehr-liste[hidden]{display:none}
+.nav-mehr-h{font:600 10.5px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:#d9bc7f;padding:10px 14px 9px}
+.nav-mehr-liste a{display:flex;align-items:center;min-height:42px;padding:0 14px;border-radius:11px;
+  font:400 14.5px/1.2 var(--f-sans)!important;letter-spacing:.01em!important;color:#d6cfc2;text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}
+.nav-mehr-liste a:hover{background:rgba(217,188,127,.1);color:#fff}
+@keyframes navMehrAuf{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+nav .nav-right{gap:12px;flex:none}
+nav .nav-right .lang-switch{margin-right:0;padding:3px}
+nav .nav-right .lang-btn{min-height:32px;padding:0 10px;font-size:11px}
+@media(min-width:901px) and (max-width:1275px){
+  nav{--lk-n:19px;--lk-h:52px;padding-left:20px!important}
+  nav .logo-mark{gap:11px}
+  .nav-mehr{display:none}
+}
+@media(min-width:901px) and (max-width:1150px){
+  nav{--lk-n:16px;--lk-h:46px;gap:12px!important}
+  nav .nav-links{gap:15px!important}
+  nav .nav-links>a{font-size:13px!important;letter-spacing:.015em!important}
+  nav .nav-right{gap:8px}
+  nav .nav-right .lang-btn{padding:0 8px}
+  nav .nav-cta{padding-left:15px!important;font-size:13px!important}
+}
+@media(min-width:901px) and (max-width:990px){
+  nav .logo-lock{display:none}
+}
+
+/* --- Burger: zwei Striche, offen ein X --- */
+nav .nav-toggle{gap:7px;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:14px}
+nav .nav-toggle span{width:24px;height:1.5px;border-radius:2px;background:#ece5d6;
+  transition:transform .24s cubic-bezier(.2,.7,.2,1),background-color .2s}
+nav .nav-toggle[aria-expanded="true"] span{background:#e9cf98}
+nav .nav-toggle[aria-expanded="true"] span:first-child{transform:translateY(4.25px) rotate(45deg)}
+nav .nav-toggle[aria-expanded="true"] span:last-child{transform:translateY(-4.25px) rotate(-45deg)}
+
+/* --- Burgermenü: ruhiges, vollflächiges Panel --- */
+@media(min-width:901px){#mobileNav{display:none!important}}
+@media(max-width:900px){
+  #mobileNav{display:flex!important;flex-direction:column;position:fixed;inset:0!important;z-index:950!important;gap:0;
+    padding:calc(var(--kopf-h,66px) + 8px) 0 0!important;overflow:hidden!important;
+    background:radial-gradient(120% 46% at 100% 0%,rgba(201,169,110,.09),transparent 60%),#0a0b0a!important;
+    -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+    visibility:hidden;opacity:0;transform:translateY(-10px);pointer-events:none;
+    transition:opacity .2s ease,transform .22s cubic-bezier(.2,.7,.2,1),visibility 0s linear .22s}
+  #mobileNav.open{visibility:visible;opacity:1;transform:none;pointer-events:auto;transition-delay:0s}
+  body.menu-offen nav{background:#0e0f0d!important}
+  /* Seite dahinter sperren, ohne dass die Kopfleiste wegscrollt: html hat overflow-x:clip, deshalb würde
+     overflow:hidden am body (per JS gesetzt) den body zum Scrollbehälter machen und die Scrollposition verwerfen */
+  body.menu-offen{overflow-x:clip!important;overflow-y:visible!important}
+  html:has(body.menu-offen){overflow:hidden!important}
+  body.menu-offen #leseBalken{opacity:0!important}
+  .mn-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:6px 24px 10px}
+  .mn-haupt,.mn-neben{list-style:none;margin:0;padding:0}
+  .mn-haupt li{border-bottom:1px solid rgba(255,255,255,.075)}
+  #mobileNav .mn-haupt a{display:flex;align-items:center;justify-content:space-between;min-height:51px;padding:0 4px 0 2px;border:0;
+    font:600 27px/1.1 var(--f-serif);letter-spacing:.005em;color:#f4eee3;text-decoration:none;transition:color .2s}
+  #mobileNav .mn-haupt a::after{content:"";flex:none;width:7px;height:7px;border-right:1.5px solid #d9bc7f;border-top:1.5px solid #d9bc7f;
+    transform:rotate(45deg);opacity:.5;transition:opacity .2s,transform .2s}
+  #mobileNav .mn-haupt a:active,#mobileNav .mn-haupt a[aria-current]{color:#ecd39b}
+  #mobileNav .mn-haupt a[aria-current]::after{opacity:1}
+  #mobileNav .mn-h{font:600 10.5px/1 var(--f-sans);letter-spacing:.22em;text-transform:uppercase;color:#d9bc7f;margin:20px 0 4px;padding:0}
+  .mn-neben{display:grid;grid-template-columns:1fr 1fr;column-gap:20px}
+  #mobileNav .mn-neben a{display:flex;align-items:center;min-height:44px;padding:4px 0;border:0;
+    font:400 15.5px/1.25 var(--f-sans);letter-spacing:.01em;color:#cbc4b7;text-decoration:none}
+  #mobileNav .mn-neben a:active{color:#fff}
+  .mn-sprache{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.075)}
+  #mobileNav .mn-sprache .mn-h{margin:0}
+  #mobileNav .lang-switch.v2-ml{display:flex!important;align-self:center;margin:0!important;padding:3px!important;gap:2px!important}
+  #mobileNav .lang-switch.v2-ml .lang-btn{min-height:44px;min-width:48px;padding:0 14px;font-size:12.5px;letter-spacing:.06em}
+  .mn-kontakt{margin-top:10px;border-top:1px solid rgba(255,255,255,.075)}
+  #mobileNav .mn-kontakt a{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 2px;border:0;border-bottom:1px solid rgba(255,255,255,.075);
+    font:400 15px/1.2 var(--f-sans);letter-spacing:.01em;color:#a8a195;text-decoration:none}
+  #mobileNav .mn-kontakt a:last-child{border-bottom:0}
+  .mn-kontakt svg{flex:none;width:18px;height:18px;fill:none;stroke:#d9bc7f;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .mn-kontakt b{margin-left:auto;font-weight:500;color:#f1ebe0;font-variant-numeric:tabular-nums}
+  .mn-fuss{flex:none;padding:12px 24px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.075);background:#0a0b0a}
+  #mobileNav .mn-fuss .nav-cta{width:100%;min-height:54px;margin:0!important;padding:7px 7px 7px 24px!important;font-size:16px!important}
+  #mobileNav .mn-fuss .nav-cta::after{width:40px!important;height:40px!important;background-size:16px!important}
+}
+@media(max-width:900px) and (max-height:700px){
+  #mobileNav .mn-haupt a{min-height:48px;font-size:25px}
+  #mobileNav .mn-h{margin-top:18px}
+}
+@media(max-width:340px){.mn-neben{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){
+  #mobileNav,nav .nav-toggle span,nav .nav-links>a::after,.nav-mehr-btn::after{transition:none!important}
+  .nav-mehr-liste{animation:none}
+}
+
+/* --- Fußzeile: fünf knappe Spalten, Themen als ruhige Zeile --- */
+@media(min-width:901px){footer .foot-nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.foot-themen{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 22px;margin:0;padding-top:20px;border-top:.5px solid rgba(201,169,110,.1)}
+.foot-themen b{margin:0 6px 0 0}
+@media(max-width:900px){.foot-themen b{flex-basis:100%;margin:0}.foot-themen{gap:0 22px}}
+.foot-nav .foot-themen a{font-size:13.5px;color:#8f897e}
+.foot-nav .foot-themen a:hover{color:#fff}
+
+/* ============================================================
+   ABNAHME STARTSEITE NEU – Ablauf, Übergänge, Dialog-Sperre, Mobil-Feinschliff
+   ============================================================ */
+
+/* --- Dialog offen: Seite sperren, Kopfleiste und Scrollposition bleiben stehen (Klasse setzt ein Script in index.html) --- */
+html.dlg-sperre{overflow:hidden!important;padding-right:var(--dlg-sb,0px)}
+html.dlg-sperre body{overflow-x:clip!important;overflow-y:visible!important}
+
+/* --- Reiterleiste: am Ende ihres Bereichs ausblenden statt unter der Kopfleiste durchzurutschen --- */
+.hub-bar{transition:opacity .18s ease}
+.hub-bar.is-weg{opacity:0!important;pointer-events:none!important}
+
+/* --- Bereiche mit Reitern: eigene ruhige Fläche, klare Kante zum Abschnitt davor --- */
+.hub{background:var(--black,#080808)}
+#hub-objekte{border-top:1px solid var(--v2-line)}
+.hub-panels>#referenz>.section-label,.hub-panels>#referenz>h2,.hub-panels>#referenz>p.lead{text-align:center;margin-left:auto;margin-right:auto}
+
+/* --- Kennzahlen: Fußnote dezenter, mit Luft zu den Objekten --- */
+.stat-fussnote{max-width:860px!important;margin:16px auto 0!important;padding:0 56px 32px!important;font-size:12.5px!important;line-height:1.55!important;color:#7f7a71!important;opacity:1!important}
+
+/* --- Rechnung → Ablauf: Abstand straffen --- */
+@media(min-width:901px){#rechnung{padding-bottom:88px}}
+
+/* --- ABLAUF: fünf Schritte --- */
+.ab{padding:88px 56px 100px!important}
+.ab-in{max-width:1180px;margin:0 auto}
+.ab-kopf{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:72px;align-items:center}
+.ab-kopf-t .section-label{margin:0 0 16px!important}
+.ab-kopf-t h2{margin:0 0 20px!important;color:var(--offwhite)}
+.ab .ab-lead{font-size:18px!important;line-height:1.65!important;color:#bdb8af!important;max-width:46ch;margin:0!important}
+.ab-bild{margin:0}
+.ab-bild img{width:100%!important;height:auto!important;aspect-ratio:16/10;object-fit:cover;display:block}
+.ab-schritte{list-style:none;margin:76px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.ab-schritte::before{content:"";position:absolute;left:24px;right:calc(20% - 24px);top:24px;height:1px;
+  background:linear-gradient(90deg,rgba(217,188,127,.8),rgba(217,188,127,.3));transform-origin:left center}
+.ab-s{position:relative;margin:0;padding:0 30px 0 0}
+.ab-nr{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;
+  border:1px solid rgba(217,188,127,.6);background:#0c0c0b;box-shadow:0 0 0 9px var(--black,#080808);
+  font:italic 500 26px/1 var(--f-serif);color:#e6cd95;font-variant-numeric:lining-nums;padding-bottom:2px}
+.ab-s h3{margin:24px 0 8px;font:600 19px/1.25 var(--f-sans);letter-spacing:-.015em;color:var(--offwhite)}
+.ab-s p{margin:0;font-size:15.5px;line-height:1.6;color:#a9a49b;max-width:25ch}
+.ab-cta{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:60px}
+.ab-cta-sub{font-size:14.5px;color:#a39e95}
+
+/* Einblenden beim Einscrollen (Klassen setzt das kleine Script im Abschnitt) */
+.ab-schritte.ab-warten::before{transform:scaleX(0)}
+.ab-schritte.ab-warten .ab-s{opacity:0;transform:translateY(16px)}
+.ab-schritte.ab-warten.ab-da::before{transform:none;transition:transform 1.5s cubic-bezier(.16,1,.3,1) .1s}
+.ab-schritte.ab-warten.ab-da .ab-s{opacity:1;transform:none;transition:opacity .6s ease,transform .75s cubic-bezier(.16,1,.3,1)}
+.ab-schritte.ab-da .ab-s:nth-child(1){transition-delay:.05s}
+.ab-schritte.ab-da .ab-s:nth-child(2){transition-delay:.2s}
+.ab-schritte.ab-da .ab-s:nth-child(3){transition-delay:.35s}
+.ab-schritte.ab-da .ab-s:nth-child(4){transition-delay:.5s}
+.ab-schritte.ab-da .ab-s:nth-child(5){transition-delay:.65s}
+@media(prefers-reduced-motion:reduce){
+  .ab-schritte::before,.ab-schritte .ab-s,.ab-schritte .ab-s::before{opacity:1!important;transform:none!important;transition:none!important}
+}
+@media(max-width:1100px) and (min-width:901px){.ab-s{padding-right:20px}.ab-s h3{font-size:17.5px}.ab-s p{font-size:15px}}
+@media(max-width:900px){
+  .ab{padding:60px 22px 64px!important}
+  .ab-kopf{grid-template-columns:1fr;gap:28px}
+  .ab .ab-lead{font-size:16px!important;max-width:none}
+  .ab-bild img{aspect-ratio:16/9}
+  .ab-schritte{grid-template-columns:1fr;margin-top:40px}
+  .ab-schritte::before{display:none}
+  .ab-s{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:18px;padding:0 0 30px}
+  .ab-s:last-child{padding-bottom:0}
+  .ab-s::before{content:"";position:absolute;left:23.5px;top:0;bottom:0;width:1px;background:rgba(217,188,127,.42)}
+  .ab-s:first-child::before{top:24px}
+  .ab-s:last-child::before{bottom:auto;height:24px}
+  .ab-nr{box-shadow:0 0 0 7px var(--black,#080808)}
+  .ab-s h3{margin:11px 0 6px;font-size:18.5px}
+  .ab-s p{max-width:none}
+  .ab-cta{margin-top:38px;flex-direction:column;align-items:stretch;gap:12px;text-align:center}
+  .ab-cta .btn-cu{width:100%}
+}
+
+/* --- FAQ: am Rechner zweispaltig (Überschrift links, Fragen rechts) statt halbleerer Fläche --- */
+@media(min-width:1000px){
+  #faq{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;column-gap:72px}
+  #faq>.section-label,#faq>h2,#faq>.lead{grid-column:1}
+  #faq>.faq-liste{grid-column:2;grid-row:1/span 3;max-width:none;width:100%;margin-top:0}
+}
+
+/* --- Mobil: Lesbarkeit und Tippflächen --- */
+@media(max-width:900px){
+  .stat-fussnote{padding:0 22px 24px!important;text-align:left!important;font-size:12.5px!important}
+  .stat-label{font-size:12.5px!important;letter-spacing:.04em!important}
+  .mv-anz-badge{font-size:12.5px}
+  .mv-anz-werte span{font-size:12.5px}
+  .film-cap small{font-size:12.5px}
+  .sig-text span{font-size:12.5px}
+  .c-detail strong{font-size:12.5px}
+  .c-detail span a{display:inline-block;padding:11px 0;margin:-11px 0}
+  .footer-right{font-size:12.5px!important;line-height:1.7}
+  .footer-right .fr-sep{display:none}
+  .footer-right .fr-adr,.footer-right .fr-recht{display:block}
+  .footer-right .fr-recht{white-space:nowrap}
+  .footer-right a{min-height:44px!important;padding:12px 0!important}
+  footer .foot-nav b{font-size:12.5px}
+  footer .foot-nav a{min-height:44px!important;display:flex!important;align-items:center;padding:4px 0!important}
+  .staging-label::after{content:"";position:absolute;inset:-8px -6px}
+}
