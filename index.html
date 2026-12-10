@@ -1865,6 +1865,55 @@ html.no-intro #kp-intro{display:none!important}
   .mv-det-leiste .btn-cu{padding:12px 26px;font-size:15px;flex:none;width:auto;min-width:0;max-width:none;margin:0;}
 }
 @media(max-width:420px){ .mv-det-aus{grid-template-columns:1fr;} .mv-det-haupt h3{font-size:31px;} }
+/* Kaufen: eine öffentliche Anzeige + nicht öffentliche Objekte auf Anfrage */
+#immobilien.hat-anzeige #noResults{display:none !important;}
+#immobilien.hat-anzeige .listings-grid:not(:has(.listing-card)){display:none;}
+.kf-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;margin-top:34px;align-items:stretch;}
+.kf-anz .mv-anz-bild img{aspect-ratio:16/10;}
+.kf-anz .mv-anz-text{padding:24px 26px 24px;gap:8px;}
+.kf-anz .mv-anz-titel{font-family:var(--f-serif);font-size:30px;line-height:1.1;font-weight:600;}
+.kf-anz .mv-anz-titel em{font-style:italic;font-weight:500;color:var(--cu-light);}
+.kf-anz .mv-anz-ort{font-size:14.5px;}
+.kf-anz .mv-anz-werte{grid-template-columns:repeat(4,auto);margin-top:14px;padding:16px 0;}
+.kf-anz .mv-anz-werte b{font-size:21px;}
+.kf-anz .mv-anz-mehr{font-size:14.5px;margin-top:14px;}
+.kf-mehr{display:flex;flex-direction:column;border-radius:16px;padding:28px 26px 24px;background:linear-gradient(180deg,rgba(201,169,110,0.1),rgba(201,169,110,0.02));border:1px solid rgba(201,169,110,0.3);}
+.kf-mehr-label{margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--cu-light);display:flex;align-items:center;gap:8px;}
+.kf-mehr-label svg{width:15px;height:15px;flex:none;}
+.kf-mehr h3{margin:0;font-family:var(--f-serif);font-weight:600;font-size:32px;line-height:1.08;color:var(--offwhite);text-wrap:balance;}
+.kf-mehr h3 em{font-style:italic;font-weight:500;color:var(--cu-light);}
+.kf-mehr-text{margin:10px 0 0;font-size:14.5px;line-height:1.6;color:#b9b4ac;}
+.kf-liste{list-style:none;margin:20px 0 0;padding:0;display:flex;flex-direction:column;flex:1;}
+.kf-liste li{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:14px;padding:11px 0;border-top:1px solid rgba(255,255,255,0.08);}
+.kf-liste li:last-child{border-bottom:1px solid rgba(255,255,255,0.08);}
+.kf-liste img{display:block;width:58px;height:44px;border-radius:8px;object-fit:cover;}
+.kf-liste b{display:block;font-size:15px;font-weight:600;color:var(--offwhite);}
+.kf-liste span{display:block;font-size:12.5px;color:var(--gray-mid);margin-top:1px;}
+.kf-liste i{font-style:normal;font-size:12px;color:#a8a39b;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.kf-liste i svg{width:13px;height:13px;color:var(--cu-light);}
+.kf-mehr .btn-cu{width:100%;margin-top:22px;}
+.kf-mehr-sub{margin:10px 0 0;font-size:12.5px;color:var(--gray-mid);text-align:center;}
+.kf-det .mv-det-box{width:min(560px,100%);margin-top:6vh;}
+.kf-det .mv-det-anfrage{position:static;border:0;border-radius:0;background:none;padding:38px 36px 32px;}
+.kf-det select{width:100%;box-sizing:border-box;background:rgba(8,8,8,0.6);border:1px solid rgba(255,255,255,0.12);border-radius:11px;padding:13px 15px;font-size:16px;color:var(--offwhite);font-family:inherit;outline:none;-webkit-appearance:none;appearance:none;}
+.kf-det select:focus{border-color:var(--cu-light);}
+.kf-det .kf-zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mv-det-text{margin:30px 0 0;}
+.mv-det-text p{margin:0 0 12px;font-size:15.5px;line-height:1.65;color:#cfcac2;max-width:62ch;}
+.mv-det-fuss{margin:26px 0 0;font-size:12.5px;line-height:1.6;color:#8f8a82;max-width:70ch;}
+.mv-det-fakten b.kl{font-size:25px;line-height:1.36;}
+@media(max-width:940px){
+  .kf-wrap{grid-template-columns:1fr;}
+  .kf-anz .mv-anz-text{padding:20px 18px;}
+  .kf-anz .mv-anz-titel{font-size:26px;}
+  .kf-anz .mv-anz-werte{grid-template-columns:1fr 1fr;gap:14px 10px;}
+  .kf-mehr{padding:24px 20px 20px;}
+  .kf-mehr h3{font-size:28px;}
+  .kf-det .mv-det-box{margin-top:0;padding-bottom:0;min-height:100%;}
+  .kf-det .mv-det-anfrage{padding:64px 20px 28px;}
+  .mv-det-fakten b.kl{font-size:22px;line-height:1.36;}
+}
+@media(max-width:420px){ .kf-liste li{grid-template-columns:50px 1fr auto;gap:12px;} .kf-liste i{font-size:0;gap:0;} .kf-liste i svg{width:16px;height:16px;} .kf-liste img{width:50px;height:38px;} .kf-det .kf-zwei{grid-template-columns:1fr;} }
 @media(max-width:1180px){ .mv-grid:has(.mv-anz){grid-template-columns:repeat(2,1fr);} }
 @media(max-width:600px){ .mv-grid:has(.mv-anz){grid-template-columns:1fr;} }
 
@@ -2387,10 +2436,32 @@ footer{flex-wrap:wrap}
 <div class="hub-bar" role="tablist" aria-label="Objekte"><button type="button" class="hub-tab" role="tab" data-target="immobilien" data-i18n="tab_kaufen" aria-selected="false">Kaufen</button><button type="button" class="hub-tab" role="tab" data-target="vermietung" data-i18n="tab_mieten" aria-selected="false">Mieten</button></div>
 <div class="hub-panels">
 <!-- IMMOBILIEN -->
-<section class="section listings" id="immobilien">
+<section class="section listings hat-anzeige" id="immobilien">
   <p class="section-label" data-i18n="imm_label">Aktuelle Objekte</p>
   <h2 data-i18n-html="imm_h2">Verfügbare Kapitalanlagen in <em>Hof & Oberfranken</em></h2>
-  <p class="lead" data-i18n="imm_lead">Eigentumswohnungen als Investment: bezugsfertig, vermietbar und steuerlich optimiert. Für Kapitalanleger und Selbstnutzer. Neue Objekte kommen laufend dazu.</p>
+  <p class="lead" data-i18n="imm_lead">Eigentumswohnungen als Investment: bezugsfertig, vermietbar und steuerlich optimiert. Für Kapitalanleger und Selbstnutzer. Eine Wohnung zeigen wir hier, weitere erhalten Sie auf Anfrage.</p>
+
+  <div class="kf-wrap">
+    <article class="mv-anz kf-anz">
+      <button type="button" class="mv-anz-auf" onclick="kreMietDetail('k38',this)" aria-label="Details ansehen: Sanierte 3-Zimmer-Wohnung mit Balkon in Hof, 70,6 m², Preis auf Anfrage">
+        <span class="mv-anz-bild"><img src="/objektbilder/kauf/jahnstr-hof-01.jpg" alt="Eigentumswohnung in Hof, 70,6 m²: Küche mit neuer Einbauküche" width="1600" height="1067" loading="lazy" decoding="async"><span class="mv-anz-badge">Vermietet · Kapitalanlage</span></span>
+        <span class="mv-anz-text">
+          <span class="mv-anz-titel">Sanierte 3 Zimmer <em>mit Balkon</em></span>
+          <span class="mv-anz-ort">Hof · Jahnstraße · 3. Obergeschoss</span>
+          <span class="mv-anz-werte"><span><b>auf Anfrage</b>Kaufpreis</span><span><b>777 €</b>Kaltmiete</span><span><b>70,6 m²</b>Wohnfläche</span><span><b>3</b>Zimmer</span></span>
+          <span class="mv-anz-mehr">Details und Fotos ansehen</span>
+        </span>
+      </button>
+    </article>
+    <aside class="kf-mehr" aria-labelledby="kfMehrH">
+      <p class="kf-mehr-label"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>Nicht öffentlich</p>
+      <h3 id="kfMehrH">5 weitere Wohnungen <em>auf Anfrage</em></h3>
+      <p class="kf-mehr-text">Diese Objekte zeigen wir nicht online. Sagen Sie uns kurz, was Sie suchen, dann schicken wir Ihnen die passenden Exposés persönlich zu.</p>
+      <ul class="kf-liste"><li><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDp9uaQoamXAoYigCvtoIwKkOKZJ0oAgd8UVE3LUUhl4tUbPio3cioHkOKhstImM2DTHuBt61Sdzmomc4qeYrlJJLjDUVTc5NFLmY+U/9k=" alt="" width="58" height="44"><div><b>2 Zimmer · 64 m²</b><span>Hof · mit Loggia und Aufzug</span></div><i><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>auf Anfrage</i></li><li><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDqngqJhsFWmlFVbiQYoArST4NRibJqNsM1SJGKALUBzRT7cAUUAV2mPrVO4uOOtOlOBVCQ5NRJ2LirirOxetCGXIGazUQVYVitSplOBrwPRVW2kJoq0yLH/9k=" alt="" width="58" height="44"><div><b>2 Zimmer · 64 m²</b><span>Hof · mit Loggia und Weitblick</span></div><i><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>auf Anfrage</i></li><li><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDtCaTdTmFRkUALuo3UxqRTQBMKKFFFADnYCq7SU13JqEnNYuZqoD2kpUfmoSKVannZfIi8jCiqysRRWimZuB//2Q==" alt="" width="58" height="44"><div><b>2 Zimmer · 57 m²</b><span>Hof · mit Balkon und Stellplatz</span></div><i><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>auf Anfrage</i></li><li><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDtqXFNFMkk20ASFaTFRpNk1N1FK4DaKCKKYCE4FV5Tup8zYFVd5JqGy0h6/KanScCqjtxUO85qG7FqNzVEoNFZqyminzhyH//Z" alt="" width="58" height="44"><div><b>3 Zimmer · 71 m²</b><span>Hof · mit Balkon und Garage</span></div><i><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>auf Anfrage</i></li><li><img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAAeACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDrpGwKhEvNTTJxVZUw1AFpTkU4U1BxUyrQAqCiniigCtK3FUZJdrVoSrxWVcjk1LdikrlmO5FWo5g1YasQauW7nIqVMtwNhTmimQnIorQyP//Z" alt="" width="58" height="44"><div><b>2 Zimmer · 59 m²</b><span>Hof · in Vorbereitung</span></div><i><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="4.5" y="9" width="11" height="8" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>auf Anfrage</i></li></ul>
+      <button class="btn-cu" type="button" onclick="kreKaufMehr(this)">Weitere Objekte anfragen</button>
+      <p class="kf-mehr-sub">Kostenfrei und unverbindlich</p>
+    </aside>
+  </div>
 
   <div class="listings-grid" id="listingsGrid">
     <div class="no-results" id="noResults">Aktuelle Projekte werden nur Off-Market angeboten.<br><span style="font-size:13px;color:#8a8a8a;">Sprechen Sie uns an, dann informieren wir Sie persönlich, sobald ein passendes Objekt verfügbar ist.</span></div>
@@ -3852,7 +3923,7 @@ const I18N = {
     leist_04_num:'04: Vermietung', leist_04_h:'Vermietet oder vermietbar', leist_04_p:'Viele Einheiten sind bereits vermietet oder werden auf Wunsch für Sie vermietet, inklusive Anbindung an eine Hausverwaltung.', leist_04_pill:'Mieterauswahl · Verwaltung',
     leist_05_num:'05: Betreuung', leist_05_h:'Ein Ansprechpartner', leist_05_p:'Von der ersten Frage über die Finanzierung und den Notartermin bis zur Übergabe begleiten wir Sie persönlich, ehrlich und auf Augenhöhe.', leist_05_pill:'Finanzierung · Notar · Übergabe',
     staging_label:'Sanierung', staging_h2:'Vom Altbestand <em>zur Kapitalanlage.</em>', staging_lead:'Ziehen Sie den Regler und sehen Sie, was aus einer unsanierten Wohnung wird. Genau in diesem Zustand übernehmen Sie Ihre Kapitalanlage, bezugsfertig und vermietbar.', staging_before:'Vor der Sanierung', staging_after:'Nach der Sanierung', staging_hint:'Regler ziehen oder auf „Vorher“ und „Nachher“ tippen', wd_1_t:'Entkernt', wd_1_d:'Alles raus bis auf die Substanz, Leitungen, Elektrik, Estrich, Bäder.', wd_2_t:'Neu aufgebaut', wd_2_d:'Wärmepumpe, Fußbodenheizung, Dreifachverglasung, neue Elektrik.', wd_3_t:'Bezugsfertig', wd_3_d:'Böden, Bäder, Türen, Malerarbeiten, schlüsselfertig übergeben.',
-    imm_label:'Aktuelle Objekte', imm_h2:'Verfügbare Kapitalanlagen in <em>Hof & Oberfranken</em>', imm_lead:'Eigentumswohnungen als Investment: bezugsfertig, vermietbar und steuerlich optimiert. Für Kapitalanleger und Selbstnutzer. Aktuelle Projekte bieten wir nur Off-Market an.', imm_cta1:'Off-Market-Zugang sichern', imm_cta2:'Gratis-Leitfaden laden',
+    imm_label:'Aktuelle Objekte', imm_h2:'Verfügbare Kapitalanlagen in <em>Hof & Oberfranken</em>', imm_lead:'Eigentumswohnungen als Investment: bezugsfertig, vermietbar und steuerlich optimiert. Für Kapitalanleger und Selbstnutzer. Eine Wohnung zeigen wir hier, weitere erhalten Sie auf Anfrage.', imm_cta1:'Off-Market-Zugang sichern', imm_cta2:'Gratis-Leitfaden laden',
     badge_neu:'Neu', badge_exklusiv:'Exklusiv', badge_reduziert:'Reserviert', type_kaufen:'Kapitalanlage', type_mieten:'Vermietet',
     inv_label:'Zwei Partner, ein Ziel', inv_h2:'Wer hinter Ihrer<br><em>Kapitalanlage</em> steht.', inv_lead:'Wir sind keine Vermittler, die irgendwelche Objekte weiterreichen. Wir kennen jedes Haus, jede Sanierung und jede Zahl, weil wir eng mit der Firma Norderfranken zusammenarbeiten, die die Objekte selbst ankauft und saniert.',
     inv_strat01:'Norderfranken', inv_flip_h:'Ankauf & Sanierung', inv_flip_p:'Die Firma Norderfranken erwirbt Mehrfamilienhäuser, saniert sie im Kern und teilt sie in einzelne Eigentumswohnungen auf. Die steuerliche Bewertung übernehmen vereidigte Sachverständige, Objekt für Objekt.', inv_flip_t1:'Ankauf', inv_flip_t2:'Kernsanierung', inv_flip_t3:'Aufteilung', inv_flip_t4:'Gutachten',
@@ -6345,7 +6416,7 @@ window.kreMietobjekte = function(){
   if (typeof window.kreReveal === 'function') window.kreReveal(grid);
 };
 
-  var MIET = {"w93": {"t": "3 Zimmer", "t2": "mit Einbauküche", "ort": "Hof · 2. Obergeschoss", "badge": "", "fakten": [["650 €", "Kaltmiete"], ["250 €", "Nebenkosten"], ["93 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "650 €"], ["Nebenkosten", "250 €", "ohne Heizkosten"], ["Kaution", "1.300 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "2. Obergeschoss"], ["Verfügbar", "nach Vereinbarung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 93 m² · 650 € kalt", "imgs": ["/objektbilder/miete/miete-hof-93qm-04.jpg", "/objektbilder/miete/miete-hof-93qm-01.jpg", "/objektbilder/miete/miete-hof-93qm-02.jpg", "/objektbilder/miete/miete-hof-93qm-03.jpg", "/objektbilder/miete/miete-hof-93qm-05.jpg", "/objektbilder/miete/miete-hof-93qm-06.jpg", "/objektbilder/miete/miete-hof-93qm-07.jpg", "/objektbilder/miete/miete-hof-93qm-08.jpg", "/objektbilder/miete/miete-hof-93qm-09.jpg", "/objektbilder/miete/miete-hof-93qm-10.jpg", "/objektbilder/miete/miete-hof-93qm-11.jpg"], "aus": ["Einbauküche", "Vollbad mit Wanne", "Garten", "Keller"], "b": "3 Zimmer, 93 m², 650 € kalt (2. OG)"}, "w74": {"t": "3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "", "fakten": [["645 €", "Kaltmiete"], ["175 €", "Nebenkosten"], ["74 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "645 €"], ["Nebenkosten", "175 €"], ["Kaution", "2,5 Kaltmieten"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"]], "en": null, "enText": "Der Energieausweis liegt zur Besichtigung vor.", "kurz": "3 Zimmer · 74 m² · 645 € kalt", "imgs": ["/objektbilder/miete/miete-hof-74qm-03.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-01.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-02.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-04.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-05.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-06.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-07.jpg?v=3"], "aus": ["Einbauküche", "Duschbad mit Fenster", "Balkon", "Einbauschränke im Flur"], "b": "3 Zimmer mit Balkon, 74 m², 645 € kalt (3. OG)"}, "w71": {"t": "Sanierte 3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "Erstbezug nach Sanierung", "fakten": [["780 €", "Kaltmiete"], ["210 €", "Nebenkosten"], ["71 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "780 €"], ["Nebenkosten", "210 €", "inkl. Heizung"], ["Kaution", "1.950 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"], ["Zustand", "Erstbezug nach Sanierung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "139,6 kWh/(m²a)"], ["Klasse", "E"], ["Energieträger", "Öl"], ["Baujahr", "1960"]], "kurz": "3 Zimmer · 71 m² · 780 € kalt", "imgs": ["/objektbilder/miete/miete-hof-71qm-01.jpg", "/objektbilder/miete/miete-hof-71qm-05.jpg", "/objektbilder/miete/miete-hof-71qm-02.jpg", "/objektbilder/miete/miete-hof-71qm-03.jpg", "/objektbilder/miete/miete-hof-71qm-04.jpg", "/objektbilder/miete/miete-hof-71qm-06.jpg", "/objektbilder/miete/miete-hof-71qm-07.jpg"], "aus": ["Neue Einbauküche", "Duschbad", "Balkon"], "b": "3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)"}, "w95": {"t": "3 Zimmer", "t2": "im Dachgeschoss", "ort": "Hof · Innenstadt", "badge": "Frei ab 01.02.2027", "fakten": [["900 €", "Kaltmiete"], ["200 €", "Nebenkosten"], ["95 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "900 €"], ["Nebenkosten", "200 €"], ["Kaution", "2.250 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss (Dachgeschoss)"], ["Verfügbar", "ab 01.02.2027"], ["Zustand", "2023 renoviert"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 95 m² · 900 € kalt", "imgs": ["/objektbilder/miete/miete-hof-95qm-01.jpg", "/objektbilder/miete/miete-hof-95qm-04.jpg", "/objektbilder/miete/miete-hof-95qm-02.jpg", "/objektbilder/miete/miete-hof-95qm-03.jpg", "/objektbilder/miete/miete-hof-95qm-05.jpg", "/objektbilder/miete/miete-hof-95qm-06.jpg", "/objektbilder/miete/miete-hof-95qm-07.jpg", "/objektbilder/miete/miete-hof-95qm-08.jpg", "/objektbilder/miete/miete-hof-95qm-09.jpg"], "aus": ["Einbauküche", "Keller"], "b": "3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)"}};
+  var MIET = {"k38": {"kauf": true, "t": "Sanierte 3 Zimmer", "t2": "mit Balkon", "ort": "Hof · Jahnstraße · 3. Obergeschoss", "badge": "Vermietet · Kapitalanlage", "fakten": [["auf Anfrage", "Kaufpreis"], ["777 €", "Kaltmiete"], ["70,6 m²", "Wohnfläche"], ["3", "Zimmer"]], "text": ["Vollständig sanierte Eigentumswohnung im dritten Obergeschoss eines gepflegten Wohnhauses, Baujahr 1961. Neue Einbauküche, modernes Duschbad, Klick-Vinylboden in Landhausdielen-Optik und ein Einbauschrank in der Garderobe. Der Balkon erweitert den Wohnbereich nach draußen.", "Die Wohnung ist seit 15.08.2026 für 777 € kalt vermietet. Als Käufer übernehmen Sie das laufende Mietverhältnis und erhalten die Miete ab Übergabe.", "Ruhige Lage nahe der Hofer Innenstadt: Einkaufsmöglichkeiten, Apotheke, Ärzte, Freiheitshalle und Theater sind in der Nähe, B 173 und A 9 schnell erreichbar."], "kosten": [["Kaufpreis", "auf Anfrage"], ["Käuferprovision", "keine"], ["Kaltmiete", "777 €", "vermietet seit 15.08.2026"], ["Hausgeld", "324 €", "davon rund 62 € nicht umlagefähig"]], "wohnung": [["Zimmer", "3"], ["Wohnfläche", "70,60 m²"], ["Etage", "3. Obergeschoss"], ["Baujahr", "1961"], ["Zustand", "vollständig saniert"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "158 kWh/(m²a)"], ["Klasse", "E"], ["Energieträger", "Heizöl"], ["Baujahr", "1961"]], "kurz": "3 Zimmer · 70,6 m² · vermietet", "imgs": ["/objektbilder/kauf/jahnstr-hof-01.jpg", "/objektbilder/kauf/jahnstr-hof-02.jpg", "/objektbilder/kauf/jahnstr-hof-03.jpg", "/objektbilder/kauf/jahnstr-hof-04.jpg", "/objektbilder/kauf/jahnstr-hof-05.jpg", "/objektbilder/kauf/jahnstr-hof-06.jpg", "/objektbilder/kauf/jahnstr-hof-07.jpg", "/objektbilder/kauf/jahnstr-hof-08.jpg", "/objektbilder/kauf/jahnstr-hof-09.jpg", "/objektbilder/kauf/jahnstr-hof-10.jpg", "/objektbilder/kauf/jahnstr-hof-11.jpg", "/objektbilder/kauf/jahnstr-hof-12.jpg"], "aus": ["Neue Einbauküche", "Modernes Duschbad", "Balkon", "Vinylboden in Dielenoptik", "Einbauschrank in der Garderobe", "Grundriss mit Kinderzimmer"], "hinweis": "Die Innenaufnahmen zeigen eine baugleiche, gleich sanierte Wohnung im selben Haus (Beispielbilder). Kaufpreis, Exposé und Kalkulation erhalten Sie auf Anfrage. Für Käufer provisionsfrei. Alle Angaben nach Unterlagen des Verkäufers, ohne Gewähr.", "b": "Eigentumswohnung Hof, Jahnstraße, 3 Zimmer, 70,6 m² (vermietet)"}, "w93": {"t": "3 Zimmer", "t2": "mit Einbauküche", "ort": "Hof · 2. Obergeschoss", "badge": "", "fakten": [["650 €", "Kaltmiete"], ["250 €", "Nebenkosten"], ["93 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "650 €"], ["Nebenkosten", "250 €", "ohne Heizkosten"], ["Kaution", "1.300 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "2. Obergeschoss"], ["Verfügbar", "nach Vereinbarung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 93 m² · 650 € kalt", "imgs": ["/objektbilder/miete/miete-hof-93qm-04.jpg", "/objektbilder/miete/miete-hof-93qm-01.jpg", "/objektbilder/miete/miete-hof-93qm-02.jpg", "/objektbilder/miete/miete-hof-93qm-03.jpg", "/objektbilder/miete/miete-hof-93qm-05.jpg", "/objektbilder/miete/miete-hof-93qm-06.jpg", "/objektbilder/miete/miete-hof-93qm-07.jpg", "/objektbilder/miete/miete-hof-93qm-08.jpg", "/objektbilder/miete/miete-hof-93qm-09.jpg", "/objektbilder/miete/miete-hof-93qm-10.jpg", "/objektbilder/miete/miete-hof-93qm-11.jpg"], "aus": ["Einbauküche", "Vollbad mit Wanne", "Garten", "Keller"], "b": "3 Zimmer, 93 m², 650 € kalt (2. OG)"}, "w74": {"t": "3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "", "fakten": [["645 €", "Kaltmiete"], ["175 €", "Nebenkosten"], ["74 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "645 €"], ["Nebenkosten", "175 €"], ["Kaution", "2,5 Kaltmieten"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"]], "en": null, "enText": "Der Energieausweis liegt zur Besichtigung vor.", "kurz": "3 Zimmer · 74 m² · 645 € kalt", "imgs": ["/objektbilder/miete/miete-hof-74qm-03.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-01.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-02.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-04.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-05.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-06.jpg?v=3", "/objektbilder/miete/miete-hof-74qm-07.jpg?v=3"], "aus": ["Einbauküche", "Duschbad mit Fenster", "Balkon", "Einbauschränke im Flur"], "b": "3 Zimmer mit Balkon, 74 m², 645 € kalt (3. OG)"}, "w71": {"t": "Sanierte 3 Zimmer", "t2": "mit Balkon", "ort": "Hof · 3. Obergeschoss", "badge": "Erstbezug nach Sanierung", "fakten": [["780 €", "Kaltmiete"], ["210 €", "Nebenkosten"], ["71 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "780 €"], ["Nebenkosten", "210 €", "inkl. Heizung"], ["Kaution", "1.950 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss"], ["Zustand", "Erstbezug nach Sanierung"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "139,6 kWh/(m²a)"], ["Klasse", "E"], ["Energieträger", "Öl"], ["Baujahr", "1960"]], "kurz": "3 Zimmer · 71 m² · 780 € kalt", "imgs": ["/objektbilder/miete/miete-hof-71qm-01.jpg", "/objektbilder/miete/miete-hof-71qm-05.jpg", "/objektbilder/miete/miete-hof-71qm-02.jpg", "/objektbilder/miete/miete-hof-71qm-03.jpg", "/objektbilder/miete/miete-hof-71qm-04.jpg", "/objektbilder/miete/miete-hof-71qm-06.jpg", "/objektbilder/miete/miete-hof-71qm-07.jpg"], "aus": ["Neue Einbauküche", "Duschbad", "Balkon"], "b": "3 Zimmer mit Balkon, 71 m², 780 € kalt (Erstbezug, 3. OG)"}, "w95": {"t": "3 Zimmer", "t2": "im Dachgeschoss", "ort": "Hof · Innenstadt", "badge": "Frei ab 01.02.2027", "fakten": [["900 €", "Kaltmiete"], ["200 €", "Nebenkosten"], ["95 m²", "Wohnfläche"], ["3", "Zimmer"]], "kosten": [["Kaltmiete", "900 €"], ["Nebenkosten", "200 €"], ["Kaution", "2.250 €"]], "wohnung": [["Zimmer", "3"], ["Etage", "3. Obergeschoss (Dachgeschoss)"], ["Verfügbar", "ab 01.02.2027"], ["Zustand", "2023 renoviert"]], "en": [["Ausweis", "Verbrauchsausweis"], ["Kennwert", "117,1 kWh/(m²a)"], ["Klasse", "D"], ["Energieträger", "Gas"], ["Baujahr", "1904"]], "kurz": "3 Zimmer · 95 m² · 900 € kalt", "imgs": ["/objektbilder/miete/miete-hof-95qm-01.jpg", "/objektbilder/miete/miete-hof-95qm-04.jpg", "/objektbilder/miete/miete-hof-95qm-02.jpg", "/objektbilder/miete/miete-hof-95qm-03.jpg", "/objektbilder/miete/miete-hof-95qm-05.jpg", "/objektbilder/miete/miete-hof-95qm-06.jpg", "/objektbilder/miete/miete-hof-95qm-07.jpg", "/objektbilder/miete/miete-hof-95qm-08.jpg", "/objektbilder/miete/miete-hof-95qm-09.jpg"], "aus": ["Einbauküche", "Keller"], "b": "3 Zimmer im Dachgeschoss, 95 m², 900 € kalt (ab 01.02.2027)"}};
   window.kreMietDetail = function(id, von){
     var w = MIET[id]; if (!w) return;
     var z = document.getElementById('mvDet');
@@ -6382,12 +6453,13 @@ window.kreMietobjekte = function(){
         '</div>' +
         '<div class="mv-det-koerper">' +
           '<div class="mv-det-haupt">' +
-            '<p class="mv-det-label">Mietwohnung in Hof</p>' +
+            '<p class="mv-det-label">' + (w.kauf ? 'Eigentumswohnung in Hof' : 'Mietwohnung in Hof') + '</p>' +
             '<h3>' + esc(w.t) + ' <em>' + esc(w.t2) + '</em></h3>' +
             '<p class="mv-det-ort">' + esc(w.ort) + '</p>' +
-            '<div class="mv-det-fakten">' + w.fakten.map(function(f){ return '<div><b>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
+            '<div class="mv-det-fakten">' + w.fakten.map(function(f){ return '<div><b' + (/[a-zäöü]{4}/.test(f[0]) ? ' class="kl"' : '') + '>' + esc(f[0]) + '</b><span>' + esc(f[1]) + '</span></div>'; }).join('') + '</div>' +
+            (w.text ? '<div class="mv-det-text">' + w.text.map(function(a){ return '<p>' + esc(a) + '</p>'; }).join('') + '</div>' : '') +
             '<div class="mv-det-karten">' +
-              '<section><h4>Kosten</h4><dl>' + zeilen(w.kosten) + '</dl></section>' +
+              '<section><h4>' + (w.kauf ? 'Preis und Miete' : 'Kosten') + '</h4><dl>' + zeilen(w.kosten) + '</dl></section>' +
               '<section><h4>Die Wohnung</h4><dl>' + zeilen(w.wohnung) + '</dl></section>' +
             '</div>' +
             '<section class="mv-det-abschnitt"><h4>Ausstattung</h4><ul class="mv-det-aus">' + w.aus.map(function(a){ return '<li>' + haken + '<span>' + esc(a) + '</span></li>'; }).join('') + '</ul></section>' +
@@ -6395,9 +6467,10 @@ window.kreMietobjekte = function(){
               (w.en ? '<dl class="mv-det-energie">' + w.en.map(function(r){ return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join('') + '</dl>'
                     : '<p class="mv-det-entext">' + esc(w.enText || '') + '</p>') +
             '</section>' +
+            (w.hinweis ? '<p class="mv-det-fuss">' + esc(w.hinweis) + '</p>' : '') +
           '</div>' +
           '<aside class="mv-det-anfrage" id="mvDetAnfrage">' +
-            '<h4>Besichtigung <em>anfragen</em></h4>' +
+            '<h4>' + (w.kauf ? 'Exposé <em>anfordern</em>' : 'Besichtigung <em>anfragen</em>') + '</h4>' +
             '<p class="mv-det-kurz">' + esc(w.kurz) + '</p>' +
             '<form class="mv-det-form" novalidate>' +
               '<input type="text" name="name" autocomplete="name" placeholder="Ihr Name" aria-label="Ihr Name" required>' +
@@ -6405,14 +6478,14 @@ window.kreMietobjekte = function(){
               '<input type="email" name="mail" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse" required>' +
               '<textarea name="msg" placeholder="Nachricht (optional), z. B. Wunschtermin" aria-label="Nachricht (optional)"></textarea>' +
               '<label class="mv-det-ds"><input type="checkbox" name="ds" required><span>Ich habe die <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a> gelesen und bin mit der Verarbeitung meiner Angaben zur Bearbeitung meiner Anfrage einverstanden.</span></label>' +
-              '<button type="submit" class="btn-cu mv-det-btn">Anfrage senden</button>' +
+              '<button type="submit" class="btn-cu mv-det-btn">' + (w.kauf ? 'Exposé anfordern' : 'Anfrage senden') + '</button>' +
               '<p class="mv-det-hinweis" role="status" aria-live="polite"></p>' +
             '</form>' +
             '<p class="mv-det-tel">Lieber telefonisch? <a href="tel:+4915167692176">0151 67692176</a></p>' +
           '</aside>' +
         '</div>' +
       '</div>' +
-      '<div class="mv-det-leiste"><span><b>' + esc(w.fakten[0][0]) + '</b> kalt · ' + esc(w.fakten[2][0]) + '</span><button type="button" class="btn-cu">Anfragen</button></div>';
+      '<div class="mv-det-leiste"><span>' + (w.kauf ? esc(w.fakten[2][0]) + ' · Preis auf Anfrage' : '<b>' + esc(w.fakten[0][0]) + '</b> kalt · ' + esc(w.fakten[2][0])) + '</span><button type="button" class="btn-cu">Anfragen</button></div>';
 
     var nr = 0, buehne = z.querySelector('.mv-det-buehne'), bilder = buehne.querySelectorAll('img'),
         zahl = z.querySelector('.mv-det-nr'), hg = z.querySelector('.mv-det-hg'),
@@ -6454,14 +6527,14 @@ window.kreMietobjekte = function(){
       hinweis.style.color = '#e0a07a'; hinweis.textContent = fehler;
       if (fehler) return;
       var knopf = form.querySelector('.mv-det-btn'); knopf.disabled = true; knopf.textContent = 'Wird gesendet…';
-      var betreff = 'Mietanfrage: ' + w.b;
+      var betreff = (w.kauf ? 'Kaufanfrage: ' : 'Mietanfrage: ') + w.b;
       var daten = {
         access_key: KRE_FORM_KEY, from_name: 'Keuerleber Immobilien — Website', subject: 'Neue Anfrage: ' + betreff,
         name: name, email: mail, 'Anfrage von': name, 'E-Mail': mail, 'Telefon': tel, 'Betreff': betreff,
         'Eingegangen am': new Date().toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}),
-        message: 'NEUE MIETANFRAGE ÜBER DIE WEBSITE\n═══════════════════════════════════\n\n' +
+        message: 'NEUE ' + (w.kauf ? 'KAUFANFRAGE' : 'MIETANFRAGE') + ' ÜBER DIE WEBSITE\n═══════════════════════════════════\n\n' +
           'Wohnung:   ' + w.b + '\nName:      ' + name + '\nE-Mail:    ' + mail + '\nTelefon:   ' + tel + '\n\n' +
-          '─── Nachricht ─────────────────────\n\n' + (msg || 'Ich möchte einen Besichtigungstermin anfragen.') + '\n\n' +
+          '─── Nachricht ─────────────────────\n\n' + (msg || (w.kauf ? 'Bitte senden Sie mir Kaufpreis, Exposé und Kalkulation zu dieser Wohnung.' : 'Ich möchte einen Besichtigungstermin anfragen.')) + '\n\n' +
           '═══════════════════════════════════\nEingegangen: ' + new Date().toLocaleString('de-DE') + '\nKeuerleber Immobilien · keuerleber-immobilien.de',
         botcheck: ''
       };
@@ -6469,15 +6542,86 @@ window.kreMietobjekte = function(){
         .then(function(r){ return r.json(); })
         .then(function(d){
           if (d && d.success === false) throw new Error('abgelehnt');
-          form.innerHTML = '<p class="mv-det-danke"><b>Anfrage gesendet.</b> Vielen Dank, ' + esc(name) + '. Ihre Anfrage zu dieser Wohnung ist bei uns eingegangen. Wir melden uns bei Ihnen wegen eines Besichtigungstermins.</p>';
+          form.innerHTML = '<p class="mv-det-danke"><b>Anfrage gesendet.</b> Vielen Dank, ' + esc(name) + '. Ihre Anfrage zu dieser Wohnung ist bei uns eingegangen. ' + (w.kauf ? 'Wir senden Ihnen Kaufpreis, Exposé und Kalkulation persönlich zu.' : 'Wir melden uns bei Ihnen wegen eines Besichtigungstermins.') + '</p>';
         })
         .catch(function(){
           hinweis.innerHTML = 'Das Senden hat nicht geklappt. Bitte schreiben Sie uns an <a href="mailto:' + KRE_MAIL + '">' + KRE_MAIL + '</a> oder rufen Sie an: +49 151 67692176.';
-          knopf.disabled = false; knopf.textContent = 'Anfrage senden';
+          knopf.disabled = false; knopf.textContent = w.kauf ? 'Exposé anfordern' : 'Anfrage senden';
         });
     });
     z._von = von || null; z.classList.add('offen'); document.documentElement.style.overflow = 'hidden';
     z.scrollTop = 0; var kasten = z.querySelector('.mv-det-box'); kasten.setAttribute('tabindex','-1'); kasten.focus({ preventScroll: true });
+  };
+
+  /* Kaufen: weitere Objekte sind nicht öffentlich – Interessent hinterlässt Kontaktdaten, Versand erfolgt persönlich */
+  window.kreKaufMehr = function(von){
+    var z = document.getElementById('kfDet');
+    if (!z) {
+      z = document.createElement('div'); z.id = 'kfDet'; z.className = 'mv-det kf-det';
+      z.setAttribute('role','dialog'); z.setAttribute('aria-modal','true'); z.setAttribute('aria-label','Weitere Objekte anfragen');
+      document.body.appendChild(z);
+      z._zu = function(){ z.classList.remove('offen'); document.documentElement.style.overflow = ''; if (z._von) z._von.focus(); };
+      z.addEventListener('click', function(e){ if (e.target === z || e.target.closest('.mv-det-zu')) z._zu(); });
+      document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && z.classList.contains('offen')) z._zu(); });
+    }
+    z.innerHTML =
+      '<button type="button" class="mv-det-zu" aria-label="Schließen"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>' +
+      '<div class="mv-det-box"><div class="mv-det-anfrage">' +
+        '<h4>Weitere Objekte <em>anfragen</em></h4>' +
+        '<p class="mv-det-kurz">Fünf weitere Wohnungen in Hof bieten wir nicht öffentlich an. Wir schicken Ihnen die passenden Exposés persönlich zu.</p>' +
+        '<form class="mv-det-form" novalidate>' +
+          '<input type="text" name="name" autocomplete="name" placeholder="Ihr Name" aria-label="Ihr Name" required>' +
+          '<input type="tel" name="tel" autocomplete="tel" inputmode="tel" placeholder="Telefon" aria-label="Telefonnummer" required>' +
+          '<input type="email" name="mail" autocomplete="email" inputmode="email" placeholder="E-Mail-Adresse" aria-label="E-Mail-Adresse" required>' +
+          '<div class="kf-zwei">' +
+            '<select name="ziel" aria-label="Wofür suchen Sie?"><option value="">Wofür suchen Sie?</option><option>Kapitalanlage</option><option>Eigennutzung</option><option>Noch offen</option></select>' +
+            '<select name="budget" aria-label="Budget"><option value="">Budget (optional)</option><option>bis 150.000 €</option><option>150.000 – 200.000 €</option><option>über 200.000 €</option><option>mehrere Wohnungen</option></select>' +
+          '</div>' +
+          '<textarea name="msg" placeholder="Was ist Ihnen wichtig? (optional)" aria-label="Nachricht (optional)"></textarea>' +
+          '<label class="mv-det-ds"><input type="checkbox" name="ds" required><span>Ich habe die <a href="#datenschutz" onclick="openLegal(event)">Datenschutzerklärung</a> gelesen und bin einverstanden, dass Keuerleber Immobilien mir passende Objekte per E-Mail oder telefonisch zusendet. Die Einwilligung kann ich jederzeit widerrufen.</span></label>' +
+          '<button type="submit" class="btn-cu mv-det-btn">Objekte anfragen</button>' +
+          '<p class="mv-det-hinweis" role="status" aria-live="polite"></p>' +
+        '</form>' +
+        '<p class="mv-det-tel">Lieber telefonisch? <a href="tel:+4915167692176">0151 67692176</a></p>' +
+      '</div></div>';
+    var esc = function(x){ return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); };
+    var form = z.querySelector('.mv-det-form'), hinweis = z.querySelector('.mv-det-hinweis');
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var f = form.elements, name = f.name.value.trim(), tel = f.tel.value.trim(), mail = f.mail.value.trim(), msg = f.msg.value.trim(), ziel = f.ziel.value, budget = f.budget.value;
+      var fehler = !name ? 'Bitte geben Sie Ihren Namen an.' :
+        tel.replace(/\D/g,'').length < 6 ? 'Bitte geben Sie Ihre Telefonnummer an, damit wir Sie erreichen können.' :
+        !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail) ? 'Bitte geben Sie eine gültige E-Mail-Adresse an.' :
+        !f.ds.checked ? 'Bitte bestätigen Sie die Datenschutzerklärung.' : '';
+      hinweis.style.color = '#e0a07a'; hinweis.textContent = fehler;
+      if (fehler) return;
+      var knopf = form.querySelector('.mv-det-btn'); knopf.disabled = true; knopf.textContent = 'Wird gesendet…';
+      var betreff = 'Weitere Kaufobjekte anfragen (nicht öffentliche Wohnungen)';
+      var daten = {
+        access_key: KRE_FORM_KEY, from_name: 'Keuerleber Immobilien — Website', subject: 'Neue Anfrage: ' + betreff,
+        name: name, email: mail, 'Anfrage von': name, 'E-Mail': mail, 'Telefon': tel, 'Betreff': betreff,
+        'Suche': ziel || 'keine Angabe', 'Budget': budget || 'keine Angabe',
+        'Eingegangen am': new Date().toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}),
+        message: 'NEUE KAUFANFRAGE ÜBER DIE WEBSITE\n═══════════════════════════════════\n\n' +
+          'Wunsch:    Exposés der nicht öffentlichen Wohnungen zusenden\nName:      ' + name + '\nE-Mail:    ' + mail + '\nTelefon:   ' + tel +
+          '\nSuche:     ' + (ziel || 'keine Angabe') + '\nBudget:    ' + (budget || 'keine Angabe') + '\n\n' +
+          '─── Nachricht ─────────────────────\n\n' + (msg || 'Bitte senden Sie mir die weiteren Objekte zu.') + '\n\n' +
+          '═══════════════════════════════════\nEingegangen: ' + new Date().toLocaleString('de-DE') + '\nKeuerleber Immobilien · keuerleber-immobilien.de',
+        botcheck: ''
+      };
+      fetch(KRE_FORM_URL, { method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'}, body: JSON.stringify(daten) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.success === false) throw new Error('abgelehnt');
+          form.innerHTML = '<p class="mv-det-danke"><b>Anfrage gesendet.</b> Vielen Dank, ' + esc(name) + '. Wir stellen die passenden Objekte für Sie zusammen und schicken Ihnen die Exposés persönlich zu.</p>';
+        })
+        .catch(function(){
+          hinweis.innerHTML = 'Das Senden hat nicht geklappt. Bitte schreiben Sie uns an <a href="mailto:' + KRE_MAIL + '">' + KRE_MAIL + '</a> oder rufen Sie an: +49 151 67692176.';
+          knopf.disabled = false; knopf.textContent = 'Objekte anfragen';
+        });
+    });
+    z._von = von || null; z.classList.add('offen'); document.documentElement.style.overflow = 'hidden'; z.scrollTop = 0;
+    setTimeout(function(){ var n = form.elements.name; if (n) n.focus({ preventScroll: true }); }, 60);
   };
 
   window.kreMietBesichtigung = function(wohnung){
