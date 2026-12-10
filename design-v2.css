@@ -766,3 +766,27 @@ html.dlg-sperre body{overflow-x:clip!important;overflow-y:visible!important}
 
 /* QA Dez. 2026: Label-Kontrast im hellen Abschnitt */
 .v4-light .section-label{color:#74591f!important}
+
+/* QA Dez. 2026: Handy/Tablet-Feinschliff */
+.agb-close-btn,.modal-close-btn{width:44px!important;height:44px!important;flex:none}
+.book-notice{flex-wrap:wrap}
+.book-notice p{flex:1 1 220px;min-width:0}
+@media(max-width:600px){
+  .book-notice{display:block!important}
+  .book-notice .book-notice-icon{display:none}
+  .book-notice p+p{margin-top:10px}
+}
+@media(max-width:420px){
+  .staging-label{font-size:10px!important;padding:7px 9px!important;letter-spacing:.06em!important;max-width:calc(50% - 18px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .staging-label-before{left:8px!important}.staging-label-after{right:8px!important}
+}
+@media(max-width:360px){
+  .v2-bar-main{font-size:13.5px!important;padding:15px 10px!important;white-space:nowrap}
+}
+@media(min-width:601px) and (max-width:900px){
+  .ab-cta{align-items:center!important}
+  .ab-cta .btn-cu{width:auto!important;min-width:320px}
+}
+@media(max-width:900px){
+  #mobileNav .mn-scroll{padding-bottom:24px}
+}
