@@ -240,7 +240,7 @@ lb.addEventListener('click',function(e){if(e.target===lb)zu()});
 document.addEventListener('keydown',function(e){if(!lb.classList.contains('auf'))return;if(e.key==='Escape')zu();if(e.key==='ArrowRight')sch(1);if(e.key==='ArrowLeft')sch(-1)});
 
 var F=document.getElementById('fun'),ST=F.querySelectorAll('.fs'),bar=F.querySelector('.fbar i'),schritt=F.querySelector('.fnr'),A={},cur=0;
-function zeige(i){cur=i;ST.forEach(function(x,k){x.hidden=k!==i});bar.style.width=Math.round(i/(ST.length-1)*100)+'%';schritt.textContent='Schritt '+(i+1)+' von '+ST.length;F.querySelector('.fzur').hidden=i===0;var h=ST[i].querySelector('h3');if(h&&i){h.focus({preventScroll:true});var t=F.getBoundingClientRect().top;if(t<0||t>innerHeight*.5)F.scrollIntoView({block:'start',behavior:'smooth'})}}
+function zeige(i){cur=i;ST.forEach(function(x,k){x.hidden=k!==i});bar.style.width=Math.round(i/(ST.length-1)*100)+'%';schritt.textContent='Schritt '+(i+1)+' von '+ST.length;F.querySelector('.fzur').hidden=i===0;var h=ST[i].querySelector('h3');if(h&&i){h.focus({preventScroll:true});var t=F.getBoundingClientRect().top;if(t<0||t>innerHeight*.5)scrollTo({top:scrollY+t-12,behavior:'instant'})}}
 F.querySelectorAll('[data-k]').forEach(function(bt){bt.addEventListener('click',function(){A[bt.dataset.k]=bt.dataset.v;bt.parentNode.querySelectorAll('[data-k]').forEach(function(x){x.setAttribute('aria-pressed',x===bt)});setTimeout(function(){zeige(cur+1)},160)})});
 F.querySelector('.fzur').onclick=function(){if(cur>0)zeige(cur-1)};
 var wsel=F.querySelector('[name=wohnung]');
