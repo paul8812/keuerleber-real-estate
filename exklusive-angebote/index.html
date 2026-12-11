@@ -128,6 +128,19 @@ main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
 button.btn{font:inherit;font-weight:600;font-size:15px;border:0;cursor:pointer}
 button.btn.ghost{font-weight:500;border:1px solid rgba(255,255,255,.22)}
 .btn.ghost{background:transparent;color:var(--t);border:1px solid rgba(255,255,255,.22);font-weight:500}
+.tks-hin{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--t);background:linear-gradient(90deg,rgba(217,188,127,.12),rgba(217,188,127,.03));border:1px solid rgba(217,188,127,.35);border-radius:16px;padding:10px 16px 10px 10px;margin:0 0 22px}
+.tks-hin img{width:84px;height:60px;object-fit:cover;border-radius:10px;flex:none}
+.tks-hin span{flex:1;min-width:0}.tks-hin b{display:block;font-weight:500}.tks-hin small{display:block;color:var(--t2);font-size:13.5px}
+.tks-hin i{font-style:normal;font-size:26px;color:var(--g)}.tks-hin:hover{border-color:var(--g2)}
+.tks{border-top:1px solid var(--line);padding:46px 0 10px;scroll-margin-top:12px}
+.tks h2{font:600 clamp(28px,3.6vw,40px)/1.12 'Cormorant Garamond',serif;margin:0 0 12px;max-width:820px}
+.tks-lead{color:var(--t2);max-width:720px;margin:0 0 22px;font-size:17px}
+.tks-bilder{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr;gap:10px;aspect-ratio:2.2/1}
+.tks-bilder figure{margin:0;position:relative;border-radius:16px;overflow:hidden;background:var(--k)}.tks-bilder .g1{grid-row:1/3}
+.tks-bilder img{width:100%;height:100%;object-fit:cover}
+.tks-bilder figcaption{position:absolute;left:12px;bottom:10px;font-size:12.5px;background:rgba(10,10,10,.72);padding:4px 10px;border-radius:999px;color:#eee}
+.tks-f{margin:16px 0 20px}
+@media(max-width:700px){.tks-bilder{grid-template-columns:1fr 1fr;grid-template-rows:auto auto;aspect-ratio:auto}.tks-bilder .g1{grid-column:1/3;grid-row:auto;aspect-ratio:3/2}.tks-bilder figure:not(.g1){aspect-ratio:1/1}}
 .anf{border-top:1px solid var(--line);padding:48px 0 20px;scroll-margin-top:12px}
 .anf h2{font:600 clamp(28px,3.4vw,38px)/1.12 'Cormorant Garamond',serif;margin:0 0 8px}.anf>p{color:var(--t2);margin:0 0 22px;max-width:600px}
 #anfForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:760px;background:var(--k);border:1px solid var(--line);border-radius:18px;padding:24px}
@@ -174,6 +187,7 @@ footer a{color:var(--t2)}
 </section>
 
 <main>
+<a class="tks-hin" href="#theodor-koerner-strasse"><img src="/theodor-k%C3%B6rner-stra%C3%9Fe/bilder/aussen-visualisierung.webp" alt="" loading="lazy" decoding="async"><span><b>Neues Projekt: Theodor-Körner-Straße</b><small>Sechs kernsanierte Wohnungen mit Wärmepumpe und 360°-Rundgang</small></span><i aria-hidden="true">›</i></a>
 <section class="kliste" aria-label="Aktuelle Wohnungen" id="wohnungen"><article class="kc" id="leopold-12"><button type="button" class="kc-bild" data-d="leopold-12" aria-label="Details ansehen: Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick"><img src="/objektbilder/angebote/a-01.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick" loading="eager" decoding="async" width="1600" height="1067"><span class="badge">Vermietet</span><span class="kc-mehr">4 Fotos</span></button>
 <div class="kc-txt"><h2><button type="button" data-d="leopold-12">Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick</button></h2><p class="kc-meta">2 Zimmer · 64,26 m² · 12. Obergeschoss</p>
 <ul class="kc-f"><li><span>Kaltmiete</span><b>10,50 €/m²</b></li><li><span>Beispielrechnung: bleibt im Monat</span><b class="pos">+134,85 €</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
@@ -194,6 +208,15 @@ footer a{color:var(--t2)}
 <div class="kc-txt"><h2><button type="button" data-d="jahnstrasse-30">2-Zimmer-Wohnung mit Balkon, in Sanierung</button></h2><p class="kc-meta">2 Zimmer · 58,5 m² · 1. Obergeschoss</p>
 <ul class="kc-f"><li><span>Kaltmiete</span><b>kalk. 10,50 €/m²</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
 <div class="cta"><button type="button" class="btn" data-d="jahnstrasse-30">Details ansehen</button><button type="button" class="btn ghost" data-w="Jahnstraße, 1. Obergeschoss – 2-Zimmer-Wohnung mit Balkon, in Sanierung" data-l="2-Zimmer-Wohnung mit Balkon, in Sanierung, 58,5 m², 1. Obergeschoss">Interesse</button></div></div></article></section>
+<section class="tks" id="theodor-koerner-strasse">
+<p class="kick">Neues Projekt · Hof</p>
+<h2>Theodor-Körner-Straße: sechs kernsanierte 2‑Zimmer-Wohnungen</h2>
+<p class="tks-lead">Bis auf den Rohbau zurückgebaut und komplett neu aufgebaut, mit Wärmepumpe, Fußbodenheizung und Energieeffizienz A/B. Für Kapitalanleger mit voraussichtlich 4 bis 5&nbsp;% Abschreibung pro Jahr statt der üblichen 2&nbsp;%.</p>
+<div class="tks-bilder"><figure class="g1"><img src="/theodor-k%C3%B6rner-stra%C3%9Fe/bilder/aussen-visualisierung.webp" alt="Theodor-Körner-Straße nach der Sanierung, Visualisierung" loading="lazy" decoding="async"><figcaption>Das Haus nach der Sanierung</figcaption></figure><figure><img src="/theodor-k%C3%B6rner-stra%C3%9Fe/bilder/wohnung-01.webp" alt="Wohnung, Visualisierung" loading="lazy" decoding="async"><figcaption>Wohnbeispiel</figcaption></figure><figure><img src="/theodor-k%C3%B6rner-stra%C3%9Fe/bilder/wohnung-03.webp" alt="Wohnung, Visualisierung" loading="lazy" decoding="async"><figcaption>Wohnbeispiel</figcaption></figure></div>
+<p class="bnote">Visualisierungen nach Planungsstand. Ausführung, Materialien und Möblierung können abweichen.</p>
+<ul class="au tks-f"><li>2 Zimmer, 53–61&nbsp;m²</li><li>Kernsaniert</li><li>Wärmepumpe &amp; Fußbodenheizung</li><li>Energieeffizienz A/B</li><li>Neue Küche &amp; Bad</li><li>Balkon &amp; Kellerabteil</li><li>Voraussichtlich 4–5&nbsp;% AfA</li><li>Kaufpreis auf Anfrage</li></ul>
+<div class="cta"><button type="button" class="btn" data-w="theodor-koerner-strasse" data-l="Theodor-Körner-Straße: 2-Zimmer-Wohnungen, 53–61 m²">Interesse an diesem Projekt</button><a class="btn ghost" href="/theodor-k%C3%B6rner-stra%C3%9Fe/" target="_blank" rel="noopener">360°-Rundgang ansehen</a></div>
+</section>
 <div id="dets" hidden><div class="w det" id="det-leopold-12" hidden>
 <div class="w-bild"><div class="gal" data-n="4"><div class="track" tabindex="0" aria-label="Fotos"><figure class="sl"><img src="/objektbilder/angebote/a-01.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Wohnzimmer mit Blick über Hof" loading="eager" decoding="async" width="1600" height="1067"><figcaption>Wohnzimmer mit Blick über Hof</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-02.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Wohn- und Essbereich" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Wohn- und Essbereich</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-03.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Küche mit Blick" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche mit Blick</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-04.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure></div><button class="pf zur" type="button" aria-label="Vorheriges Foto">‹</button><button class="pf vor" type="button" aria-label="Nächstes Foto">›</button><span class="zahl"><b>1</b> / 4</span><span class="badge">Vermietet</span></div></div>
 <div class="w-txt">
