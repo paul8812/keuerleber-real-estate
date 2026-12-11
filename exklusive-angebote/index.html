@@ -70,6 +70,26 @@ a{color:var(--g)}img{display:block;max-width:100%}
 .ueb a{display:block;text-decoration:none;background:var(--k);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--t)}
 .ueb a:hover{border-color:var(--g2)}.ueb b{display:block;font-weight:500}.ueb span{font-size:13.5px;color:var(--t2)}
 main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
+.kliste{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;padding:10px 0 30px;scroll-margin-top:16px}
+.kc{background:var(--k);border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column}
+.kc-bild{position:relative;display:block;width:100%;aspect-ratio:3/2;padding:0;border:0;background:#151513;cursor:pointer;overflow:hidden}
+.kc-bild img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.kc-bild:hover img{transform:scale(1.03)}
+.kc-leer{display:flex;height:100%;align-items:center;justify-content:center;color:var(--t3)}
+.kc-mehr{position:absolute;right:14px;bottom:12px;font-size:12.5px;background:rgba(10,10,10,.72);color:#eee;padding:4px 11px;border-radius:999px}
+.kc-txt{padding:20px 22px 22px;display:flex;flex-direction:column;gap:12px;flex:1}
+.kc-txt h2{margin:0;font:600 clamp(23px,2.4vw,28px)/1.15 'Cormorant Garamond',serif}
+.kc-txt h2 button{all:unset;cursor:pointer}.kc-txt h2 button:hover{color:var(--g)}.kc-txt h2 button:focus-visible{outline:2px solid var(--g2);outline-offset:3px}
+.kc-meta{margin:-4px 0 0;color:var(--t2);font-size:14.5px}
+.kc-f{list-style:none;margin:0;padding:0;border-top:1px solid rgba(255,255,255,.07)}
+.kc-f li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:14.5px}
+.kc-f span{color:var(--t2)}.kc-f b{font-weight:500}.kc-f .pos{color:#9fd8a8}.kc-f .preis b{color:var(--g)}
+.kc .cta{margin-top:auto;padding-top:4px;flex-wrap:nowrap}.kc .cta .btn{flex:1;padding:0 14px;white-space:nowrap}
+.kc-bild,.kc-bild .badge,.kc-mehr{font-family:inherit}.kc-bild{font:inherit}
+.dmod{position:fixed;inset:0;z-index:55;background:rgba(5,5,5,.86);overflow-y:auto;padding:4vh 16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.dmod[hidden]{display:none}
+.dmod-box{position:relative;max-width:1180px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:28px}
+.dmod-x{position:absolute;right:14px;top:14px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:#151513;color:#fff;font-size:18px;cursor:pointer}
+.dmod .w{border-top:0;padding:0}
 .w{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;padding:44px 0;border-top:1px solid var(--line);scroll-margin-top:16px}
 .w-bild{min-width:0}
 .gal{position:relative;border-radius:18px;overflow:hidden;background:var(--k);aspect-ratio:3/2}
@@ -105,6 +125,8 @@ main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
 .w-txt .en{font-size:12.5px;color:var(--t3);margin:12px 0 20px}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:linear-gradient(135deg,#f1dfb4,#c9a96e);color:#14110b;font-weight:600;text-decoration:none;font-size:15px}
+button.btn{font:inherit;font-weight:600;font-size:15px;border:0;cursor:pointer}
+button.btn.ghost{font-weight:500;border:1px solid rgba(255,255,255,.22)}
 .btn.ghost{background:transparent;color:var(--t);border:1px solid rgba(255,255,255,.22);font-weight:500}
 .anf{border-top:1px solid var(--line);padding:48px 0 20px;scroll-margin-top:12px}
 .anf h2{font:600 clamp(28px,3.4vw,38px)/1.12 'Cormorant Garamond',serif;margin:0 0 8px}.anf>p{color:var(--t2);margin:0 0 22px;max-width:600px}
@@ -123,12 +145,12 @@ main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
 .schluss .cta{justify-content:center}
 footer{max-width:1180px;margin:0 auto;padding:26px 24px 40px;font-size:13px;color:var(--t3);border-top:1px solid rgba(255,255,255,.06)}
 footer a{color:var(--t2)}
-.lb{position:fixed;inset:0;z-index:50;background:rgba(5,5,5,.96);display:none;align-items:center;justify-content:center}
+.lb{position:fixed;inset:0;z-index:80;background:rgba(5,5,5,.96);display:none;align-items:center;justify-content:center}
 .lb.auf{display:flex}.lb img{max-width:94vw;max-height:88vh;object-fit:contain}
 .lb button{position:absolute;width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,20,.7);color:#fff;font-size:26px;cursor:pointer}
 .lb .x{top:16px;right:16px;font-size:22px}.lb .l{left:16px;top:50%}.lb .r{right:16px;top:50%}
 .lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ccc;font-size:14px;margin:0}
-@media(max-width:900px){.w{grid-template-columns:1fr;gap:22px;padding:34px 0}.pf{display:none}}
+@media(max-width:900px){.w{grid-template-columns:1fr;gap:22px;padding:34px 0}.pf{display:none}.kliste{grid-template-columns:1fr}.dmod{padding:0}.dmod-box{border-radius:0;border:0;min-height:100%;padding:62px 16px 30px}}
 @media(max-width:520px){#anfForm{grid-template-columns:1fr;padding:18px}.top{padding:16px}.kopf,main,.ueb{padding-left:16px;padding-right:16px}.tel{padding:9px 14px;font-size:13.5px}.lk b{font-size:16px}.cta .btn{flex:1 1 100%}.ueb{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -143,16 +165,32 @@ footer a{color:var(--t2)}
 <div class="kz">
 <div><b>3.321&nbsp;€</b><span>Steuerersparnis pro Jahr</span></div>
 <div><b>204&nbsp;€</b><span>Vermögensaufbau durch Tilgung im Monat, 2.450&nbsp;€ im Jahr</span></div>
-<div><b>333&nbsp;€</b><span>Wertzuwachs im Monat, 4.000&nbsp;€ im Jahr bei angenommenen 2&nbsp;% Wertsteigerung</span></div>
+<div><b>250&nbsp;€</b><span>Wertzuwachs im Monat, 3.000&nbsp;€ im Jahr bei angenommenen 1,5&nbsp;% Wertsteigerung</span></div>
 <div class="pos"><b>+200&nbsp;€</b><span>bleiben Ihnen im Monat, nach Rate, Hausgeld und Steuer</span></div>
 </div>
 <p class="kzf">Unverbindliche Beispielrechnung, keine Zusage. Die Werte hängen von Wohnung, Finanzierung und Ihrem Steuersatz ab. Gern erstellen wir gemeinsam Ihre persönliche Rechnung mit Ihren Konditionen.</p>
 <ul class="vt"><li>Bis zu 5,26&nbsp;% Abschreibung statt 2&nbsp;% mit Restnutzungsdauer-Gutachten</li><li>Saniert und bezugsfertig, keine Baustelle</li><li>Meist schon vermietet, Miete ab dem ersten Tag</li><li>Für Käufer provisionsfrei</li></ul>
-<div class="cta"><a class="btn" href="#anfrage">Interesse anmelden</a><a class="btn ghost" href="#leopold-12">Wohnungen ansehen</a></div>
+<div class="cta"><a class="btn" href="#anfrage">Interesse anmelden</a><a class="btn ghost" href="#wohnungen">Wohnungen ansehen</a></div>
 </section>
-<nav class="ueb" aria-label="Übersicht"><a href="#leopold-12"><b>2 Zimmer, 64,26 m²</b><span>Vermietet</span></a><a href="#leopold-3"><b>2 Zimmer, 64,26 m²</b><span>Vermietet · mit Garage</span></a><a href="#jahnstrasse-38"><b>3 Zimmer, 70,60 m²</b><span>Reserviert</span></a><a href="#jahnstrasse-32"><b>3 Zimmer, 70,96 m²</b><span>Reserviert</span></a></nav>
+
 <main>
-<article class="w" id="leopold-12">
+<section class="kliste" aria-label="Aktuelle Wohnungen" id="wohnungen"><article class="kc" id="leopold-12"><button type="button" class="kc-bild" data-d="leopold-12" aria-label="Details ansehen: Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick"><img src="/objektbilder/angebote/a-01.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick" loading="eager" decoding="async" width="1600" height="1067"><span class="badge">Vermietet</span><span class="kc-mehr">4 Fotos</span></button>
+<div class="kc-txt"><h2><button type="button" data-d="leopold-12">Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick</button></h2><p class="kc-meta">2 Zimmer · 64,26 m² · 12. Obergeschoss</p>
+<ul class="kc-f"><li><span>Kaltmiete</span><b>10,50 €/m²</b></li><li><span>Beispielrechnung: bleibt im Monat</span><b class="pos">+134,85 €</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
+<div class="cta"><button type="button" class="btn" data-d="leopold-12">Details ansehen</button><button type="button" class="btn ghost" data-w="Leopoldstraße, 12. Obergeschoss – Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick" data-l="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick, 64,26 m², 12. Obergeschoss">Interesse</button></div></div></article>
+<article class="kc" id="leopold-3"><button type="button" class="kc-bild" data-d="leopold-3" aria-label="Details ansehen: Sanierte 2-Zimmer-Wohnung mit Loggia und Garage"><img src="/objektbilder/angebote/c-01.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage" loading="eager" decoding="async" width="1600" height="1067"><span class="badge">Vermietet · mit Garage</span><span class="kc-mehr">12 Fotos</span></button>
+<div class="kc-txt"><h2><button type="button" data-d="leopold-3">Sanierte 2-Zimmer-Wohnung mit Loggia und Garage</button></h2><p class="kc-meta">2 Zimmer · 64,26 m² · 3. Obergeschoss</p>
+<ul class="kc-f"><li><span>Kaltmiete</span><b>10,49 €/m²</b></li><li><span>Beispielrechnung: bleibt im Monat</span><b class="pos">+154,49 €</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
+<div class="cta"><button type="button" class="btn" data-d="leopold-3">Details ansehen</button><button type="button" class="btn ghost" data-w="Leopoldstraße, 3. Obergeschoss – Sanierte 2-Zimmer-Wohnung mit Loggia und Garage" data-l="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage, 64,26 m², 3. Obergeschoss">Interesse</button></div></div></article>
+<article class="kc" id="jahnstrasse-38"><button type="button" class="kc-bild" data-d="jahnstrasse-38" aria-label="Details ansehen: Topsanierte 3-Zimmer-Wohnung mit Balkon"><img src="/objektbilder/angebote/d-01.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon" loading="lazy" decoding="async" width="1600" height="1067"><span class="badge">Reserviert</span><span class="kc-mehr">12 Fotos</span></button>
+<div class="kc-txt"><h2><button type="button" data-d="jahnstrasse-38">Topsanierte 3-Zimmer-Wohnung mit Balkon</button></h2><p class="kc-meta">3 Zimmer · 70,60 m² · 3. Obergeschoss</p>
+<ul class="kc-f"><li><span>Kaltmiete</span><b>11,01 €/m²</b></li><li><span>Beispielrechnung: bleibt im Monat</span><b class="pos">+210,20 €</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
+<div class="cta"><button type="button" class="btn" data-d="jahnstrasse-38">Details ansehen</button><button type="button" class="btn ghost" data-w="Jahnstraße, 3. Obergeschoss – Topsanierte 3-Zimmer-Wohnung mit Balkon" data-l="Topsanierte 3-Zimmer-Wohnung mit Balkon, 70,60 m², 3. Obergeschoss">Interesse</button></div></div></article>
+<article class="kc" id="jahnstrasse-32"><button type="button" class="kc-bild" data-d="jahnstrasse-32" aria-label="Details ansehen: Sanierte 3-Zimmer-Wohnung mit Balkon und Garage"><img src="/objektbilder/angebote/e-01.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage" loading="lazy" decoding="async" width="1600" height="1067"><span class="badge">Reserviert</span><span class="kc-mehr">11 Fotos</span></button>
+<div class="kc-txt"><h2><button type="button" data-d="jahnstrasse-32">Sanierte 3-Zimmer-Wohnung mit Balkon und Garage</button></h2><p class="kc-meta">3 Zimmer · 70,96 m² · 3. Obergeschoss</p>
+<ul class="kc-f"><li><span>Kaltmiete</span><b>kalk. 11,27 €/m²</b></li><li><span>Beispielrechnung: bleibt im Monat</span><b class="pos">+184,49 €</b></li><li class="preis"><span>Kaufpreis</span><b>auf Anfrage</b></li></ul>
+<div class="cta"><button type="button" class="btn" data-d="jahnstrasse-32">Details ansehen</button><button type="button" class="btn ghost" data-w="Jahnstraße, 3. Obergeschoss – Sanierte 3-Zimmer-Wohnung mit Balkon und Garage" data-l="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage, 70,96 m², 3. Obergeschoss">Interesse</button></div></div></article></section>
+<div id="dets" hidden><div class="w det" id="det-leopold-12" hidden>
 <div class="w-bild"><div class="gal" data-n="4"><div class="track" tabindex="0" aria-label="Fotos"><figure class="sl"><img src="/objektbilder/angebote/a-01.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Wohnzimmer mit Blick über Hof" loading="eager" decoding="async" width="1600" height="1067"><figcaption>Wohnzimmer mit Blick über Hof</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-02.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Wohn- und Essbereich" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Wohn- und Essbereich</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-03.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Küche mit Blick" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche mit Blick</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/a-04.webp" alt="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure></div><button class="pf zur" type="button" aria-label="Vorheriges Foto">‹</button><button class="pf vor" type="button" aria-label="Nächstes Foto">›</button><span class="zahl"><b>1</b> / 4</span><span class="badge">Vermietet</span></div></div>
 <div class="w-txt">
 <p class="nr">Wohnung 1 von 4</p>
@@ -164,8 +202,8 @@ footer a{color:var(--t2)}
 <p class="en">Energiebedarfsausweis, Endenergiebedarf 94,9 kWh/(m²·a), Heizöl EL, Baujahr 1969, Klasse C</p>
 <div class="cta"><button type="button" class="btn" data-w="Leopoldstraße, 12. Obergeschoss – Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick" data-l="Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick, 64,26 m², 12. Obergeschoss">Interesse an dieser Wohnung</button><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Fernblick%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
-</article>
-<article class="w" id="leopold-3">
+</div>
+<div class="w det" id="det-leopold-3" hidden>
 <div class="w-bild"><div class="gal" data-n="12"><div class="track" tabindex="0" aria-label="Fotos"><figure class="sl"><img src="/objektbilder/angebote/c-01.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Wohnzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Wohnzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-02.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Wohnzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Wohnzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-03.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-04.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-05.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-06.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-07.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Loggia" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Loggia</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-08.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Loggia" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Loggia</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-09.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Schlafzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Schlafzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-10.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Schlafzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Schlafzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-11.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Diele" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Diele</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/c-12.webp" alt="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage: Diele" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Diele</figcaption></figure></div><button class="pf zur" type="button" aria-label="Vorheriges Foto">‹</button><button class="pf vor" type="button" aria-label="Nächstes Foto">›</button><span class="zahl"><b>1</b> / 12</span><span class="badge">Vermietet · mit Garage</span></div><p class="bnote">Die Fotos zeigen beispielhaft den Sanierungsstandard im Haus.</p></div>
 <div class="w-txt">
 <p class="nr">Wohnung 2 von 4</p>
@@ -177,8 +215,8 @@ footer a{color:var(--t2)}
 <p class="en">Energiebedarfsausweis, Endenergiebedarf 94,9 kWh/(m²·a), Heizöl EL, Baujahr 1969, Klasse C</p>
 <div class="cta"><button type="button" class="btn" data-w="Leopoldstraße, 3. Obergeschoss – Sanierte 2-Zimmer-Wohnung mit Loggia und Garage" data-l="Sanierte 2-Zimmer-Wohnung mit Loggia und Garage, 64,26 m², 3. Obergeschoss">Interesse an dieser Wohnung</button><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ESanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Garage%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
-</article>
-<article class="w" id="jahnstrasse-38">
+</div>
+<div class="w det" id="det-jahnstrasse-38" hidden>
 <div class="w-bild"><div class="gal" data-n="12"><div class="track" tabindex="0" aria-label="Fotos"><figure class="sl"><img src="/objektbilder/angebote/d-01.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-02.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Zimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Zimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-03.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-04.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-05.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-06.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Zimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Zimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-07.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Zimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Zimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-08.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Flur" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Flur</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-09.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Balkon" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Balkon</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-10.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Zimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Zimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-11.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Grundriss" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Grundriss</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/d-12.webp" alt="Topsanierte 3-Zimmer-Wohnung mit Balkon: Hausansicht" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Hausansicht</figcaption></figure></div><button class="pf zur" type="button" aria-label="Vorheriges Foto">‹</button><button class="pf vor" type="button" aria-label="Nächstes Foto">›</button><span class="zahl"><b>1</b> / 12</span><span class="badge">Reserviert</span></div><p class="bnote">Die Innenaufnahmen zeigen eine baugleiche Wohnung im selben Haus.</p></div>
 <div class="w-txt">
 <p class="nr">Wohnung 3 von 4</p>
@@ -190,8 +228,8 @@ footer a{color:var(--t2)}
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 158 kWh/(m²·a), leichtes Heizöl, Baujahr 1961, Klasse E</p>
 <div class="cta"><button type="button" class="btn" data-w="Jahnstraße, 3. Obergeschoss – Topsanierte 3-Zimmer-Wohnung mit Balkon" data-l="Topsanierte 3-Zimmer-Wohnung mit Balkon, 70,60 m², 3. Obergeschoss">Interesse an dieser Wohnung</button><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%203-Zimmer-Wohnung%20mit%20Balkon%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
-</article>
-<article class="w" id="jahnstrasse-32">
+</div>
+<div class="w det" id="det-jahnstrasse-32" hidden>
 <div class="w-bild"><div class="gal" data-n="11"><div class="track" tabindex="0" aria-label="Fotos"><figure class="sl"><img src="/objektbilder/angebote/e-01.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Wohnzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Wohnzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-02.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-03.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Küche" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Küche</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-04.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Kinderzimmer" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Kinderzimmer</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-05.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-06.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Duschbad" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Duschbad</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-07.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Balkon" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Balkon</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-08.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Flur" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Flur</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-09.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Garage" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Garage</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-10.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Hausansicht" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Hausansicht</figcaption></figure><figure class="sl"><img src="/objektbilder/angebote/e-11.webp" alt="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage: Hausansicht" loading="lazy" decoding="async" width="1600" height="1067"><figcaption>Hausansicht</figcaption></figure></div><button class="pf zur" type="button" aria-label="Vorheriges Foto">‹</button><button class="pf vor" type="button" aria-label="Nächstes Foto">›</button><span class="zahl"><b>1</b> / 11</span><span class="badge">Reserviert</span></div><p class="bnote">Die Innenaufnahmen zeigen eine vergleichbare, gleich sanierte Wohnung (Beispielbilder).</p></div>
 <div class="w-txt">
 <p class="nr">Wohnung 4 von 4</p>
@@ -203,7 +241,7 @@ footer a{color:var(--t2)}
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 139,6 kWh/(m²·a), Heizöl, Baujahr 1960, Klasse E</p>
 <div class="cta"><button type="button" class="btn" data-w="Jahnstraße, 3. Obergeschoss – Sanierte 3-Zimmer-Wohnung mit Balkon und Garage" data-l="Sanierte 3-Zimmer-Wohnung mit Balkon und Garage, 70,96 m², 3. Obergeschoss">Interesse an dieser Wohnung</button><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ESanierte%203-Zimmer-Wohnung%20mit%20Balkon%20und%20Garage%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
-</article>
+</div></div>
 <section class="anf" id="anfrage"><h2>Interesse anmelden</h2><p>Vier kurze Fragen, dann bekommen Sie Kaufpreise und Exposés. Ihre persönliche Rechnung erstellen wir gern gemeinsam, mit Ihren Konditionen. Kostenlos und unverbindlich. Für eine bestimmte Wohnung tippen Sie oben bei der Wohnung auf „Interesse an dieser Wohnung“.</p>
 <div class="fun" id="fun"><div class="fkopf"><span class="fnr">Schritt 1 von 5</span><button type="button" class="fzur" hidden>← Zurück</button></div><div class="fbar"><i></i></div>
 <div class="fs" hidden><h3 tabindex="-1">Was haben Sie vor?</h3><div class="fo"><button type="button" data-k="vorhaben" data-v="Kapitalanlage" aria-pressed="false"><b>Kapitalanlage</b><small>Vermieten, Steuern sparen, Vermögen aufbauen</small></button><button type="button" data-k="vorhaben" data-v="Eigennutzung" aria-pressed="false"><b>Eigennutzung</b><small>Selbst einziehen</small></button><button type="button" data-k="vorhaben" data-v="Noch offen" aria-pressed="false"><b>Noch offen</b><small>Erst einmal informieren</small></button></div></div>
@@ -215,6 +253,7 @@ footer a{color:var(--t2)}
 <section class="schluss"><h2>Lieber direkt?</h2><p>Rufen Sie mich an oder schreiben Sie mir bei WhatsApp.</p>
 <div class="cta"><a class="btn ghost" href="tel:+4915167692176">Anrufen</a><a class="btn ghost" href="https://wa.me/4915167692176" target="_blank" rel="noopener">WhatsApp</a></div></section>
 </main>
+<div class="dmod" id="dmod" hidden role="dialog" aria-modal="true" aria-label="Wohnung im Detail"><div class="dmod-box"><button type="button" class="dmod-x" aria-label="Schließen">✕</button><div class="dmod-slot"></div></div></div>
 <div class="fmod" id="fmod" hidden role="dialog" aria-modal="true" aria-label="Interesse an dieser Wohnung"><div class="fmod-box"><button type="button" class="fmod-x" aria-label="Schließen">✕</button><p class="fmod-k">Ihr Interesse an</p><h2 class="fmod-t" tabindex="-1" style="outline:none"></h2><div class="fmod-slot"></div></div></div>
 <a class="mleiste" href="#anfrage">Interesse anmelden</a>
 <footer>Paul Keuerleber · Keuerleber Immobilien · Hauptstraße 12 · 95145 Oberkotzau · <a href="mailto:info@keuerleber-immobilien.de">info@keuerleber-immobilien.de</a><br>Stand: Dezember 2026. Alle Angaben nach Unterlagen des Verkäufers, ohne Gewähr. Zwischenverkauf vorbehalten. <a href="/#impressum">Impressum</a> · <a href="/#datenschutz">Datenschutz</a></footer>
@@ -231,7 +270,7 @@ t.querySelectorAll('img').forEach(function(im,k){im.addEventListener('click',fun
 var lb=document.getElementById('lb'),li=lb.querySelector('img'),lp=lb.querySelector('p'),cur=null,ck=0;
 function zeig(){var ims=cur.querySelectorAll('img'),im=ims[ck];li.src=im.src;li.alt=im.alt;lp.textContent=(ck+1)+' / '+ims.length+' · '+im.parentNode.querySelector('figcaption').textContent}
 function auf(g,k){cur=g;ck=k;zeig();lb.classList.add('auf');document.body.style.overflow='hidden';lb.querySelector('.x').focus()}
-function zu(){lb.classList.remove('auf');document.body.style.overflow=''}
+function zu(){lb.classList.remove('auf');document.body.style.overflow=(document.getElementById('dmod').hidden?'':'hidden')}
 function sch(d){var n=cur.querySelectorAll('img').length;ck=(ck+d+n)%n;zeig()}
 lb.querySelector('.x').onclick=zu;lb.querySelector('.l').onclick=function(){sch(-1)};lb.querySelector('.r').onclick=function(){sch(1)};
 lb.addEventListener('click',function(e){if(e.target===lb)zu()});
@@ -243,9 +282,15 @@ F.querySelectorAll('[data-k]').forEach(function(bt){bt.addEventListener('click',
 F.querySelector('.fzur').onclick=function(){if(cur>0)zeige(cur-1)};
 var WL='Allgemeines Interesse (alle Wohnungen)',home=F.parentNode,mod=document.getElementById('fmod'),slot=mod.querySelector('.fmod-slot'),offen=false;
 function modAuf(w,l){WL=w;mod.querySelector('.fmod-t').textContent=l;slot.appendChild(F);mod.hidden=false;document.body.style.overflow='hidden';offen=true;zeige(0);setTimeout(function(){mod.querySelector('.fmod-t').focus({preventScroll:true})},50)}
-function modZu(){mod.hidden=true;document.body.style.overflow='';offen=false;home.appendChild(F);WL='Allgemeines Interesse (alle Wohnungen)';if(F.querySelector('form'))zeige(0)}
+function modZu(){mod.hidden=true;document.body.style.overflow=dcur?'hidden':'';offen=false;home.appendChild(F);WL='Allgemeines Interesse (alle Wohnungen)';if(F.querySelector('form'))zeige(0)}
 document.querySelectorAll('[data-w]').forEach(function(a){a.addEventListener('click',function(){modAuf(a.getAttribute('data-w'),a.getAttribute('data-l'))})});
 mod.querySelector('.fmod-x').onclick=modZu;mod.addEventListener('click',function(e){if(e.target===mod)modZu()});document.addEventListener('keydown',function(e){if(offen&&e.key==='Escape')modZu()});
+var dm=document.getElementById('dmod'),dslot=dm.querySelector('.dmod-slot'),dhome=document.getElementById('dets'),dcur=null,dvon=null;
+function detAuf(id){var d=document.getElementById('det-'+id);if(!d)return;dvon=document.activeElement;if(dcur)detZu(true);dcur=d;dslot.appendChild(d);d.hidden=false;dm.hidden=false;dm.scrollTop=0;document.body.style.overflow='hidden';var t=d.querySelector('.track');if(t){t.scrollLeft=0;var z=d.querySelector('.zahl b');if(z)z.textContent='1'}dm.querySelector('.dmod-x').focus({preventScroll:true})}
+function detZu(still){if(!dcur)return;dcur.hidden=true;dhome.appendChild(dcur);dcur=null;dm.hidden=true;if(!offen)document.body.style.overflow='';if(!still&&dvon)dvon.focus({preventScroll:true})}
+document.querySelectorAll('[data-d]').forEach(function(b){b.addEventListener('click',function(){detAuf(b.getAttribute('data-d'))})});
+dm.querySelector('.dmod-x').onclick=function(){detZu()};dm.addEventListener('click',function(e){if(e.target===dm)detZu()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dcur&&!offen&&!lb.classList.contains('auf'))detZu()});
 var f=F.querySelector('form'),hin=f.querySelector('.hin');
 f.addEventListener('submit',function(ev){ev.preventDefault();if(f.botcheck.checked)return;
  var N=f.elements['name'],T=f.elements['tel'],M=f.elements['mail'],name=N.value.trim(),tel=T.value.trim(),mail=M.value.trim(),wtxt=WL;
