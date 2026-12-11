@@ -58,6 +58,18 @@ main{max-width:1180px;margin:0 auto;padding:30px 24px 40px}
 .cta{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;background:linear-gradient(135deg,#f1dfb4,#c9a96e);color:#14110b;font-weight:600;text-decoration:none;font-size:15px}
 .btn.ghost{background:transparent;color:var(--t);border:1px solid rgba(255,255,255,.22);font-weight:500}
+.anf{border-top:1px solid var(--line);padding:48px 0 20px;scroll-margin-top:12px}
+.anf h2{font:600 clamp(28px,3.4vw,38px)/1.12 'Cormorant Garamond',serif;margin:0 0 8px}.anf>p{color:var(--t2);margin:0 0 22px;max-width:600px}
+#anfForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;max-width:760px;background:var(--k);border:1px solid var(--line);border-radius:18px;padding:24px}
+#anfForm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--t2)}#anfForm .ganz{grid-column:1/-1}
+#anfForm input,#anfForm select,#anfForm textarea{font:inherit;font-size:16px;color:var(--t);background:#0e0e0d;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+#anfForm input:focus,#anfForm select:focus,#anfForm textarea:focus{outline:2px solid var(--g2);outline-offset:1px;border-color:transparent}
+#anfForm [aria-invalid=true]{border-color:#e0a07a}
+#anfForm .ds{flex-direction:row;align-items:flex-start;gap:10px;font-size:13.5px}#anfForm .ds input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:#c9a96e}
+#anfForm button{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px}#anfForm button:disabled{opacity:.6}
+.hp{position:absolute;left:-9999px;width:1px;height:1px}
+.hin{margin:0;font-size:14.5px;min-height:1.2em}.hin.fehler{color:#e0a07a}
+.danke{max-width:760px;background:var(--k);border:1px solid var(--g2);border-radius:18px;padding:26px}.danke b{color:var(--g)}
 .schluss{border-top:1px solid var(--line);padding:44px 0 10px;text-align:center}
 .schluss h2{font:600 32px/1.15 'Cormorant Garamond',serif;margin:0 0 10px}.schluss p{color:var(--t2);margin:0 auto 20px;max-width:560px}
 .schluss .cta{justify-content:center}
@@ -69,7 +81,7 @@ footer a{color:var(--t2)}
 .lb .x{top:16px;right:16px;font-size:22px}.lb .l{left:16px;top:50%}.lb .r{right:16px;top:50%}
 .lb p{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#ccc;font-size:14px;margin:0}
 @media(max-width:900px){.w{grid-template-columns:1fr;gap:22px;padding:34px 0}.pf{display:none}}
-@media(max-width:520px){.top{padding:16px}.kopf,main,.ueb{padding-left:16px;padding-right:16px}.tel{padding:9px 14px;font-size:13.5px}.lk b{font-size:16px}.cta .btn{flex:1 1 100%}.ueb{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#anfForm{grid-template-columns:1fr;padding:18px}.top{padding:16px}.kopf,main,.ueb{padding-left:16px;padding-right:16px}.tel{padding:9px 14px;font-size:13.5px}.lk b{font-size:16px}.cta .btn{flex:1 1 100%}.ueb{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -91,7 +103,7 @@ footer a{color:var(--t2)}
 <p>Vollständig saniert, mit neuer Einbauküche, modernem Duschbad und Klick-Vinylboden. Wohn- und Essbereich, Küche, Schlafzimmer und eine Loggia mit Blick weit über die Stadt.</p><p>Die Wohnung ist vermietet, die Miete läuft ab dem ersten Tag. Für das Objekt liegt ein Restnutzungsdauer-Gutachten vor, das die Abschreibung deutlich erhöht.</p>
 <ul class="au"><li>Neue Einbauküche</li><li>Bad mit nahezu ebenerdiger Dusche</li><li>Loggia mit weitem Blick</li><li>Fahrstuhl im Haus</li><li>Klick-Vinylboden</li><li>Restnutzungsdauer-Gutachten liegt vor</li></ul>
 <p class="en">Energiebedarfsausweis, Endenergiebedarf 94,9 kWh/(m²·a), Heizöl EL, Baujahr 1969, Klasse C</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Fernblick%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%20Topsanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Fernblick%2C%20Leopoldstra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Fernblick%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="leopold-12">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Fernblick%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
 <article class="w" id="leopold-3">
@@ -103,7 +115,7 @@ footer a{color:var(--t2)}
 <p>Vollständig saniert, mit neuer Einbauküche, modernem Duschbad und Klick-Vinylboden. Eingangsbereich, Duschbad, Wohn- und Essbereich, Küche und Schlafzimmer, dazu eine Loggia.</p><p>Seit 15.11.2026 vermietet, dazu eine vermietete Garage. Ein Restnutzungsdauer-Gutachten liegt vor.</p>
 <ul class="au"><li>Neue Einbauküche</li><li>Bad mit nahezu ebenerdiger Dusche</li><li>Loggia</li><li>Fahrstuhl im Haus</li><li>Garage</li><li>Restnutzungsdauer-Gutachten liegt vor</li></ul>
 <p class="en">Energiebedarfsausweis, Endenergiebedarf 94,9 kWh/(m²·a), Heizöl EL, Baujahr 1969, Klasse C</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ESanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Garage%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%20Sanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Garage%2C%20Leopoldstra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ESanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Garage%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="leopold-3">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ESanierte%202-Zimmer-Wohnung%20mit%20Loggia%20und%20Garage%2C%20Leopoldstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
 <article class="w" id="jahnstrasse-38">
@@ -115,7 +127,7 @@ footer a{color:var(--t2)}
 <p>Vollständig saniert, mit neuer Einbauküche, modernem Duschbad, Klick-Vinylboden und Einbauschrank in der Garderobe. Flur, Wohnzimmer, Schlafzimmer, Kinderzimmer, Küche und Duschbad, dazu ein Balkon.</p><p>Ruhige Lage nahe der Innenstadt, Einkauf, Ärzte, Freiheitshalle und Theater in der Nähe. Der Nahverkehr hält vor dem Haus.</p>
 <ul class="au"><li>Neue Einbauküche</li><li>Bad mit nahezu ebenerdiger Dusche</li><li>Separates WC</li><li>Balkon</li><li>Einbauschrank (Garderobe)</li><li>Klick-Vinylboden</li></ul>
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 158 kWh/(m²·a), leichtes Heizöl, Baujahr 1961, Klasse E</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%203-Zimmer-Wohnung%20mit%20Balkon%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%20Topsanierte%203-Zimmer-Wohnung%20mit%20Balkon%2C%20Jahnstra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%203-Zimmer-Wohnung%20mit%20Balkon%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="jahnstrasse-38">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ETopsanierte%203-Zimmer-Wohnung%20mit%20Balkon%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
 <article class="w" id="ernst-reuter-strasse">
@@ -127,7 +139,7 @@ footer a{color:var(--t2)}
 <p>Renoviert, mit neuer Einbauküche, modernem Duschbad und Einbauschrank in der Garderobe, dazu ein Balkon und ein Stellplatz.</p><p>Die Wohnung ist frei. Sie können sie selbst beziehen oder neu vermieten.</p>
 <ul class="au"><li>Neue Einbauküche</li><li>Bad mit Dusche</li><li>Balkon</li><li>Einbauschrank (Garderobe)</li><li>Stellplatz</li></ul>
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 126 kWh/(m²·a), leichtes Heizöl, Baujahr 1964, Klasse D</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ERenovierte%202-Zimmer-Wohnung%20mit%20Balkon%20und%20Stellplatz%2C%20Ernst-Reuter-Stra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%20Renovierte%202-Zimmer-Wohnung%20mit%20Balkon%20und%20Stellplatz%2C%20Ernst-Reuter-Stra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ERenovierte%202-Zimmer-Wohnung%20mit%20Balkon%20und%20Stellplatz%2C%20Ernst-Reuter-Stra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="ernst-reuter-strasse">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9ERenovierte%202-Zimmer-Wohnung%20mit%20Balkon%20und%20Stellplatz%2C%20Ernst-Reuter-Stra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
 <article class="w" id="jahnstrasse-32">
@@ -139,7 +151,7 @@ footer a{color:var(--t2)}
 <p>Die Wohnung wird gerade saniert, mit neuer Einbauküche und neuem Duschbad. Nach Fertigstellung folgt die Erstvermietung. Die Garage ist bereits vermietet.</p><p>Fotos schicke ich Ihnen, sobald die Sanierung abgeschlossen ist.</p>
 <ul class="au"><li>Neue Einbauküche</li><li>Neues Duschbad</li><li>Balkon</li><li>Garage</li></ul>
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 139,6 kWh/(m²·a), Heizöl, Baujahr 1960, Klasse E</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E3-Zimmer-Wohnung%20mit%20Balkon%20und%20Garage%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%203-Zimmer-Wohnung%20mit%20Balkon%20und%20Garage%2C%20Jahnstra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E3-Zimmer-Wohnung%20mit%20Balkon%20und%20Garage%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="jahnstrasse-32">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E3-Zimmer-Wohnung%20mit%20Balkon%20und%20Garage%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
 <article class="w" id="jahnstrasse-30">
@@ -151,14 +163,27 @@ footer a{color:var(--t2)}
 <p>Diese Wohnung wird gerade für den Verkauf vorbereitet. Wenn Sie Interesse haben, merke ich Sie vor und schicke Ihnen das Exposé, sobald es fertig ist.</p>
 
 <p class="en">Energieverbrauchsausweis, Endenergieverbrauch 120,1 kWh/(m²·a), Heizöl, Baujahr 1960, Klasse D</p>
-<div class="cta"><a class="btn" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E2-Zimmer-Wohnung%2C%20in%20Vorbereitung%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">Preis &amp; Exposé per WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de?subject=Anfrage%3A%202-Zimmer-Wohnung%2C%20in%20Vorbereitung%2C%20Jahnstra%C3%9Fe%2C%20Hof&body=Hallo%20Herr%20Keuerleber%2C%0A%0Aich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E2-Zimmer-Wohnung%2C%20in%20Vorbereitung%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20Bitte%20schicken%20Sie%20mir%20Preis%20und%20Expos%C3%A9.%0A%0AViele%20Gr%C3%BC%C3%9Fe%0A">Per E-Mail anfragen</a></div>
+<div class="cta"><a class="btn" href="#anfrage" data-w="jahnstrasse-30">Preis &amp; Exposé anfragen</a><a class="btn ghost" href="https://wa.me/4915167692176?text=Hallo%20Herr%20Keuerleber%2C%20ich%20interessiere%20mich%20f%C3%BCr%20die%20Wohnung%20%E2%80%9E2-Zimmer-Wohnung%2C%20in%20Vorbereitung%2C%20Jahnstra%C3%9Fe%2C%20Hof%E2%80%9C.%20K%C3%B6nnen%20Sie%20mir%20Preis%20und%20Expos%C3%A9%20schicken%3F" target="_blank" rel="noopener">WhatsApp</a></div>
 </div>
 </article>
-<section class="schluss"><h2>Fragen zu einer Wohnung?</h2><p>Rufen Sie mich an oder schreiben Sie mir. Ich schicke Ihnen Preis, Exposé und eine Beispielrechnung für Ihre Situation.</p>
-<div class="cta"><a class="btn" href="tel:+4915167692176">Anrufen</a><a class="btn ghost" href="https://wa.me/4915167692176" target="_blank" rel="noopener">WhatsApp</a><a class="btn ghost" href="mailto:info@keuerleber-immobilien.de">E-Mail</a></div></section>
+<section class="anf" id="anfrage"><h2>Preis und Exposé anfragen</h2><p>Ich schicke Ihnen Kaufpreis, Exposé und eine Beispielrechnung für Ihre Situation, meist am selben Tag.</p>
+<form id="anfForm" novalidate>
+<label class="ganz">Wohnung<select name="wohnung"><option value="alle">Mehrere oder alle Wohnungen</option><option value="leopold-12">Leopoldstraße, 12. Obergeschoss – Topsanierte 2-Zimmer-Wohnung mit Loggia und Fernblick</option><option value="leopold-3">Leopoldstraße, 3. Obergeschoss – Sanierte 2-Zimmer-Wohnung mit Loggia und Garage</option><option value="jahnstrasse-38">Jahnstraße, 3. Obergeschoss – Topsanierte 3-Zimmer-Wohnung mit Balkon</option><option value="ernst-reuter-strasse">Ernst-Reuter-Straße, 3. Obergeschoss – Renovierte 2-Zimmer-Wohnung mit Balkon und Stellplatz</option><option value="jahnstrasse-32">Jahnstraße, 3. Obergeschoss – 3-Zimmer-Wohnung mit Balkon und Garage</option><option value="jahnstrasse-30">Jahnstraße, 1. Obergeschoss – 2-Zimmer-Wohnung, in Vorbereitung</option></select></label>
+<label>Name *<input name="name" autocomplete="name" required></label>
+<label>Telefon *<input name="tel" type="tel" autocomplete="tel" required></label>
+<label class="ganz">E-Mail<input name="mail" type="email" autocomplete="email"></label>
+<label class="ganz">Nachricht (optional)<textarea name="msg" rows="3" placeholder="z. B. Eigenkapital, Steuersatz, Fragen zur Wohnung"></textarea></label>
+<input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<label class="ds ganz"><input type="checkbox" name="ds" required> <span>Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. Mehr in der <a href="/#datenschutz" target="_blank">Datenschutzerklärung</a>.</span></label>
+<button class="btn ganz" type="submit">Anfrage senden</button>
+<p class="hin ganz" role="status" aria-live="polite"></p>
+</form></section>
+<section class="schluss"><h2>Lieber direkt?</h2><p>Rufen Sie mich an oder schreiben Sie mir bei WhatsApp.</p>
+<div class="cta"><a class="btn ghost" href="tel:+4915167692176">Anrufen</a><a class="btn ghost" href="https://wa.me/4915167692176" target="_blank" rel="noopener">WhatsApp</a></div></section>
 </main>
 <footer>Paul Keuerleber · Keuerleber Immobilien · Hauptstraße 12 · 95145 Oberkotzau · <a href="mailto:info@keuerleber-immobilien.de">info@keuerleber-immobilien.de</a><br>Stand: Dezember 2026. Alle Angaben nach Unterlagen des Verkäufers, ohne Gewähr. Zwischenverkauf vorbehalten. <a href="/#impressum">Impressum</a> · <a href="/#datenschutz">Datenschutz</a></footer>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto"><button class="x" type="button" aria-label="Schließen">✕</button><button class="l" type="button" aria-label="Vorheriges Foto">‹</button><img alt=""><button class="r" type="button" aria-label="Nächstes Foto">›</button><p></p></div>
+<script src="/lead-sync.js?v=2" defer></script>
 <script>(function(){
 document.querySelectorAll('.gal[data-n]').forEach(function(g){var t=g.querySelector('.track'),z=g.querySelector('.zahl b'),n=+g.dataset.n;
 function i(){return Math.round(t.scrollLeft/t.clientWidth)}
@@ -175,6 +200,25 @@ function sch(d){var n=cur.querySelectorAll('img').length;ck=(ck+d+n)%n;zeig()}
 lb.querySelector('.x').onclick=zu;lb.querySelector('.l').onclick=function(){sch(-1)};lb.querySelector('.r').onclick=function(){sch(1)};
 lb.addEventListener('click',function(e){if(e.target===lb)zu()});
 document.addEventListener('keydown',function(e){if(!lb.classList.contains('auf'))return;if(e.key==='Escape')zu();if(e.key==='ArrowRight')sch(1);if(e.key==='ArrowLeft')sch(-1)});
+
+var f=document.getElementById('anfForm'),sel=f.wohnung,hin=f.querySelector('.hin');
+document.querySelectorAll('[data-w]').forEach(function(a){a.addEventListener('click',function(){sel.value=a.getAttribute('data-w');setTimeout(function(){f.elements['name'].focus({preventScroll:true})},500)})});
+f.addEventListener('submit',function(ev){ev.preventDefault();if(f.botcheck.checked)return;
+ var name=f.elements['name'].value.trim(),tel=f.tel.value.trim(),mail=f.mail.value.trim(),msg=f.msg.value.trim(),wtxt=sel.options[sel.selectedIndex].text;
+ [f.elements['name'],f.tel,f.mail].forEach(function(x){x.removeAttribute('aria-invalid')});
+ var feh=null;if(!name)feh=[f.elements['name'],'Bitte geben Sie Ihren Namen an.'];else if(tel.replace(/\D/g,'').length<6)feh=[f.tel,'Bitte geben Sie eine Telefonnummer an.'];else if(mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))feh=[f.mail,'Bitte prüfen Sie die E-Mail-Adresse.'];else if(!f.ds.checked)feh=[f.ds,'Bitte bestätigen Sie die Datenschutzerklärung.'];
+ if(feh){hin.className='hin ganz fehler';hin.textContent=feh[1];feh[0].setAttribute('aria-invalid','true');feh[0].focus();return}
+ var b=f.querySelector('button');b.disabled=true;b.textContent='Wird gesendet…';hin.className='hin ganz';hin.textContent='';
+ var betreff='Kaufanfrage (Wohnungsliste): '+wtxt;
+ var daten={access_key:'3fe8574f-a84d-49f3-96dc-0d8abf0975c8',from_name:'Keuerleber Immobilien — Wohnungsliste',subject:'Neue Anfrage: '+betreff,
+  name:name,email:mail,'Anfrage von':name,'Telefon':tel,'E-Mail':mail||'—','Wohnung':wtxt,'Betreff':betreff,
+  'Eingegangen am':new Date().toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}),
+  message:'NEUE KAUFANFRAGE ÜBER DIE WOHNUNGSLISTE\n═══════════════════════════════════\n\nWohnung:   '+wtxt+'\nName:      '+name+'\nTelefon:   '+tel+'\nE-Mail:    '+(mail||'—')+'\n\n─── Nachricht ─────────────────────\n\n'+(msg||'Bitte senden Sie mir Kaufpreis, Exposé und Kalkulation.')+'\n\n═══════════════════════════════════\nKeuerleber Immobilien · Wohnungsliste',
+  botcheck:''};
+ fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(daten)})
+ .then(function(r){return r.json()}).then(function(d){if(d&&d.success===false)throw new Error('x');
+  var div=document.createElement('div');div.className='danke';div.setAttribute('role','status');div.innerHTML='<b>Anfrage gesendet.</b> Vielen Dank, '+name.replace(/[<>&]/g,'')+'. Ich melde mich in Kürze mit Preis und Exposé bei Ihnen.';f.replaceWith(div)})
+ .catch(function(){b.disabled=false;b.textContent='Anfrage senden';hin.className='hin ganz fehler';hin.innerHTML='Das hat leider nicht geklappt. Bitte rufen Sie an: <a href="tel:+4915167692176">+49 151 67692176</a>'})});
 var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)sch(d<0?1:-1);x0=null});
 })();</script>
 </body>
