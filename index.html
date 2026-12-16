@@ -2305,7 +2305,7 @@ footer{flex-wrap:wrap}
 </div>
   <div class="nav-right">
     <div class="lang-switch" role="group" aria-label="Sprache"><button type="button" class="lang-btn active" data-lang="de" onclick="setLang('de')" aria-label="Deutsch">DE</button><button type="button" class="lang-btn" data-lang="es" onclick="setLang('es')" aria-label="Español">ES</button><button type="button" class="lang-btn" data-lang="en" onclick="setLang('en')" aria-label="English">EN</button></div>
-    <button type="button" class="nav-cta" onclick="goErst()" data-i18n="nav_cta">Erstgespräch buchen</button>
+    <button type="button" class="nav-cta" onclick="openBooking()" data-i18n="nav_cta">Erstgespräch buchen</button>
   </div>
   <button type="button" class="nav-toggle" id="navToggle" onclick="toggleMobileNav()" aria-label="Menü öffnen" aria-expanded="false" aria-controls="mobileNav">
     <span></span><span></span>
@@ -2335,7 +2335,7 @@ footer{flex-wrap:wrap}
       <a href="https://wa.me/4915167692176" target="_blank" rel="noopener" onclick="closeMobileNav()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.4 19L4 20z"/><path d="M9.3 9.2c0 2.6 2.4 5 5 5"/></svg><span>WhatsApp</span><b data-i18n="nav_wa">Nachricht schreiben</b></a>
     </div>
   </div>
-  <div class="mn-fuss"><button type="button" class="nav-cta" onclick="closeMobileNav();goErst()" data-i18n="nav_cta">Erstgespräch buchen</button></div>
+  <div class="mn-fuss"><button type="button" class="nav-cta" onclick="closeMobileNav();openBooking()" data-i18n="nav_cta">Erstgespräch buchen</button></div>
 </div>
 
 <!-- HERO -->
@@ -2352,7 +2352,7 @@ footer{flex-wrap:wrap}
     <div class="hz-side">
       <button type="button" class="v2-float v2-float-in" onclick="openRef()"><img src="bilder/referenz-abs-thumb.webp" alt="" width="64" height="64" loading="lazy"><span><b data-i18n="v2_ref_t">Referenzprojekt Münsterviertel</b><small data-i18n="v2_ref_s">6 von 6 Einheiten verkauft</small></span></button>
       <p class="hz-sub" data-i18n-html="hero_p">Eigentumswohnungen als Kapitalanlage und Altersvorsorge in Hof &amp; Oberfranken.<br class="hz-dbr"> Bezugsfertig, vermietbar und für Käufer provisionsfrei.</p>
-      <div class="hz-btns"><button class="btn-cu" type="button" onclick="goErst()" data-i18n="hero_btn2">Erstgespräch buchen</button><button class="btn-ghost" type="button" onclick="document.getElementById('hub-objekte').scrollIntoView({behavior:'smooth',block:'start'})">Objekte ansehen</button></div>
+      <div class="hz-btns"><button class="btn-cu" type="button" onclick="openBooking()" data-i18n="hero_btn2">Erstgespräch buchen</button><button class="btn-ghost" type="button" onclick="document.getElementById('hub-objekte').scrollIntoView({behavior:'smooth',block:'start'})">Objekte ansehen</button></div>
       <div class="hz-trust"><span data-i18n="hero_t1">Kostenlos &amp; unverbindlich</span><span data-i18n="hero_t2">Provisionsfrei für Käufer</span><span data-i18n="hero_t3">Persönlich in Hof</span></div>
     </div>
   </div>
@@ -2750,7 +2750,7 @@ footer{flex-wrap:wrap}
       <li class="ab-s"><span class="ab-nr" aria-hidden="true">5</span><div class="ab-s-t"><h3 data-i18n="exp_t5">Übergabe und Vermietung</h3><p data-i18n="exp_f5">Nach der Übergabe unterstützen wir bei Vermietung und laufender Betreuung.</p></div></li>
     </ol>
     <div class="ab-cta">
-      <button class="btn-cu" type="button" onclick="goErst()" data-i18n="exp_btn">Erstgespräch buchen</button>
+      <button class="btn-cu" type="button" onclick="openBooking()" data-i18n="exp_btn">Erstgespräch buchen</button>
       <span class="ab-cta-sub" data-i18n="exp_btn_sub">Kostenlos und unverbindlich</span>
     </div>
   </div>
@@ -2851,7 +2851,7 @@ footer{flex-wrap:wrap}
         <li data-i18n="film_p1">Echte Objekte aus Hof &amp; Oberfranken</li>
         <li data-i18n="film_p2">Persönlich begleitet von Paul Keuerleber</li>
       </ul>
-      <button class="btn-cu" type="button" onclick="goErst()" data-i18n="film_btn">Erstgespräch buchen</button>
+      <button class="btn-cu" type="button" onclick="openBooking()" data-i18n="film_btn">Erstgespräch buchen</button>
     </div>
     <div class="film-card" id="filmCard">
       <button class="film-play" type="button" id="filmPlay" aria-label="Video abspielen (lädt YouTube)">
@@ -2953,7 +2953,7 @@ footer{flex-wrap:wrap}
       <p class="section-label" data-i18n="v2_close_l">Nächster Schritt</p>
       <h2 id="v2CloseH" data-i18n-html="v2_close_h">Ihre nächste Kapitalanlage beginnt mit <em>einem Gespräch.</em></h2>
       <p class="lead" data-i18n="v2_close_p">Kostenlos, unverbindlich und persönlich. Wir melden uns werktags innerhalb von 24 Stunden.</p>
-      <div class="v4-con-btns"><button class="btn-cu" type="button" onclick="goErst()" data-i18n="v2_close_b1">Erstgespräch buchen</button><a class="btn-ghost v4-wa" href="https://wa.me/4915167692176" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/></svg><span>WhatsApp</span></a></div>
+      <div class="v4-con-btns"><button class="btn-cu" type="button" onclick="openBooking()" data-i18n="v2_close_b1">Erstgespräch buchen</button><a class="btn-ghost v4-wa" href="https://wa.me/4915167692176" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/></svg><span>WhatsApp</span></a></div>
       <div class="contact-details">
         <div class="c-detail">
           <div class="c-icon">
@@ -3756,8 +3756,6 @@ function submitObjAnfrage(e){
   });
   return false;
 }
-
-function goErst(){ window.location.href='/erstgespraech/#termin'; }
 
 function openBooking() {
   document.getElementById('bookBackdrop').classList.add('open');
@@ -4876,7 +4874,7 @@ function zeigeErfolg(name){
 
 <div id="leseBalken"></div>
 <div class="v2-bar" role="navigation" aria-label="Schnellkontakt">
-  <button type="button" class="v2-bar-main" onclick="goErst()" data-i18n="nav_cta">Erstgespräch buchen</button>
+  <button type="button" class="v2-bar-main" onclick="openBooking()" data-i18n="nav_cta">Erstgespräch buchen</button>
   <a class="v2-bar-ic" href="tel:+4915167692176" aria-label="Anrufen"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg></a>
   <a class="v2-bar-ic" href="https://wa.me/4915167692176" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M3 21l1.7-5A9 9 0 1 1 8 19.4z"/><path d="M9 9.5c.3 2 2.5 4.3 4.6 4.7l1.2-1.2 2 .9c-.2 1.3-1.3 2-2.6 1.8C11 15.2 8.8 13 8.3 9.8 8.1 8.5 8.8 7.4 10.1 7.2l.9 2z"/></svg></a>
 </div>
