@@ -8,8 +8,6 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#F7F8FA">
 <link rel="icon" href="img/favicon.png">
-<link rel="preload" href="fonts/syne.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>document.documentElement.classList.add('js')</script>
 </head>
@@ -18,304 +16,288 @@
 <div class="progress" aria-hidden="true"></div>
 
 <header class="nav" id="nav">
-  <a class="nav__logo" href="#top" aria-label="Rauch Immobilien – Startseite">
-    <img src="img/logo.png" alt="Rauch Immobilien" width="640" height="140">
-  </a>
-  <nav class="nav__links" aria-label="Hauptnavigation">
-    <a href="#leistungen">Leistungen</a>
-    <a href="#warum">Warum Rauch</a>
-    <a href="#paket">Ihr Paket</a>
-    <a href="#qualifikationen">Qualifikationen</a>
-  </nav>
-  <a class="btn btn--small" href="#kontakt">Erstgespräch</a>
+  <div class="wrap nav__in">
+    <a class="nav__logo" href="#top" aria-label="Rauch Immobilien – Startseite"><img src="img/logo.png" alt="Rauch Immobilien" width="640" height="143"></a>
+    <nav class="nav__links" id="menu" aria-label="Hauptnavigation">
+      <a href="#ueber">Über uns</a>
+      <a href="#leistungen">Leistungen</a>
+      <a href="#paket">Ihr Paket</a>
+      <a href="#qualifikationen">Qualifikationen</a>
+      <a href="#kontakt">Kontakt</a>
+    </nav>
+    <a class="btn btn--small nav__cta" href="#kontakt">Erstgespräch</a>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü öffnen"><span></span><span></span></button>
+  </div>
 </header>
 
 <main id="top">
 
 <!-- HERO -->
 <section class="hero">
-  <h1 class="hero__name" aria-label="Rauch Immobilien">
-    <span class="hero__row" aria-hidden="true">
-      <span class="hero__word" data-split>Rauch</span>
-      <span class="hero__photo"><img src="img/stock-himmel.webp" alt="" width="2000" height="1250" fetchpriority="high"></span>
-    </span>
-    <span class="hero__row" aria-hidden="true">
-      <span class="hero__word" data-split>Immobilien</span>
-    </span>
-  </h1>
-  <div class="hero__foot">
-    <p class="hero__lead">Die Hausverwaltung in Hof, Bayreuth und München. Alles aus einer Hand – zuverlässig, transparent und persönlich.</p>
-    <div class="hero__actions">
-      <a class="btn" href="#kontakt">Erstgespräch vereinbaren</a>
-      <a class="link" href="#leistungen">Unsere Leistungen</a>
+  <div class="wrap">
+    <div class="hero__top">
+      <h1 class="hero__title"><span class="line"><span>Ihre Immobilie</span></span> <span class="line"><span>in guten Händen.</span></span></h1>
+      <div class="hero__side">
+        <p class="lead">Rauch Immobilien ist Ihre Hausverwaltung in Hof, Bayreuth und München. Alles aus einer Hand – zuverlässig, transparent und persönlich.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#kontakt">Erstgespräch vereinbaren</a>
+          <a class="btn btn--ghost" href="#leistungen">Unsere Leistungen</a>
+        </div>
+      </div>
     </div>
+    <figure class="hero__media frame" data-parallax>
+      <img src="img/hero.webp" alt="Gepflegte Altbau-Häuserzeile mit Giebeln unter blauem Himmel" width="2400" height="1600" fetchpriority="high">
+    </figure>
+    <ul class="stats">
+      <li class="rv"><strong><span data-count="5">5</span>+</strong><span>Jahre Erfahrung in der Betreuung von Mietobjekten</span></li>
+      <li class="rv"><strong><span data-count="4">4</span></strong><span>Leistungen aus einer Hand, individuell kombinierbar</span></li>
+      <li class="rv"><strong><span data-count="3">3</span></strong><span>Standorte: Hof, Bayreuth und München</span></li>
+      <li class="rv"><strong><span data-count="1">1</span></strong><span>fester Ansprechpartner auf Augenhöhe</span></li>
+    </ul>
   </div>
-  <figure class="hero__band" data-parallax>
-    <img src="img/stock-fassade.webp" alt="Helle Fassade eines Mehrfamilienhauses mit Balkonen" width="2000" height="1250">
-  </figure>
 </section>
 
-<!-- INTRO -->
-<section class="intro" id="intro">
-  <div class="intro__head">
-    <h2 class="display rv">Immobilien? Können wir!</h2>
-    <div class="intro__text">
-      <p class="rv">Als ganzheitlicher Immobiliendienstleister übernehmen wir die Rundum-Betreuung Ihrer Immobilie. Ob WEG-Verwaltung, Miet- bzw. Sondereigentumsverwaltung, zuverlässiger Hausmeisterservice oder die professionelle Vermarktung – wir verbinden kaufmännische Sorgfalt mit direkter Betreuung vor Ort.</p>
-      <ul class="intro__facts rv">
-        <li><strong>5+ Jahre</strong> Erfahrung in der Betreuung von Mietobjekten</li>
-        <li><strong>4 Leistungen</strong> aus einer Hand, individuell kombinierbar</li>
-        <li><strong>1 fester</strong> Ansprechpartner auf Augenhöhe</li>
+<!-- ÜBER UNS -->
+<section class="sec about" id="ueber">
+  <div class="wrap about__grid">
+    <figure class="about__media frame rv-img" data-parallax>
+      <img src="img/wohnen.webp" alt="Sonnendurchflutetes Wohnzimmer mit Blick auf die Stadt" width="1600" height="1067" loading="lazy">
+    </figure>
+    <div class="about__body">
+      <h2 class="h2 rv">Immobilien? Können wir!</h2>
+      <p class="lead rv">Eine Immobilie ist mehr als Zahlen und Verträge: Sie ist Zuhause, Vorsorge und Verantwortung. Als ganzheitlicher Immobiliendienstleister übernehmen wir die Rundum-Betreuung und verbinden kaufmännische Sorgfalt mit direkter Betreuung vor Ort.</p>
+      <ul class="checks">
+        <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Spürbare Entlastung</h3><p>Wir übernehmen das gesamte Tagesgeschäft – von der rechtssicheren Abrechnung über die Mieterkommunikation bis zur laufenden Objektpflege.</p></div></li>
+        <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Langfristiger Werterhalt</h3><p>Regelmäßige Objektkontrollen, vorausschauende Instandhaltung und unser eigener Hausmeisterservice halten Ihre Immobilie gepflegt und wertstabil.</p></div></li>
+        <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Transparenz und kurze Wege</h3><p>Klare Abläufe, nachvollziehbare Abrechnungen und ein fester Ansprechpartner auf Augenhöhe.</p></div></li>
+        <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Flexible Leistungspakete</h3><p>Sie wählen genau den Betreuungsumfang, der zu Ihrem Objekt passt – individuell kalkuliert.</p></div></li>
       </ul>
     </div>
   </div>
 </section>
 
 <!-- LEISTUNGEN -->
-<section class="services" id="leistungen">
-  <div class="services__head">
-    <h2 class="h2 rv">Unsere Leistungen</h2>
-    <p class="rv">Vier Bereiche, ein Ansprechpartner. Wählen Sie eine Leistung, um den vollen Umfang zu sehen.</p>
-  </div>
+<section class="sec sec--tint services" id="leistungen">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 class="h2 rv">Vier Leistungen, ein Ansprechpartner</h2>
+      <p class="lead rv">Von der Abrechnung bis zum Heckenschnitt: Wir kümmern uns um alles, was Ihre Immobilie braucht. Wählen Sie einen Bereich, um den vollen Umfang zu sehen.</p>
+    </div>
 
-  <div class="acc">
-    <article class="acc__item is-open">
-      <h3 class="acc__title"><button type="button" aria-expanded="true" aria-controls="p-weg"><span>WEG-Verwaltung</span><i aria-hidden="true"></i></button></h3>
-      <div class="acc__panel" id="p-weg"><div class="acc__inner">
-        <div class="acc__intro">
-          <img src="img/ico-weg.png" alt="" width="256" height="256" loading="lazy">
-          <p>Als von der IHK zertifizierter Verwalter für Wohnungseigentümergemeinschaften bieten wir Ihnen alle gesetzlich vorgeschriebenen Leistungen an. Mit uns an Ihrer Seite haben Sie einen verlässlichen Ansprechpartner, der sich zuverlässig um die laufende Betreuung Ihres Objekts kümmert.</p>
+    <div class="tabs rv" role="tablist" aria-label="Leistungen">
+      <span class="tabs__pill" aria-hidden="true"></span>
+      <button role="tab" id="t-weg" aria-controls="p-weg" aria-selected="true"><img src="img/ico-weg.png" alt="" width="256" height="256">WEG-Verwaltung</button>
+      <button role="tab" id="t-miete" aria-controls="p-miete" aria-selected="false" tabindex="-1"><img src="img/ico-miete.png" alt="" width="256" height="256">Mietverwaltung</button>
+      <button role="tab" id="t-hm" aria-controls="p-hm" aria-selected="false" tabindex="-1"><img src="img/ico-hausmeister.png" alt="" width="256" height="256">Hausmeisterservice</button>
+      <button role="tab" id="t-vm" aria-controls="p-vm" aria-selected="false" tabindex="-1"><img src="img/ico-vermarktung.png" alt="" width="256" height="256">Vermarktung</button>
+    </div>
+
+    <div class="panel is-active" id="p-weg" role="tabpanel" aria-labelledby="t-weg">
+      <div class="panel__top">
+        <figure class="frame"><img src="img/weg.webp" alt="Eigentümer besprechen Unterlagen an einem Holztisch im Sonnenlicht" width="1600" height="1067" loading="lazy"></figure>
+        <div>
+          <h3 class="h3">WEG-Verwaltung</h3>
+          <p>Als von der IHK zertifizierter Verwalter für Wohnungseigentümergemeinschaften bieten wir Ihnen alle gesetzlich vorgeschriebenen Leistungen an. Mit uns an Ihrer Seite haben Sie einen verlässlichen Ansprechpartner, der sich um die laufende Betreuung Ihres Objekts kümmert.</p>
+          <a class="more" href="#kontakt">WEG-Verwaltung anfragen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <dl class="acc__list">
-          <div><dt>Jahresabrechnung</dt><dd>Alle Einnahmen und Ausgaben Ihres Objekts transparent aufgeschlüsselt – jederzeit auch unterjährig für Sie einsehbar.</dd></div>
-          <div><dt>Wirtschaftsplan</dt><dd>Jährlich erstellen wir für das folgende Kalenderjahr einen Wirtschaftsplan mit allen voraussichtlichen Einnahmen und Ausgaben.</dd></div>
-          <div><dt>Eigentümerversammlung</dt><dd>Vollständige Planung und Durchführung der jährlichen Versammlung. Beschlüsse werden dokumentiert und zeitnah umgesetzt.</dd></div>
-          <div><dt>Vollmacht</dt><dd>Können Sie nicht persönlich an einer Versammlung teilnehmen, vertreten wir Ihre Interessen zuverlässig vor Ort.</dd></div>
-          <div><dt>Verträge</dt><dd>Im Namen der WEG schließen wir Wartungs- und Lieferantenverträge ab, etwa für Außenanlagen oder Energielieferanten.</dd></div>
-          <div><dt>Vermögensbericht</dt><dd>Einmal jährlich eine Übersicht über Rücklagen, Forderungen und Verbindlichkeiten Ihrer Gemeinschaft.</dd></div>
-          <div><dt>Qualitätskontrolle</dt><dd>Regelmäßige Objektbegehungen und Prüfung der ausgeführten Arbeiten beauftragter Dienstleister.</dd></div>
-          <div><dt>Beratung</dt><dd>Ihr Ansprechpartner für alle Anliegen – auf Wunsch mit Zusatzleistungen wie der Sondereigentumsverwaltung.</dd></div>
-        </dl>
-      </div></div>
-    </article>
+      </div>
+      <ul class="items">
+        <li><h4>Jahresabrechnung</h4><p>Alle Einnahmen und Ausgaben transparent aufgeschlüsselt – jederzeit auch unterjährig einsehbar.</p></li>
+        <li><h4>Wirtschaftsplan</h4><p>Jährlich für das folgende Kalenderjahr, mit allen voraussichtlichen Einnahmen und Ausgaben.</p></li>
+        <li><h4>Eigentümerversammlung</h4><p>Vollständige Planung und Durchführung. Beschlüsse werden dokumentiert und zeitnah umgesetzt.</p></li>
+        <li><h4>Vollmacht</h4><p>Können Sie nicht teilnehmen, vertreten wir Ihre Interessen zuverlässig vor Ort.</p></li>
+        <li><h4>Verträge</h4><p>Wartungs- und Lieferantenverträge im Namen der WEG, etwa für Außenanlagen oder Energie.</p></li>
+        <li><h4>Vermögensbericht</h4><p>Einmal jährlich die Übersicht über Rücklagen, Forderungen und Verbindlichkeiten.</p></li>
+        <li><h4>Qualitätskontrolle</h4><p>Regelmäßige Objektbegehungen und Prüfung der Arbeiten beauftragter Dienstleister.</p></li>
+        <li><h4>Beratung</h4><p>Ihr Ansprechpartner für alle Anliegen – auf Wunsch mit Sondereigentumsverwaltung.</p></li>
+      </ul>
+    </div>
 
-    <article class="acc__item">
-      <h3 class="acc__title"><button type="button" aria-expanded="false" aria-controls="p-miete"><span>Mietverwaltung</span><i aria-hidden="true"></i></button></h3>
-      <div class="acc__panel" id="p-miete"><div class="acc__inner">
-        <div class="acc__intro">
-          <img src="img/ico-miete.png" alt="" width="256" height="256" loading="lazy">
-          <p>Sondereigentums- bzw. Mietverwaltung in verschiedenen Leistungspaketen: Entscheiden Sie selbst, ob wir nur die Nebenkostenabrechnung erstellen oder als Full-Service-Anbieter alle Aufgaben übernehmen. Dann erhalten Sie monatlich eine Überweisung der gesammelten Mieten Ihrer Objekte.</p>
+    <div class="panel" id="p-miete" role="tabpanel" aria-labelledby="t-miete">
+      <div class="panel__top">
+        <figure class="frame"><img src="img/miete.webp" alt="Hand hält einen Schlüsselbund mit Haus-Anhänger im hellen Treppenhaus" width="1600" height="1067" loading="lazy"></figure>
+        <div>
+          <h3 class="h3">Mietverwaltung</h3>
+          <p>Sondereigentums- und Mietverwaltung in verschiedenen Leistungspaketen: Entscheiden Sie selbst, ob wir nur die Nebenkostenabrechnung erstellen oder als Full-Service-Anbieter alle Aufgaben übernehmen. Dann erhalten Sie monatlich eine Überweisung der gesammelten Mieten Ihrer Objekte.</p>
+          <a class="more" href="#kontakt">Mietverwaltung anfragen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <dl class="acc__list">
-          <div><dt>Einzug der Mieten</dt><dd>Einzug der Mieten und Überprüfen des tatsächlichen Eingangs.</dd></div>
-          <div><dt>Abrechnungen</dt><dd>Erstellen der jährlichen Nebenkostenabrechnung mit Ihrem Mieter.</dd></div>
-          <div><dt>Mietverträge</dt><dd>Erstellen des Mietvertrags mit dem neuen Mieter für Ihre Immobilie.</dd></div>
-          <div><dt>Wohnungsübergabe</dt><dd>Übergabe nach Ein- und Auszug der Mieter und Dokumentation des Zustands der Wohnung.</dd></div>
-          <div><dt>Mieterbetreuung</dt><dd>Wir sind Ansprechpartner für Ihre Mieter und kümmern uns um sämtliche Anliegen.</dd></div>
-          <div><dt>Neuvermietung</dt><dd>Wir kümmern uns um die Neuvermietung und suchen für Sie geeignete Mietinteressenten.</dd></div>
-          <div><dt>Beratung</dt><dd>Ihr Ansprechpartner bei sämtlichen Fragen – mit individuellen Lösungen.</dd></div>
-        </dl>
-      </div></div>
-    </article>
+      </div>
+      <ul class="items">
+        <li><h4>Einzug der Mieten</h4><p>Einzug der Mieten und Überprüfung des tatsächlichen Eingangs.</p></li>
+        <li><h4>Abrechnungen</h4><p>Die jährliche Nebenkostenabrechnung mit Ihrem Mieter.</p></li>
+        <li><h4>Mietverträge</h4><p>Der Mietvertrag mit dem neuen Mieter für Ihre Immobilie.</p></li>
+        <li><h4>Wohnungsübergabe</h4><p>Übergabe nach Ein- und Auszug, mit Dokumentation des Zustands der Wohnung.</p></li>
+        <li><h4>Mieterbetreuung</h4><p>Wir sind Ansprechpartner für Ihre Mieter und kümmern uns um sämtliche Anliegen.</p></li>
+        <li><h4>Neuvermietung</h4><p>Wir suchen geeignete Mietinteressenten und kümmern uns um die Neuvermietung.</p></li>
+        <li><h4>Beratung</h4><p>Ihr Ansprechpartner bei allen Fragen – mit individuellen Lösungen.</p></li>
+      </ul>
+    </div>
 
-    <article class="acc__item">
-      <h3 class="acc__title"><button type="button" aria-expanded="false" aria-controls="p-hm"><span>Hausmeisterservice</span><i aria-hidden="true"></i></button></h3>
-      <div class="acc__panel" id="p-hm"><div class="acc__inner">
-        <div class="acc__intro">
-          <img src="img/ico-hausmeister.png" alt="" width="256" height="256" loading="lazy">
-          <p>Mit unserem zuverlässigen Hausmeisterservice sorgen wir für die Pflege Ihrer Immobilie und einen optimalen Werterhalt. So gewährleisten wir ein stets gepflegtes Erscheinungsbild – und zufriedene Mieter.</p>
+    <div class="panel" id="p-hm" role="tabpanel" aria-labelledby="t-hm">
+      <div class="panel__top">
+        <figure class="frame"><img src="img/hausmeister.webp" alt="Sauber geschnittene Hecke entlang eines Gehwegs" width="1600" height="1067" loading="lazy"></figure>
+        <div>
+          <h3 class="h3">Hausmeisterservice</h3>
+          <p>Mit unserem zuverlässigen Hausmeisterservice sorgen wir für die Pflege Ihrer Immobilie und einen optimalen Werterhalt. So bleibt das Erscheinungsbild stets gepflegt – und Ihre Mieter zufrieden. Ihre gewünschte Leistung ist nicht dabei? Gemeinsam finden wir eine Lösung.</p>
+          <a class="more" href="#kontakt">Hausmeisterservice anfragen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <dl class="acc__list">
-          <div><dt>Pflege der Außenanlage</dt><dd>Rasen mähen, Heckenschnitt, Entfernung von Laub und mehr.</dd></div>
-          <div><dt>Treppenhausreinigung</dt><dd>Reinigung der Gemeinschaftsflächen in einem von Ihnen festgelegten Intervall.</dd></div>
-          <div><dt>Kleinere Reparaturen</dt><dd>Malerarbeiten, Verputzarbeiten und weitere Arbeiten nach Absprache.</dd></div>
-          <div><dt>Rauchwarnmelder</dt><dd>Nach DIN 14676 geprüft und zertifiziert: normgerechte Montage und Wartung.</dd></div>
-        </dl>
-      </div></div>
-    </article>
+      </div>
+      <ul class="items">
+        <li><h4>Pflege der Außenanlage</h4><p>Rasen mähen, Heckenschnitt, Entfernung von Laub und mehr.</p></li>
+        <li><h4>Treppenhausreinigung</h4><p>Reinigung der Gemeinschaftsflächen in einem von Ihnen festgelegten Intervall.</p></li>
+        <li><h4>Kleinere Reparaturen</h4><p>Malerarbeiten, Verputzarbeiten und weitere Arbeiten nach Absprache.</p></li>
+        <li><h4>Rauchwarnmelder</h4><p>Nach DIN 14676 zertifiziert: normgerechte Montage und Wartung.</p></li>
+      </ul>
+    </div>
 
-    <article class="acc__item">
-      <h3 class="acc__title"><button type="button" aria-expanded="false" aria-controls="p-vm"><span>Vermarktung</span><i aria-hidden="true"></i></button></h3>
-      <div class="acc__panel" id="p-vm"><div class="acc__inner">
-        <div class="acc__intro">
-          <img src="img/ico-vermarktung.png" alt="" width="256" height="256" loading="lazy">
+    <div class="panel" id="p-vm" role="tabpanel" aria-labelledby="t-vm">
+      <div class="panel__top">
+        <figure class="frame"><img src="img/vermarktung.webp" alt="Farbenfrohe, gepflegte Stadthäuser in einer Reihe" width="1600" height="1067" loading="lazy"></figure>
+        <div>
+          <h3 class="h3">Vermarktung Ihrer Immobilie</h3>
           <p>Ob Verkauf oder Vermietung – wir begleiten Sie zuverlässig und professionell: von der marktgerechten Wertermittlung über ansprechende Exposés und Besichtigungen bis zur Bonitätsprüfung geeigneter Interessenten. Noch unsicher, ob vermieten oder verkaufen? Wir finden gemeinsam den besten Weg.</p>
+          <a class="more" href="#kontakt">Vermarktung anfragen<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
-        <dl class="acc__list">
-          <div><dt>Verkauf Ihrer Immobilie</dt><dd>Wir begleiten Sie über den gesamten Prozess – von der Wertermittlung bis zum Notartermin.</dd></div>
-          <div><dt>Vermietung Ihrer Immobilie</dt><dd>Von der Besichtigung über den Vertragsabschluss bis zur anschließenden Übergabe.</dd></div>
-        </dl>
-      </div></div>
-    </article>
+      </div>
+      <ul class="items items--two">
+        <li><h4>Verkauf Ihrer Immobilie</h4><p>Wir begleiten Sie über den gesamten Prozess – von der Wertermittlung bis zum Notartermin.</p></li>
+        <li><h4>Vermietung Ihrer Immobilie</h4><p>Von der Besichtigung über den Vertragsabschluss bis zur anschließenden Übergabe.</p></li>
+      </ul>
+    </div>
   </div>
-</section>
-
-<!-- WARUM -->
-<section class="why" id="warum">
-  <div class="why__head">
-    <h2 class="h2 rv">Warum Eigentümer auf uns setzen</h2>
-  </div>
-  <article class="reason">
-    <h3 class="reason__word" data-slide="1">Erfahrung</h3>
-    <div class="reason__body">
-      <p class="rv">Seit mehr als 5 Jahren betreuen wir erfolgreich Mietobjekte, erstellen Abrechnungen und sorgen mit unserem Hausmeisterservice für den Werterhalt Ihrer Immobilie.</p>
-      <figure class="reason__img rv" data-parallax><img src="img/stock-beton.webp" alt="Klare Betonarchitektur vor dunklem Himmel" width="2000" height="1250" decoding="async"></figure>
-    </div>
-  </article>
-  <article class="reason reason--flip">
-    <h3 class="reason__word" data-slide="-1">Entlastung</h3>
-    <div class="reason__body">
-      <p class="rv">Wir übernehmen das gesamte Tagesgeschäft für Sie – von der rechtssicheren Abrechnung über die Mieterkommunikation bis zur laufenden Objektpflege.</p>
-      <figure class="reason__img rv" data-parallax><img src="img/kueche.webp" alt="Gepflegte Einbauküche in einer von Rauch Immobilien betreuten Wohnung" width="1366" height="1313" decoding="async"></figure>
-    </div>
-  </article>
-  <article class="reason">
-    <h3 class="reason__word" data-slide="1">Werterhalt</h3>
-    <div class="reason__body">
-      <p class="rv">Durch regelmäßige Objektkontrollen, vorausschauende Instandhaltung und unseren eigenen Hausmeisterservice bleibt Ihre Immobilie dauerhaft gepflegt und wertstabil.</p>
-      <figure class="reason__img rv" data-parallax><img src="img/zimmer.webp" alt="Helles, frisch übergebenes Zimmer mit neuem Boden" width="1366" height="1366" decoding="async"></figure>
-    </div>
-  </article>
-  <article class="reason reason--flip">
-    <h3 class="reason__word" data-slide="-1">Transparenz</h3>
-    <div class="reason__body">
-      <p class="rv">Klare Abläufe, nachvollziehbare Abrechnungen und ein fester Ansprechpartner auf Augenhöhe – mit kurzen Wegen.</p>
-      <figure class="reason__img rv" data-parallax><img src="img/stock-treppenhaus.webp" alt="Blick durch eine Wandöffnung in ein helles Treppenhaus" width="2000" height="1250" decoding="async"></figure>
-    </div>
-  </article>
-  <article class="reason">
-    <h3 class="reason__word" data-slide="1">Flexibilität</h3>
-    <div class="reason__body">
-      <p class="rv">Flexible Leistungspakete: Sie wählen genau den Betreuungsumfang, der zu Ihrem Objekt passt – individuell kalkuliert.</p>
-      <figure class="reason__img rv" data-parallax><img src="img/stock-himmel.webp" alt="Gestaffelte weiße Fassade vor hellblauem Himmel" width="2000" height="1250" decoding="async"></figure>
-    </div>
-  </article>
 </section>
 
 <!-- PAKET -->
-<section class="pack" id="paket">
-  <div class="pack__head">
-    <h2 class="display rv">Ihr Paket, Ihr Weg</h2>
-    <p class="rv">Sie wählen genau den Betreuungsumfang, der zu Ihrem Objekt passt – wir kalkulieren individuell. Stellen Sie Ihr Paket zusammen und senden Sie es direkt als Anfrage.</p>
-  </div>
-  <form class="pack__grid" id="pack">
-    <div class="pack__choices">
-      <div class="pack__presets rv">
-        <button type="button" class="chipbtn" data-preset="nk">Nur Nebenkostenabrechnung</button>
-        <button type="button" class="chipbtn" data-preset="full">Full-Service</button>
-        <button type="button" class="chipbtn" data-preset="none">Auswahl leeren</button>
-      </div>
-      <div class="grp rv" role="group" aria-label="WEG-Verwaltung"><p class="grp__t">WEG-Verwaltung</p>
-        <label class="chip"><input type="checkbox" name="l" value="Jahresabrechnung"><span>Jahresabrechnung</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Wirtschaftsplan"><span>Wirtschaftsplan</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Eigentümerversammlung"><span>Eigentümerversammlung</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Verträge"><span>Verträge</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Vermögensbericht"><span>Vermögensbericht</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Qualitätskontrolle"><span>Qualitätskontrolle</span></label>
-      </div>
-      <div class="grp rv" role="group" aria-label="Mietverwaltung"><p class="grp__t">Mietverwaltung</p>
-        <label class="chip"><input type="checkbox" name="l" value="Einzug der Mieten"><span>Einzug der Mieten</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Nebenkostenabrechnung" data-nk><span>Nebenkostenabrechnung</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Mietverträge"><span>Mietverträge</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Wohnungsübergabe"><span>Wohnungsübergabe</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Mieterbetreuung"><span>Mieterbetreuung</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Neuvermietung"><span>Neuvermietung</span></label>
-      </div>
-      <div class="grp rv" role="group" aria-label="Hausmeisterservice"><p class="grp__t">Hausmeisterservice</p>
-        <label class="chip"><input type="checkbox" name="l" value="Pflege der Außenanlage"><span>Pflege der Außenanlage</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Treppenhausreinigung"><span>Treppenhausreinigung</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Kleinere Reparaturen"><span>Kleinere Reparaturen</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Rauchwarnmelder"><span>Rauchwarnmelder</span></label>
-      </div>
-      <div class="grp rv" role="group" aria-label="Vermarktung"><p class="grp__t">Vermarktung</p>
-        <label class="chip"><input type="checkbox" name="l" value="Verkauf"><span>Verkauf</span></label>
-        <label class="chip"><input type="checkbox" name="l" value="Vermietung"><span>Vermietung</span></label>
-      </div>
+<section class="sec pack" id="paket">
+  <div class="wrap">
+    <div class="sec__head">
+      <h2 class="h2 rv">Stellen Sie Ihr Paket zusammen</h2>
+      <p class="lead rv">Nur die Nebenkostenabrechnung oder die komplette Betreuung? Sie entscheiden. Tippen Sie an, was Sie brauchen – wir kalkulieren individuell für Ihr Objekt.</p>
     </div>
+    <form class="pack__grid" id="pack">
+      <div class="pack__choices rv">
+        <div class="pack__presets">
+          <button type="button" class="preset" data-preset="nk">Nur Nebenkostenabrechnung</button>
+          <button type="button" class="preset" data-preset="full">Full-Service</button>
+          <button type="button" class="preset preset--quiet" data-preset="none">Auswahl leeren</button>
+        </div>
+        <div class="grp" role="group" aria-label="WEG-Verwaltung"><p class="grp__t">WEG-Verwaltung</p>
+          <label class="chip"><input type="checkbox" name="l" value="Jahresabrechnung"><span>Jahresabrechnung</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Wirtschaftsplan"><span>Wirtschaftsplan</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Eigentümerversammlung"><span>Eigentümerversammlung</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Verträge"><span>Verträge</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Vermögensbericht"><span>Vermögensbericht</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Qualitätskontrolle"><span>Qualitätskontrolle</span></label>
+        </div>
+        <div class="grp" role="group" aria-label="Mietverwaltung"><p class="grp__t">Mietverwaltung</p>
+          <label class="chip"><input type="checkbox" name="l" value="Einzug der Mieten"><span>Einzug der Mieten</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Nebenkostenabrechnung" data-nk><span>Nebenkostenabrechnung</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Mietverträge"><span>Mietverträge</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Wohnungsübergabe"><span>Wohnungsübergabe</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Mieterbetreuung"><span>Mieterbetreuung</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Neuvermietung"><span>Neuvermietung</span></label>
+        </div>
+        <div class="grp" role="group" aria-label="Hausmeisterservice"><p class="grp__t">Hausmeisterservice</p>
+          <label class="chip"><input type="checkbox" name="l" value="Pflege der Außenanlage"><span>Pflege der Außenanlage</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Treppenhausreinigung"><span>Treppenhausreinigung</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Kleinere Reparaturen"><span>Kleinere Reparaturen</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Rauchwarnmelder"><span>Rauchwarnmelder</span></label>
+        </div>
+        <div class="grp" role="group" aria-label="Vermarktung"><p class="grp__t">Vermarktung</p>
+          <label class="chip"><input type="checkbox" name="l" value="Verkauf"><span>Verkauf</span></label>
+          <label class="chip"><input type="checkbox" name="l" value="Vermietung"><span>Vermietung</span></label>
+        </div>
+      </div>
 
-    <aside class="pack__sum rv">
-      <p class="pack__count"><output id="count">0</output><span>Leistungen gewählt</span></p>
-      <ul class="pack__picked" id="picked"><li>Noch nichts ausgewählt – tippen Sie links auf eine Leistung.</li></ul>
-      <fieldset class="seg"><legend>Standort des Objekts</legend>
-        <label><input type="radio" name="ort" value="Hof" checked><span>Hof</span></label>
-        <label><input type="radio" name="ort" value="Bayreuth"><span>Bayreuth</span></label>
-        <label><input type="radio" name="ort" value="München"><span>München</span></label>
-      </fieldset>
-      <fieldset class="seg"><legend>Dokumente &amp; Zusammenarbeit</legend>
-        <label><input type="radio" name="weg" value="komplett digital" checked><span>Komplett digital</span></label>
-        <label><input type="radio" name="weg" value="klassisch per Post"><span>Per Post</span></label>
-      </fieldset>
-      <p class="pack__note">Ob klassisch per Post oder komplett digital – Ihre Entscheidung.</p>
-      <button class="btn btn--light" type="submit">Mit dieser Auswahl anfragen</button>
-    </aside>
-  </form>
+      <aside class="pack__sum rv">
+        <p class="pack__label">Ihre Auswahl</p>
+        <p class="pack__count"><output id="count">0</output> <span id="countword">Leistungen</span></p>
+        <ul class="pack__picked" id="picked"><li>Noch nichts ausgewählt.</li></ul>
+        <fieldset class="seg"><legend>Standort des Objekts</legend>
+          <label><input type="radio" name="ort" value="Hof" checked><span>Hof</span></label>
+          <label><input type="radio" name="ort" value="Bayreuth"><span>Bayreuth</span></label>
+          <label><input type="radio" name="ort" value="München"><span>München</span></label>
+        </fieldset>
+        <fieldset class="seg"><legend>Dokumente und Zusammenarbeit</legend>
+          <label><input type="radio" name="weg" value="komplett digital" checked><span>Komplett digital</span></label>
+          <label><input type="radio" name="weg" value="klassisch per Post"><span>Per Post</span></label>
+        </fieldset>
+        <button class="btn btn--light" type="submit">Mit dieser Auswahl anfragen</button>
+      </aside>
+    </form>
+  </div>
 </section>
 
 <!-- QUALIFIKATIONEN -->
-<section class="quali" id="qualifikationen">
-  <div class="quali__head">
-    <h2 class="display rv">Geprüft und zertifiziert</h2>
-    <img class="quali__ico rv" src="img/ico-quali.png" alt="" width="256" height="256" loading="lazy">
+<section class="sec sec--tint quali" id="qualifikationen">
+  <div class="wrap quali__grid">
+    <div class="quali__intro">
+      <img class="rv" src="img/ico-quali.png" alt="" width="256" height="256" loading="lazy">
+      <h2 class="h2 rv">Geprüft und zertifiziert</h2>
+      <p class="lead rv">Vertrauen braucht Nachweise. Alle Bescheinigungen können Sie auf Wunsch selbstverständlich einsehen.</p>
+    </div>
+    <ul class="quali__list">
+      <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Zertifizierter Verwalter</h3><p>für die WEG-Verwaltung</p></div><span>IHK</span></li>
+      <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Wohnimmobilienverwalter</h3><p>für WEG- und Mietverwaltung</p></div><span>§ 34c GewO</span></li>
+      <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Immobilienmakler</h3><p>für die Vermarktung</p></div><span>§ 34c GewO</span></li>
+      <li class="rv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><div><h3>Q-Fachkraft für Rauchwarnmelder</h3><p>für den Hausmeisterservice</p></div><span>DIN 14676</span></li>
+    </ul>
   </div>
-  <table class="quali__table rv">
-    <thead><tr><th scope="col">Qualifikation</th><th scope="col">Grundlage</th><th scope="col">Für Ihre</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">Zertifizierter Verwalter</th><td>IHK</td><td>WEG-Verwaltung</td></tr>
-      <tr><th scope="row">Wohnimmobilienverwalter</th><td>§ 34c GewO</td><td>WEG- und Mietverwaltung</td></tr>
-      <tr><th scope="row">Immobilienmakler</th><td>§ 34c GewO</td><td>Vermarktung</td></tr>
-      <tr><th scope="row">Q-Fachkraft für Rauchwarnmelder</th><td>DIN 14676</td><td>Hausmeisterservice</td></tr>
-    </tbody>
-  </table>
-  <p class="quali__note rv">Alle Bescheinigungen können Sie auf Wunsch selbstverständlich einsehen.</p>
 </section>
 
-<!-- STANDORTE / CTA -->
-<section class="close" id="standorte">
-  <div class="marquee" aria-hidden="true">
-    <div class="marquee__row" data-marquee="-1"><span>Hof · Bayreuth · München · Hof · Bayreuth · München · Hof · Bayreuth · München · </span></div>
-    <div class="marquee__row marquee__row--accent" data-marquee="1"><span>Verwalten · Pflegen · Vermarkten · Verwalten · Pflegen · Vermarkten · Verwalten · Pflegen · </span></div>
-  </div>
-  <div class="close__body">
-    <h2 class="display rv">Ihre Immobilie? Können wir!</h2>
-    <div class="close__foot">
-      <p class="rv">Jetzt unverbindliches Erstgespräch vereinbaren – wir erstellen Ihnen ein Angebot, das zu Ihrem Objekt in Hof, Bayreuth oder München passt.</p>
-      <a class="btn btn--big rv" href="#kontakt">Kontakt aufnehmen</a>
+<!-- ABSCHLUSS -->
+<section class="sec cta" id="erstgespraech">
+  <div class="wrap">
+    <div class="cta__card">
+      <div class="cta__places" aria-hidden="true"><div class="cta__track" data-marquee><span>Hof · Bayreuth · München · Hof · Bayreuth · München · Hof · Bayreuth · München · Hof · Bayreuth · München · </span></div></div>
+      <div class="cta__body">
+        <h2 class="h2 rv">Sprechen wir über Ihre Immobilie.</h2>
+        <p class="lead rv">Vereinbaren Sie ein unverbindliches Erstgespräch. Wir erstellen Ihnen ein Angebot, das zu Ihrem Objekt in Hof, Bayreuth oder München passt.</p>
+        <div class="cta__actions rv">
+          <a class="btn btn--accent" href="#kontakt">Kontakt aufnehmen</a>
+          <a class="cta__tel" href="tel:015129882517">oder anrufen: 0151 29882517</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- KONTAKT -->
-<section class="contact" id="kontakt">
-  <div class="contact__left">
-    <h2 class="display rv">Kontakt aufnehmen</h2>
-    <p class="rv">Haben Sie Fragen oder wünschen Sie sich ein individuelles Angebot? Lassen Sie uns gemeinsam über Ihre Immobilie sprechen. Wir freuen uns auf Ihre Nachricht!</p>
-    <a class="contact__row" href="tel:015129882517"><span>Telefon</span>0151 29882517</a>
-    <a class="contact__row" href="mailto:kontakt@rauch-immobilien.com"><span>E-Mail</span>kontakt@rauch-immobilien.com</a>
-  </div>
-  <form class="form" id="form" action="mailto:kontakt@rauch-immobilien.com" method="post" enctype="text/plain">
-    <div class="form__two">
-      <label>Name*<input type="text" name="Name" autocomplete="name" required></label>
-      <label>Telefon<input type="tel" name="Telefon" autocomplete="tel"></label>
+<section class="sec contact" id="kontakt">
+  <div class="wrap contact__grid">
+    <div class="contact__left">
+      <h2 class="h2 rv">Kontakt aufnehmen</h2>
+      <p class="lead rv">Haben Sie Fragen oder wünschen Sie sich ein individuelles Angebot? Schreiben Sie uns oder melden Sie sich direkt. Wir freuen uns auf Ihre Nachricht!</p>
+      <a class="contact__row rv" href="tel:015129882517"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 006 6l1.5-2 4 1.5v3a2 2 0 01-2 2A16 16 0 014.5 5.500a2 2 0 012-2z"/></svg><span><small>Telefon</small>0151 29882517</span></a>
+      <a class="contact__row rv" href="mailto:kontakt@rauch-immobilien.com"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5h17v11h-17zM3.500 7l8.500 6.500L20.500 7"/></svg><span><small>E-Mail</small>kontakt@rauch-immobilien.com</span></a>
     </div>
-    <label>E-Mail*<input type="email" name="E-Mail" autocomplete="email" required></label>
-    <label>Nachricht*<textarea name="Nachricht" id="msg" rows="6" required></textarea></label>
-    <label class="check"><input type="checkbox" name="Rückruf" value="ja"><span>Bitte um Rückruf</span></label>
-    <label class="check"><input type="checkbox" required><span>Ich bin damit einverstanden, dass diese Daten zum Zwecke der Kontaktaufnahme gespeichert und verarbeitet werden. Mir ist bekannt, dass ich meine Einwilligung jederzeit widerrufen kann.*</span></label>
-    <button class="btn btn--big" type="submit">Anfrage senden</button>
-    <p class="form__hint" id="hint" role="status">* Pflichtfelder</p>
-  </form>
+    <form class="form" id="form" action="mailto:kontakt@rauch-immobilien.com" method="post" enctype="text/plain">
+      <div class="form__two">
+        <label>Name*<input type="text" name="Name" autocomplete="name" required></label>
+        <label>Telefon<input type="tel" name="Telefon" autocomplete="tel"></label>
+      </div>
+      <label>E-Mail*<input type="email" name="E-Mail" autocomplete="email" required></label>
+      <label>Nachricht*<textarea name="Nachricht" id="msg" rows="6" required></textarea></label>
+      <label class="check"><input type="checkbox" name="Rückruf" value="ja"><span>Bitte um Rückruf</span></label>
+      <label class="check"><input type="checkbox" required><span>Ich bin damit einverstanden, dass diese Daten zum Zwecke der Kontaktaufnahme gespeichert und verarbeitet werden. Mir ist bekannt, dass ich meine Einwilligung jederzeit widerrufen kann.*</span></label>
+      <button class="btn" type="submit">Anfrage senden</button>
+      <p class="form__hint" id="hint" role="status">* Pflichtfelder</p>
+    </form>
+  </div>
 </section>
 
 </main>
 
 <footer class="footer">
-  <div class="footer__cols">
-    <div><p>Rauch Immobilien GmbH</p><p>Die Hausverwaltung in Hof, Bayreuth und München</p></div>
-    <div><p>Leistungen</p><a href="#leistungen">WEG-Verwaltung</a><a href="#leistungen">Mietverwaltung</a><a href="#leistungen">Hausmeisterservice</a><a href="#leistungen">Vermarktung</a></div>
-    <div><p>Kontakt</p><a href="tel:015129882517">0151 29882517</a><a href="mailto:kontakt@rauch-immobilien.com">kontakt@rauch-immobilien.com</a></div>
-    <div><p>Rechtliches</p><a href="https://www.rauch-immobilien.com/impressum/">Impressum</a><a href="https://www.rauch-immobilien.com/datenschutz/">Datenschutz</a></div>
+  <div class="wrap">
+    <div class="footer__cols">
+      <div class="footer__brand"><img src="img/logo.png" alt="Rauch Immobilien" width="640" height="143" loading="lazy"><p>Die Hausverwaltung in Hof, Bayreuth und München.</p></div>
+      <div><p>Leistungen</p><a href="#leistungen">WEG-Verwaltung</a><a href="#leistungen">Mietverwaltung</a><a href="#leistungen">Hausmeisterservice</a><a href="#leistungen">Vermarktung</a></div>
+      <div><p>Kontakt</p><a href="tel:015129882517">0151 29882517</a><a href="mailto:kontakt@rauch-immobilien.com">kontakt@rauch-immobilien.com</a></div>
+      <div><p>Rechtliches</p><a href="https://www.rauch-immobilien.com/impressum/">Impressum</a><a href="https://www.rauch-immobilien.com/datenschutz/">Datenschutz</a></div>
+    </div>
+    <p class="footer__legal">© Rauch Immobilien GmbH · Fotos: Unsplash</p>
   </div>
-  <svg class="footer__mark" viewBox="0 0 1000 118" role="img" aria-label="Rauch Immobilien"><text x="500" y="96" text-anchor="middle" textLength="992" lengthAdjust="spacingAndGlyphs">Rauch Immobilien</text></svg>
-  <p class="footer__legal">© Rauch Immobilien GmbH · Architekturfotos: Julien Moreau, Roman Kraft, Carl Nenzen Loven, Todd Quackenbush (Unsplash)</p>
 </footer>
 
 <script src="main.js" defer></script>
