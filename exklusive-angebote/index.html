@@ -12,6 +12,7 @@
 <meta property="og:description" content="Steuern sparen. Vermögen aufbauen. Sanierte Eigentumswohnungen in Hof als Kapitalanlage.">
 <meta property="og:image" content="https://keuerleber-immobilien.de/objektbilder/angebote/a-01.webp">
 <meta name="theme-color" content="#0b0b0a">
+<script>(function(){var d=document.documentElement,f=false;try{f=!!localStorage.getItem("kre_ea_frei")}catch(e){}if(location.search.indexOf('vorschau')>-1)f=true;if(!f)d.classList.add("gesperrt")})();</script>
 <link rel="icon" href="/favicon.ico?g3" sizes="any"><link rel="apple-touch-icon" href="/apple-touch-icon.png?g3">
 <link rel="preload" href="/fonts/jost-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'Jost';src:url(/fonts/jost-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
@@ -57,6 +58,24 @@ a{color:var(--g)}img{display:block;max-width:100%}
 .fun button[type=submit]{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px}
 .danke b{color:var(--g);font-size:18px}.danke p{color:var(--t2);margin:8px 0 0}
 .mleiste{display:none}
+.gate{display:none}
+html.gesperrt body{overflow:hidden}
+html.gesperrt body>:not(.gate):not(script){filter:blur(16px);pointer-events:none;user-select:none}
+html.gesperrt .mleiste{display:none!important}
+html.gesperrt .gate{display:flex;position:fixed;inset:0;z-index:95;background:radial-gradient(120% 80% at 50% 0%,rgba(217,188,127,.10),rgba(8,8,8,.88) 60%);overflow-y:auto;padding:5vh 16px;align-items:flex-start;justify-content:center}
+.gate-box{width:100%;max-width:620px;background:rgba(18,18,16,.96);border:1px solid rgba(217,188,127,.3);border-radius:24px;padding:30px 30px 22px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.gate-kopf{display:flex;align-items:center;gap:10px;color:var(--g);margin-bottom:22px}.gate-kopf b{display:block;font:600 16px/1 'Cormorant Garamond',serif;letter-spacing:.24em}.gate-kopf small{display:block;font-size:8.5px;letter-spacing:.42em;color:var(--t2);margin-top:4px}
+.gate h1{font:600 clamp(32px,5vw,44px)/1.08 'Cormorant Garamond',serif;margin:0 0 10px}
+.gate-sub{color:var(--t2);margin:0 0 20px}
+.gate .gs h2{font:600 25px/1.2 'Cormorant Garamond',serif;margin:0 0 16px;outline:none}
+.gate .fbar{margin:10px 0 22px}
+.gzur{background:none;border:0;color:var(--t2);font:inherit;cursor:pointer;min-height:40px;padding:0 4px}
+#gateForm{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px}#gateForm label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--t2)}#gateForm .ganz{grid-column:1/-1}
+#gateForm input:not([type=checkbox]){font:inherit;font-size:16px;color:var(--t);background:#0e0e0d;border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+#gateForm .ds{flex-direction:row;align-items:flex-start;gap:10px;font-size:13.5px}#gateForm .ds input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:#c9a96e}
+#gateForm [aria-invalid=true]{border-color:#e0a07a!important}#gateForm button[type=submit]{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:16px;min-height:52px}
+.gate-fuss{margin:20px 0 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.07);font-size:13px;color:var(--t3);text-align:center}.gate-fuss a{color:var(--t2)}
+@media(max-width:600px){html.gesperrt .gate{padding:0}.gate-box{border-radius:0;border:0;min-height:100%;padding:24px 18px}#gateForm{grid-template-columns:1fr}}
 .fmod{position:fixed;inset:0;z-index:60;background:rgba(5,5,5,.82);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:5vh 16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .fmod[hidden]{display:none}
 .fmod-box{position:relative;width:100%;max-width:640px}
@@ -175,6 +194,7 @@ footer a{color:var(--t2)}
 </style>
 </head>
 <body>
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gate-box"><div class="gate-kopf"><img src="/logo/Wappen_gold.svg" alt="" width="34" height="40"><span><b>KEUERLEBER</b><small>IMMOBILIEN</small></span></div><p class="kick">Exklusive Angebote · Hof</p><h1 id="gateT">Ihre persönliche Auswahl</h1><p class="gate-sub">Drei kurze Fragen und Ihre Kontaktdaten, dann sehen Sie alle aktuellen Wohnungen mit Fotos und Beispielrechnung.</p><div class="fkopf"><span class="gnr">Schritt 1 von 4</span><button type="button" class="gzur" hidden>← Zurück</button></div><div class="fbar"><i></i></div><div class="gs"><h2 tabindex="-1">Was haben Sie vor?</h2><div class="fo"><button type="button" data-gk="vorhaben" data-v="Kapitalanlage" aria-pressed="false"><b>Kapitalanlage</b><small>Vermieten, Steuern sparen, Vermögen aufbauen</small></button><button type="button" data-gk="vorhaben" data-v="Eigennutzung" aria-pressed="false"><b>Eigennutzung</b><small>Selbst einziehen</small></button><button type="button" data-gk="vorhaben" data-v="Noch offen" aria-pressed="false"><b>Noch offen</b><small>Erst einmal informieren</small></button></div></div><div class="gs" hidden><h2 tabindex="-1">Wie viel Eigenkapital möchten Sie einsetzen?</h2><div class="fo"><button type="button" data-gk="ek" data-v="bis 20.000 €" aria-pressed="false"><b>bis 20.000 €</b></button><button type="button" data-gk="ek" data-v="20.000 – 50.000 €" aria-pressed="false"><b>20.000 – 50.000 €</b></button><button type="button" data-gk="ek" data-v="über 50.000 €" aria-pressed="false"><b>über 50.000 €</b></button><button type="button" data-gk="ek" data-v="weiß ich noch nicht" aria-pressed="false"><b>weiß ich noch nicht</b></button></div></div><div class="gs" hidden><h2 tabindex="-1">Wie hoch ist Ihr Bruttoeinkommen im Jahr?</h2><p class="fhin">Davon hängt ab, wie viel Steuern Sie mit einer Wohnung sparen.</p><div class="fo"><button type="button" data-gk="einkommen" data-v="bis 40.000 €" aria-pressed="false"><b>bis 40.000 €</b></button><button type="button" data-gk="einkommen" data-v="40.000 – 70.000 €" aria-pressed="false"><b>40.000 – 70.000 €</b></button><button type="button" data-gk="einkommen" data-v="70.000 – 100.000 €" aria-pressed="false"><b>70.000 – 100.000 €</b></button><button type="button" data-gk="einkommen" data-v="über 100.000 €" aria-pressed="false"><b>über 100.000 €</b></button><button type="button" data-gk="einkommen" data-v="möchte ich nicht sagen" aria-pressed="false"><b>möchte ich nicht sagen</b></button></div></div><div class="gs" hidden><h2 tabindex="-1">Wohin darf ich Ihnen Preise und Exposés schicken?</h2><form id="gateForm" novalidate><label class="ganz">Vor- und Nachname *<input name="name" autocomplete="name" required></label><label>Telefon *<input name="tel" type="tel" autocomplete="tel" required></label><label>E-Mail *<input name="mail" type="email" autocomplete="email" required></label><input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true"><label class="ds ganz"><input type="checkbox" name="ds" required> <span>Ich bin einverstanden, dass Keuerleber Immobilien mich zu den Angeboten kontaktiert und meine Angaben dafür speichert. Mehr in der <a href="/#datenschutz" target="_blank">Datenschutzerklärung</a>.</span></label><button class="btn ganz" type="submit">Angebote freischalten</button><p class="hin ganz" role="status" aria-live="polite"></p></form></div><p class="gate-fuss">Kostenlos und unverbindlich · Für Käufer provisionsfrei · Fragen? <a href="tel:+4915167692176">+49 151 67692176</a></p></div></div>
 <header class="top"><a class="lk" href="/" aria-label="Keuerleber Immobilien"><img src="/logo/Wappen_gold.svg" alt="" width="40" height="46"><span><b>KEUERLEBER</b><small>IMMOBILIEN</small></span></a><a class="tel" href="tel:+4915167692176">+49 151 67692176</a></header>
 <section class="kopf">
 <p class="kick">Exklusive Angebote · Hof in Oberfranken</p>
@@ -365,6 +385,34 @@ zeige(0);
 var leiste=document.querySelector('.mleiste'),anf=document.getElementById('anfrage');
 if(leiste&&'IntersectionObserver' in window){var sicht=false,oben=true;new IntersectionObserver(function(es){sicht=es[0].isIntersecting;leiste.classList.toggle('weg',sicht||oben)}).observe(anf);addEventListener('scroll',function(){oben=scrollY<500;leiste.classList.toggle('weg',sicht||oben)},{passive:true});leiste.classList.add('weg')}
 var x0=null;lb.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});lb.addEventListener('touchend',function(e){if(x0===null)return;var d=e.changedTouches[0].clientX-x0;if(Math.abs(d)>40)sch(d<0?1:-1);x0=null});
+})();
+(function(){var G=document.getElementById('gate');if(!G)return;var GS=G.querySelectorAll('.gs'),gb=G.querySelector('.fbar i'),gn=G.querySelector('.gnr'),gz=G.querySelector('.gzur'),GA={},gc=0;
+function gz2(i){gc=i;GS.forEach(function(x,k){x.hidden=k!==i});gb.style.width=Math.round(i/(GS.length-1)*100)+'%';gn.textContent='Schritt '+(i+1)+' von '+GS.length;gz.hidden=i===0;G.scrollTop=0;var h=GS[i].querySelector('h2');if(h&&i)h.focus({preventScroll:true})}
+G.querySelectorAll('[data-gk]').forEach(function(b){b.addEventListener('click',function(){GA[b.dataset.gk]=b.dataset.v;b.parentNode.querySelectorAll('[data-gk]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});setTimeout(function(){gz2(gc+1)},160)})});
+gz.onclick=function(){if(gc>0)gz2(gc-1)};
+var gf=document.getElementById('gateForm'),gh=gf.querySelector('.hin');
+gf.addEventListener('input',function(e){if(e.target.getAttribute('aria-invalid')){e.target.removeAttribute('aria-invalid');gh.textContent='';gh.className='hin ganz'}});gf.addEventListener('change',function(e){if(e.target.name==='ds'&&e.target.checked&&gh.classList.contains('fehler')){gh.textContent='';gh.className='hin ganz'}});
+function frei(){try{localStorage.setItem('kre_ea_frei','1')}catch(e){}document.documentElement.classList.remove('gesperrt');scrollTo(0,0)}
+gf.addEventListener('submit',function(ev){ev.preventDefault();if(gf.botcheck.checked)return;
+ var N=gf.elements['name'],T=gf.elements['tel'],M=gf.elements['mail'],name=N.value.trim(),tel=T.value.trim(),mail=M.value.trim();
+ [N,T,M].forEach(function(x){x.removeAttribute('aria-invalid')});
+ var feh=null;if(name.length<3)feh=[N,'Bitte geben Sie Ihren Vor- und Nachnamen an.'];else if(tel.replace(/\D/g,'').length<6)feh=[T,'Bitte geben Sie eine Telefonnummer an.'];else if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))feh=[M,'Bitte geben Sie eine gültige E-Mail-Adresse an.'];else if(!gf.ds.checked)feh=[gf.ds,'Bitte bestätigen Sie die Datenschutzerklärung.'];
+ if(feh){gh.className='hin ganz fehler';gh.textContent=feh[1];feh[0].setAttribute('aria-invalid','true');feh[0].focus();return}
+ var b=gf.querySelector('button[type=submit]');b.disabled=true;b.textContent='Wird freigeschaltet…';gh.className='hin ganz';gh.textContent='';
+ var v=GA.vorhaben||'—',ek=GA.ek||'—',ein=GA.einkommen||'—',betreff='Freischaltung Exklusive Angebote: '+name;
+ var daten={access_key:'3fe8574f-a84d-49f3-96dc-0d8abf0975c8',from_name:'Keuerleber Immobilien — Exklusive Angebote',subject:'Neue Anfrage: '+betreff,
+  name:name,email:mail,'Anfrage von':name,'Telefon':tel,'E-Mail':mail,'Wohnung':'Freischaltung der Angebotsseite','Vorhaben':v,'Eigenkapital':ek,'Bruttoeinkommen':ein,'Betreff':betreff,
+  'Eingegangen am':new Date().toLocaleString('de-DE',{dateStyle:'full',timeStyle:'short'}),
+  message:'NEUE FREISCHALTUNG „EXKLUSIVE ANGEBOTE“\n═══════════════════════════════════\n\nVorhaben:       '+v+'\nEigenkapital:   '+ek+'\nEinkommen:      '+ein+'\n\nName:           '+name+'\nTelefon:        '+tel+'\nE-Mail:         '+mail+'\n\n═══════════════════════════════════\nDer Interessent sieht jetzt die Angebotsseite.',
+  botcheck:''};
+ fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(daten)})
+ .then(function(r){return r.json()}).then(function(d){if(d&&d.success===false)throw new Error('x');
+  try{localStorage.setItem('kre_ea_kontakt',JSON.stringify({name:name,tel:tel,mail:mail}))}catch(e){}
+  var F2=document.getElementById('fun');if(F2){var f2=F2.querySelector('form');if(f2){f2.elements['name'].value=name;f2.elements['tel'].value=tel;f2.elements['mail'].value=mail}}
+  frei()})
+ .catch(function(){b.disabled=false;b.textContent='Angebote freischalten';gh.className='hin ganz fehler';gh.innerHTML='Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder rufen Sie an: <a href="tel:+4915167692176">+49 151 67692176</a>'})});
+gz2(0);
+try{var k=JSON.parse(localStorage.getItem('kre_ea_kontakt')||'null');var f3=document.querySelector('#fun form');if(k&&f3){f3.elements['name'].value=k.name||'';f3.elements['tel'].value=k.tel||'';f3.elements['mail'].value=k.mail||''}}catch(e){}
 })();</script>
 </body>
 </html>
