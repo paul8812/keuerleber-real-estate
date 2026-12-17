@@ -17,6 +17,42 @@ export async function connect(interactive = true) {
     tc.requestAccessToken(interactive ? {} : { prompt: 'none' });
   });
 }
+// Verbindung ohne Zutun erneuern: Google gibt dem Browser nur ein Stunden-Token. War der Kalender schon einmal verbunden,
+// holen wir beim nächsten Klick/Tastendruck im CRM still ein neues (Google schließt das Fenster von selbst, wenn die Freigabe besteht).
+let gisBereit = false, versuch = 0, laeuft = null;
+export const warVerbunden = () => { try { return localStorage.getItem('kre-g') === '1'; } catch { return false; } };
+export function vorbereiten() { if (clientId() && warVerbunden() && !gisBereit) loadGis().then(() => { gisBereit = true; }).catch(() => { }); }
+export const brauchtErneuerung = () => !!clientId() && warVerbunden() && !isConnected() && gisBereit && !laeuft && Date.now() - versuch > 5 * 60000;
+// Muss direkt aus einem Klick/Tastendruck heraus aufgerufen werden (sonst blockt der Browser das Google-Fenster).
+export function stillVerbinden() {
+  if (isConnected()) return Promise.resolve(token);
+  if (!brauchtErneuerung()) return Promise.reject(new Error('nicht möglich'));
+  versuch = Date.now();
+  laeuft = new Promise((res, rej) => {
+    try {
+      const tc = google.accounts.oauth2.initTokenClient({ client_id: clientId(), scope: SCOPE,
+        callback: r => { if (r.error) return rej(new Error(r.error_description || r.error)); token = r.access_token; exp = Date.now() + (r.expires_in - 60) * 1000; res(token); },
+        error_callback: e => rej(new Error(e.type || 'Anmeldung abgebrochen')) });
+      tc.requestAccessToken({ prompt: '' });
+    } catch (e) { rej(e); }
+  }).finally(() => { laeuft = null; });
+  return laeuft;
+}
+// CRM-Termine, die noch nicht (oder nicht in ihrer letzten Fassung) bei Google stehen
+export const offeneTermine = () => { const t0 = today(); return db.all('events').filter(e => e.datum >= addDays(t0, -30) && e.source !== 'google' && !(e.googleSynced && e.googleSynced >= (e.updated || ''))); };
+// Im CRM gelöschte Termine merken, damit sie beim nächsten Abgleich auch bei Google verschwinden
+const DEL = 'kre-g-del';
+const delListe = () => { try { return JSON.parse(localStorage.getItem(DEL) || '[]'); } catch { return []; } };
+export function merkeLoeschung(googleId) { if (!googleId) return; const l = delListe(); if (!l.includes(googleId)) { l.push(googleId); try { localStorage.setItem(DEL, JSON.stringify(l.slice(-200))); } catch { } } }
+export const offeneLoeschungen = () => delListe().length;
+async function loeschungenSenden() {
+  let n = 0;
+  for (const id of delListe()) {
+    try { const r = await fetch(`${CAL}/${id}`, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } }); if (r.status === 401) { token = null; throw new Error('Google-Sitzung abgelaufen'); } if (r.ok || r.status === 404 || r.status === 410) { const l = delListe().filter(x => x !== id); localStorage.setItem(DEL, JSON.stringify(l)); if (r.ok) n++; } }
+    catch (e) { if (!token) throw e; }
+  }
+  return n;
+}
 export const disconnect = () => { if (token && window.google) google.accounts.oauth2.revoke(token, () => { }); token = null; exp = 0; localStorage.removeItem('kre-g'); };
 async function api(url, opts = {}) {
   const r = await fetch(url, { ...opts, headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
@@ -33,6 +69,7 @@ const gBody = e => {
 };
 export async function syncCalendar() {
   await connect(); let pushed = 0, pulled = 0, updated = 0; const t0 = today();
+  const geloescht = await loeschungenSenden();
   for (const e of db.all('events').filter(e => e.datum >= addDays(t0, -30) && e.source !== 'google')) {
     if (e.googleSynced && e.googleSynced >= (e.updated || '')) continue;
     let g = e.googleId ? await api(`${CAL}/${e.googleId}`, { method: 'PUT', body: JSON.stringify(gBody(e)) }) : null;
@@ -53,7 +90,7 @@ export async function syncCalendar() {
     if (!ex) { await db.save('events', { ...rec, googleSynced: new Date(Date.now() + 1000).toISOString() }); pulled++; }
     else if (ex.source === 'google' && (g.updated || '') > (ex.googleSynced || '')) { await db.save('events', { ...ex, ...rec, googleSynced: new Date(Date.now() + 1000).toISOString() }); updated++; }
   }
-  return { pushed, pulled, updated };
+  return { pushed, pulled, updated, geloescht };
 }
 // Termin-Art und Kontakt aus dem Google-Titel erraten („Besichtigung Jahnstraße“, „Termin Sultanow“)
 export function artAusTitel(t) {

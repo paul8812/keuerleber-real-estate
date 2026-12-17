@@ -173,7 +173,7 @@ export function render(el) {
   const evs = termine(), t0 = today(), g = google.clientId(), gOn = google.isConnected(), gl = ls('kre-g-last');
   const woHeute = amTag(t0, evs), naechster = naechsterTermin(evs);
   el.innerHTML = html`<div class="head kal-head"><h1>Kalender</h1><p class="muted kal-status">${woHeute.length ? `Heute ${woHeute.length} Termin${woHeute.length > 1 ? 'e' : ''}` : 'Heute frei'}${naechster ? ` · nächster: ${tagName(naechster.datum)}${naechster.start ? ' ' + naechster.start : ''} – ${naechster.titel}` : ''}</p>
-      <div class="actions kal-akt"><details class="pe-mehr kal-mehr"><summary class="btn ghost">Mehr ▾</summary><div class="pe-mehr-m">
+      <div class="actions kal-akt">${g && !gOn ? html`<button type="button" class="btn" data-gsync>🔗 Google-Kalender verbinden</button>` : ''}${g && gOn ? html`<span class="muted kal-g" title="${gl ? 'Zuletzt abgeglichen: ' + new Date(gl).toLocaleString('de-DE') : ''}">Google ✓${gl ? ' ' + new Date(gl).toTimeString().slice(0, 5) : ''}</span>` : ''}<details class="pe-mehr kal-mehr"><summary class="btn ghost">Mehr ▾</summary><div class="pe-mehr-m">
           <label class="kal-chk"><input type="checkbox" data-biz ${nurGeschaeft ? raw('checked') : ''}><span>Nur Geschäftliches zeigen</span></label>
           ${g ? html`<button type="button" data-gsync title="${gl ? 'Zuletzt abgeglichen: ' + new Date(gl).toLocaleString('de-DE') : ''}">${gOn ? '↻ Mit Google-Kalender abgleichen' : '🔗 Google-Kalender verbinden'}</button>` : html`<a href="#/automation">🔗 Google-Kalender verbinden</a>`}
           <button type="button" data-ics>⇩ Termine exportieren (.ics)</button></div></details>
@@ -192,7 +192,7 @@ export function render(el) {
   el.querySelector('[data-biz]').onchange = e => { nurGeschaeft = e.target.checked; ls('kre-cal-biz', nurGeschaeft ? '1' : '0'); render(el); };
   el.querySelector('[data-new]').onclick = () => eventForm({ datum: bezug > t0 ? bezug : t0 });
   el.querySelector('[data-ics]').onclick = ics;
-  el.querySelector('[data-gsync]')?.addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; b.textContent = '↻ …'; try { const r = await google.syncCalendar(); ls('kre-g-last', new Date().toISOString()); toast(`Google: ${r.pushed} gesendet, ${r.pulled} neu, ${r.updated} aktualisiert`); } catch (x) { toast(x.message, 'err'); } render(el); });
+  el.querySelectorAll('[data-gsync]').forEach(gb => gb.addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; b.textContent = '↻ …'; try { const r = await google.syncCalendar(); ls('kre-g-last', new Date().toISOString()); toast(`Google: ${r.pushed} gesendet, ${r.pulled} neu, ${r.updated} aktualisiert`); } catch (x) { toast(x.message, 'err'); } render(el); }));
 
   // Schnelleingabe mit Live-Vorschau
   const f = el.querySelector('[data-schnell]'), vor = el.querySelector('[data-vor]');
