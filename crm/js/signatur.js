@@ -34,14 +34,14 @@ export function html(d = daten()) {
     `<tr><td style="padding:16px 0 12px 0;"><table cellpadding="0" cellspacing="0" border="0"><tr>${iconRow}</tr></table></td></tr>` +
     `<tr><td style="${F}font-size:12px;color:${M};padding:10px 0 ${extra ? '2' : '10'}px 0;border-top:1px solid #c9a96e;"><span style="color:${G};font-weight:bold;">Immobilien als Investment</span> &middot; Kapitalanlage &middot; Vermögensaufbau &middot; Altersvorsorge</td></tr>` +
     (extra ? `<tr><td style="${F}font-size:12px;color:${M};padding:0 0 10px 0;">${esc(extra)}</td></tr>` : '') +
-    `<tr><td style="${F}font-size:11px;color:#8a8378;line-height:1.5;padding:0;">Keuerleber Immobilien &middot; Inhaber: Paul Keuerleber &middot; Hauptstraße 12 &middot; 95145 Oberkotzau<br>Diese E-Mail kann vertrauliche Informationen enthalten. Wenn Sie nicht der richtige Adressat sind, informieren Sie mich bitte und löschen Sie die Nachricht.</td></tr>` +
+    `<tr><td style="${F}font-size:11px;color:#8a8378;line-height:1.5;padding:0;">Keuerleber Immobilien &middot; Inhaber: Paul Keuerleber &middot; Hauptstraße 12 &middot; 95145 Oberkotzau<br>Erlaubnis nach § 34c Abs. 1 Satz 1 Nr. 1 GewO &middot; Aufsichtsbehörde: IHK für München und Oberbayern, Max-Joseph-Straße 2, 80333 München<br><a href="${LIVE}/#impressum" style="color:#8a8378;text-decoration:underline;">Impressum</a> &middot; <a href="${LIVE}/#datenschutz" style="color:#8a8378;text-decoration:underline;">Datenschutz</a>: Informationen zur Verarbeitung Ihrer Daten finden Sie in meiner Datenschutzerklärung.<br>Diese E-Mail kann vertrauliche Informationen enthalten. Wenn Sie nicht der richtige Adressat sind, informieren Sie mich bitte und löschen Sie die Nachricht.</td></tr>` +
     `</table>`;
 }
 /** Dieselbe Signatur als reiner Text (für Mail-Programme ohne HTML-Anzeige) */
 export function text(d = daten()) {
   const titel = String(d.titel || '').replace(/\s*·\s*Vertrieb Kapitalanlagen\s*$/i, '') || 'Immobilienkaufmann (IHK)';
   return ['Mit freundlichen Grüßen', '', d.name, 'Immobilien & Investment', titel, '', 'Tel ' + (d.tel || '+49 151 67692176'), 'Mail ' + d.email, 'Web keuerleber-immobilien.de', '',
-    'Immobilien als Investment · Kapitalanlage · Vermögensaufbau · Altersvorsorge', ...(d.extra ? [d.extra] : []), '', 'Keuerleber Immobilien · Inhaber: Paul Keuerleber · Hauptstraße 12 · 95145 Oberkotzau'].join('\n');
+    'Immobilien als Investment · Kapitalanlage · Vermögensaufbau · Altersvorsorge', ...(d.extra ? [d.extra] : []), '', 'Keuerleber Immobilien · Inhaber: Paul Keuerleber · Hauptstraße 12 · 95145 Oberkotzau', 'Erlaubnis nach § 34c Abs. 1 Satz 1 Nr. 1 GewO · Aufsichtsbehörde: IHK für München und Oberbayern, Max-Joseph-Straße 2, 80333 München', 'Impressum: keuerleber-immobilien.de/#impressum · Datenschutz: keuerleber-immobilien.de/#datenschutz'].join('\n');
 }
 /** Grußformel am Ende entfernen (die Signatur bringt ihre eigene mit) – nur wenn danach höchstens ein paar kurze Zeilen stehen */
 export function ohneGruss(t) {
