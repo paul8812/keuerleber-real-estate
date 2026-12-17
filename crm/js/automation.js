@@ -177,5 +177,19 @@ export function start() {
   if (started) return; started = true;
   setTimeout(() => run(), 1500); setInterval(() => run(), 5 * 60000); setInterval(notifyDue, 60000);
   setInterval(googleAutoSync, 10 * 60000);
+  // Google-Kalender: Verbindung beim ersten Klick/Tastendruck still erneuern, neue/geänderte/gelöschte Termine kurz danach senden
+  google.vorbereiten();
+  const beiEingabe = () => { if (google.brauchtErneuerung()) google.stillVerbinden().then(() => googleAutoSync()).catch(() => { }); };
+  document.addEventListener('pointerup', beiEingabe, true); document.addEventListener('keydown', beiEingabe, true);
+  let gBekannt = new Map(), gT = 0;
+  const gMerken = () => { gBekannt = new Map(db.all('events').filter(e => e.googleId && e.source !== 'google').map(e => [e.id, e.googleId])); };
+  setTimeout(gMerken, 2500);
+  db.onChange(() => {
+    if (!google.clientId()) return;
+    const da = new Set(db.all('events').map(e => e.id));
+    for (const [id, gid] of gBekannt) if (!da.has(id)) google.merkeLoeschung(gid);
+    gMerken();
+    clearTimeout(gT); gT = setTimeout(() => { if (google.isConnected() && (google.offeneTermine().length || google.offeneLoeschungen())) googleAutoSync(); }, 4000);
+  });
   window.addEventListener('focus', () => run()); setTimeout(notifyDue, 3000);
 }
