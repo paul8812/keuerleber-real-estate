@@ -381,6 +381,9 @@
     .agb-section p:last-child{margin-bottom:0;}
     .agb-modal-foot{padding:18px 28px;border-top:0.5px solid rgba(201,169,110,0.1);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
     .agb-modal-foot > span{font-size:12px;color:#8a8a8a;}
+    .agb-modal-foot > .refm-tk{white-space:nowrap;margin-right:18px;font-size:13px;color:var(--cu-light);text-decoration:none;border-bottom:0.5px solid rgba(201,169,110,0.4);padding-bottom:1px;}
+    .nav-mehr-liste .nav-mehr-h ~ .nav-mehr-h{margin-top:14px;padding-top:12px;border-top:0.5px solid rgba(201,169,110,0.15);}
+    .agb-modal-foot > .refm-tk:hover{color:var(--offwhite);border-bottom-color:var(--offwhite);}
     .agb-accept-btn{background:linear-gradient(135deg,#d9c08a,#6e5630);color:#fff;border:none;border-radius:20px;padding:10px 22px;font-size:13px;font-weight:600;cursor:pointer;}
     /* Checkbox */
     .agb-check-wrap{display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding:16px;background:rgba(201,169,110,0.05);border:0.5px solid rgba(201,169,110,0.12);border-radius:12px;}
@@ -711,6 +714,7 @@
   /* Modal-Fusszeilen duerfen umbrechen statt quetschen */
   .agb-modal-foot{flex-wrap:wrap;gap:12px;}
   .agb-modal-foot > span{flex:1 1 100%;order:2;font-size:11px;line-height:1.5;}
+  .agb-modal-foot > .refm-tk{flex:1 1 100%;order:2;text-align:center;border-bottom:none;font-size:13px;padding:6px 0;}
   .agb-modal-foot > button{order:1;width:100%;padding:13px;}
   .agb-modal-foot >
   /* Schliessen-Buttons gut treffbar */
@@ -2294,6 +2298,8 @@ footer{flex-wrap:wrap}
   <div class="nav-mehr" id="navMehr">
     <button type="button" class="nav-mehr-btn" id="navMehrBtn" aria-expanded="false" aria-controls="navMehrListe"><span data-i18n="nav_mehr">Mehr</span></button>
     <div class="nav-mehr-liste" id="navMehrListe" hidden>
+      <span class="nav-mehr-h" data-i18n="nav_proj_h">Aktuelles Projekt</span>
+      <a href="/theodor-k%C3%B6rner-stra%C3%9Fe/" data-i18n="nav_tk">Theodor-Körner-Straße</a>
       <span class="nav-mehr-h" data-i18n="nav_tools_h">Wissen &amp; Werkzeuge</span>
       <a href="/rendite/" data-i18n="nav_rendite">Renditerechner</a>
       <a href="/kapitalanlage-check/" data-i18n="nav_check">Passt das zu mir?</a>
@@ -2320,6 +2326,10 @@ footer{flex-wrap:wrap}
       <li><a href="#hub-projekte" data-nav="hub-projekte" onclick="closeMobileNav()" data-i18n="nav_hub_projekte">Projekte</a></li>
       <li><a href="#ueber-mich" data-nav="ueber-mich" onclick="closeMobileNav()" data-i18n="nav_ueber2">Über mich</a></li>
       <li><a href="#kontakt" data-nav="kontakt" onclick="closeMobileNav()" data-i18n="nav_kontakt">Kontakt</a></li>
+    </ul>
+    <p class="mn-h" id="mnProjH" data-i18n="nav_proj_h">Aktuelles Projekt</p>
+    <ul class="mn-neben" aria-labelledby="mnProjH">
+      <li><a href="/theodor-k%C3%B6rner-stra%C3%9Fe/" onclick="closeMobileNav()" data-i18n="nav_tk">Theodor-Körner-Straße</a></li>
     </ul>
     <p class="mn-h" id="mnToolsH" data-i18n="nav_tools_h">Wissen &amp; Werkzeuge</p>
     <ul class="mn-neben" aria-labelledby="mnToolsH">
@@ -3086,7 +3096,7 @@ footer{flex-wrap:wrap}
 
 </div>
   <div class="agb-modal-foot">
-    <span data-i18n="refm_foot">Vergleichbare Objekte in Vorbereitung</span>    <button class="agb-accept-btn" data-i18n="refm_btn" onclick="closeRef();openBooking();">Ähnliches Objekt anfragen</button>
+    <a class="refm-tk" href="/theodor-k%C3%B6rner-stra%C3%9Fe/" data-i18n="refm_tk">Aktuell: Theodor-Körner-Straße →</a>    <button class="agb-accept-btn" data-i18n="refm_btn" onclick="closeRef();openBooking();">Ähnliches Objekt anfragen</button>
   </div>
 </div>
 
@@ -6235,9 +6245,9 @@ Object.assign(I18N.de,{"exp_t1":"Erstgespräch","exp_t2":"Objektvorschlag","exp_
 Object.assign(I18N.en,{"exp_t1":"Initial talk","exp_t2":"Property proposal","exp_t3":"Financing","exp_t4":"Notary appointment","exp_t5":"Handover and letting","exp_f1":"We clarify your goals, your equity and your tax situation.","exp_f2":"You receive a suitable apartment with a complete calculation.","exp_f3":"Through your own bank or, if you wish, with our financing partners.","exp_f4":"We accompany you to the notary appointment and through the purchase.","exp_f5":"After handover we support you with letting and ongoing management.","exp_btn":"Book a first call","exp_btn_sub":"Free and without obligation"});
 Object.assign(I18N.es,{"exp_t1":"Primera conversación","exp_t2":"Propuesta de inmueble","exp_t3":"Financiación","exp_t4":"Cita notarial","exp_t5":"Entrega y alquiler","exp_f1":"Aclaramos sus objetivos, su capital propio y su situación fiscal.","exp_f2":"Recibe una vivienda adecuada con un cálculo completo.","exp_f3":"Con su banco o, si lo desea, con nuestros socios de financiación.","exp_f4":"Le acompañamos a la cita notarial y durante la tramitación de la compra.","exp_f5":"Tras la entrega le apoyamos en el alquiler y la gestión continua.","exp_btn":"Reservar primera cita","exp_btn_sub":"Gratis y sin compromiso"});
 /* Navigation neu (Kopfleiste, Burgermenü, Fußzeile) */
-Object.assign(I18N.de,{"nav_rechnung":"Die Rechnung","nav_ueber2":"Über mich","nav_mehr":"Mehr","nav_tools_h":"Wissen & Werkzeuge","nav_rendite":"Renditerechner","nav_check":"Passt das zu mir?","nav_check_kurz":"Kurz-Check","nav_leitfaden":"Gratis-Leitfaden","nav_ratgeber":"Ratgeber","nav_faq2":"Häufige Fragen","nav_sprache":"Sprache","nav_tel":"Telefon","nav_wa":"Nachricht schreiben","nav_menu_auf":"Menü öffnen","nav_menu_zu":"Menü schließen","foot_kapital":"Kapitalanlage","foot_wissen":"Wissen","foot_themen":"Themen"});
-Object.assign(I18N.en,{"nav_rechnung":"The calculation","nav_ueber2":"About me","nav_mehr":"More","nav_tools_h":"Guides & tools","nav_rendite":"Yield calculator","nav_check":"Is this right for me?","nav_check_kurz":"Quick check","nav_leitfaden":"Free guide","nav_ratgeber":"Articles","nav_faq2":"FAQ","nav_sprache":"Language","nav_tel":"Phone","nav_wa":"Send a message","nav_menu_auf":"Open menu","nav_menu_zu":"Close menu","foot_kapital":"Investment","foot_wissen":"Guides","foot_themen":"Topics"});
-Object.assign(I18N.es,{"nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","nav_mehr":"Más","nav_tools_h":"Guías y herramientas","nav_rendite":"Calculadora","nav_check":"¿Encaja conmigo?","nav_check_kurz":"Test rápido","nav_leitfaden":"Guía gratuita","nav_ratgeber":"Artículos","nav_faq2":"Preguntas frecuentes","nav_sprache":"Idioma","nav_tel":"Teléfono","nav_wa":"Enviar un mensaje","nav_menu_auf":"Abrir menú","nav_menu_zu":"Cerrar menú","foot_kapital":"Inversión","foot_wissen":"Guías","foot_themen":"Temas"});
+Object.assign(I18N.de,{"nav_proj_h":"Aktuelles Projekt","nav_tk":"Theodor-Körner-Straße","refm_tk":"Aktuell: Theodor-Körner-Straße →","nav_rechnung":"Die Rechnung","nav_ueber2":"Über mich","nav_mehr":"Mehr","nav_tools_h":"Wissen & Werkzeuge","nav_rendite":"Renditerechner","nav_check":"Passt das zu mir?","nav_check_kurz":"Kurz-Check","nav_leitfaden":"Gratis-Leitfaden","nav_ratgeber":"Ratgeber","nav_faq2":"Häufige Fragen","nav_sprache":"Sprache","nav_tel":"Telefon","nav_wa":"Nachricht schreiben","nav_menu_auf":"Menü öffnen","nav_menu_zu":"Menü schließen","foot_kapital":"Kapitalanlage","foot_wissen":"Wissen","foot_themen":"Themen"});
+Object.assign(I18N.en,{"nav_proj_h":"Current project","nav_tk":"Theodor-Körner-Straße","refm_tk":"Now: Theodor-Körner-Straße →","nav_rechnung":"The calculation","nav_ueber2":"About me","nav_mehr":"More","nav_tools_h":"Guides & tools","nav_rendite":"Yield calculator","nav_check":"Is this right for me?","nav_check_kurz":"Quick check","nav_leitfaden":"Free guide","nav_ratgeber":"Articles","nav_faq2":"FAQ","nav_sprache":"Language","nav_tel":"Phone","nav_wa":"Send a message","nav_menu_auf":"Open menu","nav_menu_zu":"Close menu","foot_kapital":"Investment","foot_wissen":"Guides","foot_themen":"Topics"});
+Object.assign(I18N.es,{"nav_proj_h":"Proyecto actual","nav_tk":"Theodor-Körner-Straße","refm_tk":"Actual: Theodor-Körner-Straße →","nav_rechnung":"El cálculo","nav_ueber2":"Sobre mí","nav_mehr":"Más","nav_tools_h":"Guías y herramientas","nav_rendite":"Calculadora","nav_check":"¿Encaja conmigo?","nav_check_kurz":"Test rápido","nav_leitfaden":"Guía gratuita","nav_ratgeber":"Artículos","nav_faq2":"Preguntas frecuentes","nav_sprache":"Idioma","nav_tel":"Teléfono","nav_wa":"Enviar un mensaje","nav_menu_auf":"Abrir menú","nav_menu_zu":"Cerrar menú","foot_kapital":"Inversión","foot_wissen":"Guías","foot_themen":"Temas"});
 (function(){
   var d=document, mn=d.getElementById('mobileNav'), kn=d.getElementById('navToggle');
   function tx(k,e){try{var v=(typeof t==='function')?t(k):'';return v||e;}catch(x){return e;}}
