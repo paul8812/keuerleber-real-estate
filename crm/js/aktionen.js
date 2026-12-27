@@ -6,7 +6,10 @@ import * as mail from './mail.js';
 import { toast, addDays, today, fullName, html, modal, sel } from './util.js';
 import { sheet } from './mobil.js';
 import { contactForm, taskForm, eventForm, activityForm, dealForm, propertyForm } from './forms.js';
-import { completeTask } from './views/tasks.js';
+import { completeTask, erledigen, verschieben } from './views/tasks.js';
+import { terminVorschau, aendern, wieWars } from './termine/vorschau.js';
+import { reservierenDlg, reservierung } from './objekte/vertrieb.js';
+import { einheitenDlg } from './objekte/einheiten.js';
 import { entwurfDialog } from './entwurf.js';
 import { exposeForm } from './modellrechnung.js';
 import { adresse } from './ui.js';
@@ -69,8 +72,8 @@ export function kontaktAktionen(c) {
 }
 export function aufgabeAktionen(t) {
   const c = t.contactId && db.get('contacts', t.contactId), L = [];
-  if (!t.done) L.push(['✓ Erledigt', () => completeTask(t, true, true), false, 1], ['⏭ Morgen', async () => { await db.save('tasks', { ...t, faellig: addDays(today(), 1) }); toast('Auf morgen verschoben'); }, false, 1],
-    ['📅 Montag', async () => { await db.save('tasks', { ...t, faellig: naechsterMontag() }); toast('Auf Montag verschoben'); }, false, 1],
+  if (!t.done) L.push(['✓ Erledigt', () => erledigen(t), false, 1], ['⏭ Morgen', () => verschieben([t], addDays(today(), 1)), false, 1],
+    ['📅 Montag', () => verschieben([t], naechsterMontag()), false, 1],
     [t.prio === 'hoch' ? '⬇ Priorität normal' : '⬆ Priorität hoch', async () => { await db.save('tasks', { ...t, prio: t.prio === 'hoch' ? 'normal' : 'hoch' }); }]);
   else L.push(['↺ Wieder öffnen', () => completeTask(t, false)]);
   if (c && nummer(c)) L.push(['📞 ' + fullName(c) + ' anrufen', () => { anrufStart(c.id); oeffne('tel:' + nummer(c)); }], ['💬 WhatsApp', () => whatsapp(c)]);
@@ -94,8 +97,8 @@ export function terminAktionen(e) {
   if (c && nummer(c)) L.push(['📞 ' + fullName(c) + ' anrufen', () => { anrufStart(c.id); oeffne('tel:' + nummer(c)); }], ['💬 WhatsApp', () => whatsapp(c)]);
   if (ort) L.push(['🧭 Route', () => oeffne(route(ort))]);
   if (c && c.email && e.datum >= today()) L.push(['✉ Terminbestätigung prüfen & senden', () => entwurfDialog({ ohneAufgabe: true, auto: 'tb:' + e.id, contactId: c.id, propertyId: e.propertyId, titel: 'Terminbestätigung' })]);
-  if (e.datum <= today()) L.push(['✅ Hat stattgefunden – festhalten', () => e.contactId ? kontaktErfassen({ contactIds: [e.contactId], art: e.art === 'Besichtigung' ? 'besichtigung' : 'meeting' }) : activityForm({ propertyId: e.propertyId, art: e.art === 'Besichtigung' ? 'besichtigung' : 'meeting' })]);
-  L.push(['⏩ Einen Tag später', async () => { await db.save('events', { ...e, datum: addDays(e.datum, 1) }); toast('Termin verschoben'); }]);
+  if (e.datum <= today()) L.push(['✅ Hat stattgefunden – festhalten', () => e.contactId ? wieWars(e.id) : activityForm({ propertyId: e.propertyId, art: e.art === 'Besichtigung' ? 'besichtigung' : 'meeting' })]);
+  L.push(['⏩ Einen Tag später', () => aendern(e.id, { datum: addDays(e.datum, 1) })]);
   if (c) L.push(['👤 Kontakt öffnen', () => { location.hash = '#/kontakte/' + c.id; }]);
   L.push(['✏️ Bearbeiten', () => eventForm(e)]);
   return L;
@@ -106,7 +109,7 @@ export function objektAktionen(p) {
   if (a && a.length > 4) L.push(['🧭 Route', () => oeffne(route(a))], ['📋 Adresse kopieren', async () => { try { await navigator.clipboard.writeText(a); toast('Adresse kopiert'); } catch { toast(a); } }]);
   const v = p.eigentuemerId && db.get('contacts', p.eigentuemerId);
   if (v && nummer(v)) L.push(['📞 Verkäufer anrufen', () => { anrufStart(v.id); oeffne('tel:' + nummer(v)); }]);
-  L.push(['✓ Aufgabe zum Objekt', () => taskForm({ propertyId: p.id, titel: '' })], ['✏️ Bearbeiten', () => propertyForm(p)]);
+  L.push(...(p.status !== 'Verkauft / Vermietet' && !reservierung(p) ? [['🔒 Reservieren', () => reservierenDlg(p)]] : []), ['⧉ Duplizieren', () => einheitenDlg({}, { vorlage: p })], ['✓ Aufgabe zum Objekt', () => taskForm({ propertyId: p.id, titel: '' })], ['✏️ Bearbeiten', () => propertyForm(p)]);
   return L;
 }
 

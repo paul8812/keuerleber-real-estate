@@ -1,1 +1,125 @@
-/* objekte */
+/* Objekte: Übersicht (Karten/Tabelle), Objektseite, Haus mit Einheiten, Reservierung, Formulare */
+
+/* --- Zahlenleiste --- */
+.ob-zahlen{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);border-radius:var(--r);background:var(--panel);overflow:hidden;margin-bottom:16px}
+.ob-zahlen>*{display:flex;flex-direction:column;gap:2px;padding:13px 18px;border:0;border-left:1px solid var(--line);background:none;text-align:left;margin-left:-1px;min-width:0}
+.ob-zahlen b{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:600;line-height:1.1;font-variant-numeric:lining-nums;font-size-adjust:.48;white-space:nowrap}
+.ob-zahlen span{font-size:12.5px;color:var(--mut)}
+.ob-zahlen button{cursor:pointer}.ob-zahlen button:hover{background:var(--panel2)}.ob-zahlen button.on{background:var(--gold-soft);box-shadow:inset 0 -2px 0 var(--gold)}
+.ob-zahlen .ed{font:inherit;margin:0;padding:0 6px 0 0}
+
+/* --- ablaufende Reservierungen --- */
+.ob-ablauf{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.ob-ablauf>div{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:9px 10px 9px 16px;border:1px solid rgba(224,168,74,.4);background:rgba(224,168,74,.08);border-radius:12px}
+.ob-ablauf>div.ueber{border-color:rgba(224,112,95,.5);background:rgba(224,112,95,.09)}
+.ob-ablauf .k{margin-left:auto;display:flex;gap:8px}
+
+/* --- Häuser --- */
+.ob-haeuser{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:16px}
+.ob-haeuser>*{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-align:left;cursor:pointer;min-width:0}
+.ob-haeuser>*:hover{border-color:var(--gold)}.ob-haeuser b{font-weight:600}.ob-haeuser .vor{border-style:dashed;background:none}.ob-haeuser .vor small{color:var(--gold)}
+.ob-balken{display:flex;gap:2px;height:6px;border-radius:99px;overflow:hidden;margin-top:7px;background:var(--panel2)}.ob-balken i{display:block;min-width:0}
+.ob-balken .weg{background:var(--gold)}.ob-balken .res{background:var(--warn)}.ob-balken .frei{background:var(--ok)}
+.ob-akt+.ob-balken{height:8px;margin:0 0 16px}
+
+/* --- Leiste: Ansicht, Lücken, Sortieren --- */
+.ob-leiste{display:flex;align-items:center;gap:10px;margin-bottom:14px}.ob-leiste .chipsel{margin-left:auto;padding:7px 12px}
+.ob-schalter{display:flex;border:1px solid var(--line2);border-radius:99px;padding:3px}.ob-schalter button{background:none;border:0;border-radius:99px;padding:5px 14px;cursor:pointer;color:var(--mut)}.ob-schalter button.on{background:var(--gold-soft);color:var(--txt)}
+
+/* --- Status-Auswahl --- */
+select.ob-st{width:auto;max-width:100%;padding:4px 26px 4px 11px;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--c);border:1px solid var(--c)!important;background-color:color-mix(in srgb,var(--c) 12%,var(--panel));cursor:pointer;text-overflow:ellipsis}
+select.ob-st option{color:var(--txt);font-weight:400}
+
+/* --- Karten --- */
+.ob-karte{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}.ob-karte:hover{border-color:rgba(201,169,110,.6)}
+.ob-karte .pcard{border:0;border-radius:0;background:none;flex:1}.ob-karte .pfacts{flex-wrap:wrap;gap:4px 12px}
+.ob-kfuss{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:0 14px 13px}.ob-kwer{font-size:12.5px;min-width:0;display:flex;flex-direction:column}
+.ob-fehlt{border:1px dashed rgba(224,168,74,.55);background:none;color:var(--warn);border-radius:99px;padding:4px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}.ob-fehlt:hover{background:rgba(224,168,74,.12)}
+.ob-kfuss .ob-fehlt{margin-left:auto}
+
+/* --- Tabelle / Aufteilungsliste --- */
+.ob-liste{overflow-x:auto}
+.ob-tbl{width:100%;border-collapse:collapse;font-size:14px}
+.ob-tbl th{font-weight:500;font-size:12.5px;color:var(--mut);text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}.ob-tbl th button{background:none;border:0;color:inherit;cursor:pointer;padding:0}.ob-tbl th button:hover,.ob-tbl th:not([aria-sort=none]) button{color:var(--gold)}
+.ob-tbl td{padding:8px 10px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}.ob-tbl .z{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ob-tbl th:first-child,.ob-tbl td:first-child{padding-left:18px}
+.ob-tbl tbody tr:hover{background:rgba(255,255,255,.025)}.ob-tbl:not(.haus) tbody tr{cursor:pointer}
+.ob-tbl .t a{display:block}.ob-tbl .t b{display:block;font-weight:500}.ob-tbl .t a:hover b{color:var(--gold)}.ob-tbl .t small,.ob-tbl .w small{display:block}.ob-tbl .w{font-size:13px}
+.ob-tbl .w:empty::before{content:'–';color:var(--mut)}
+.ob-tbl .a{white-space:nowrap;text-align:right}.ob-tbl .a .mini{min-width:32px;min-height:30px;margin-left:4px}.ob-tbl tfoot td{color:var(--mut);border:0;border-top:1px solid var(--line);font-weight:500}
+
+/* --- Werte direkt ändern --- */
+.ed{background:none;border:0;border-bottom:1px dashed transparent;color:var(--txt);font:inherit;font-weight:500;cursor:text;text-align:inherit;padding:2px 4px;margin:-2px -4px;border-radius:5px;max-width:100%}
+.ed:hover{background:var(--gold-soft);border-bottom-color:var(--gold)}.ed.leer{color:var(--mut);font-weight:400}.ed.leer:hover{color:var(--gold)}
+.ed-ein{width:100%;max-width:220px;padding:5px 8px;text-align:inherit}.ob-tbl .ed-ein{width:98px}.ob-zahlen .ed-ein{max-width:150px;font-size:17px;font-family:'Jost',sans-serif}
+.ob-daten .kv{align-items:center;min-height:36px;padding:4px 0}.ob-daten .kv .ed{text-align:right}.ob-daten .kv .fest{padding:0}.ob-daten .ed-ein{text-align:right}.ob-daten select.ed-ein{text-align:left}
+.ob-tipp{margin:-8px 0 6px}
+
+/* --- Objektseite --- */
+.ob-pfad{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.ob-vz{margin-left:auto;display:flex;gap:16px;margin-bottom:10px;color:var(--mut)}.ob-vz a:hover{color:var(--gold)}
+.ob-kopf{margin-bottom:14px;flex-wrap:nowrap}.ob-kopf select.ob-st{padding:8px 30px 8px 15px;font-size:13.5px;flex:0 0 auto}
+.ob-akt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.ob-luecken{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;margin-bottom:16px}.ob-luecken>span{color:var(--mut);font-size:13px}
+.ob-hinweis{font-size:13px;color:#cfc9bf;background:var(--panel2);border-radius:9px;padding:9px 12px;margin-top:12px}
+.ob-link{background:none;border:0;color:var(--gold);cursor:pointer;padding:0;text-align:left}.ob-link:hover{text-decoration:underline}
+.ob-weg{width:36px;height:36px;flex:0 0 36px;display:inline-grid;place-items:center;border:1px solid var(--line2);border-radius:10px;background:none;cursor:pointer;font-size:15px}.ob-weg:hover{border-color:var(--gold)}
+.ob-person{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);min-height:52px}.ob-person:last-child{border:0}
+.ob-text{padding:4px 0 10px}.ob-text .note{margin:0 0 6px;max-height:210px;overflow:auto}.ob-text .ed{font-size:13px;color:var(--gold);font-weight:400;cursor:pointer}.ob-text .ed.leer{color:var(--mut)}
+
+/* --- Verkaufskette --- */
+.ob-verkauf{border-color:rgba(201,169,110,.4)}.ob-verkauf.ueber{border-color:rgba(224,112,95,.6)}
+.ob-verkauf h2{margin-bottom:4px;color:var(--mut);font-weight:500;font-size:13.5px}.ob-kaeufer{display:flex;align-items:center;gap:8px;font-size:19px;font-weight:500}.ob-kaeufer .lnk{color:var(--txt);margin-right:4px}
+.ob-kette{list-style:none;display:flex;margin:18px 0}.ob-kette li{flex:1;display:flex;flex-direction:column;gap:2px;position:relative;padding-right:8px}
+.ob-kette li::before{content:'';position:absolute;top:10px;left:22px;right:0;height:2px;background:var(--line2)}.ob-kette li:last-child::before{display:none}.ob-kette li.da::before{background:var(--gold)}
+.ob-kette i{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);background:var(--panel);display:grid;place-items:center;font-style:normal;font-size:12px;position:relative;margin-bottom:5px}
+.ob-kette .da i{background:var(--gold);border-color:var(--gold);color:#16120a;font-weight:700}.ob-kette .dran i{border-color:var(--gold)}.ob-kette b{font-weight:500;font-size:13.5px}.ob-kette li:not(.da):not(.dran) b{color:var(--mut);font-weight:400}.ob-kette .dran small{color:var(--gold)}
+.ob-vakt{display:flex;flex-wrap:wrap;gap:8px}
+
+/* --- Interessenten --- */
+.ob-n{margin-right:auto;font-size:12px;color:var(--mut);font-weight:400;background:var(--panel2);border-radius:99px;padding:1px 9px}
+.ob-ints li,.ob-pass li{cursor:default;gap:10px}.ob-int select{width:auto;max-width:190px;padding:7px 26px 7px 10px;font-size:13px}.ob-int.zu{opacity:.65}.ob-ik{display:flex;gap:6px}
+.ob-tag{font-size:11.5px;color:var(--warn);border:1px solid currentColor;border-radius:99px;padding:0 8px;margin-left:4px}.ob-int .btn,.ob-pass .btn{padding:7px 12px;font-size:13px}
+
+/* --- Formulare --- */
+.ob-ein{position:relative;display:block}.f .ob-ein{text-transform:none;letter-spacing:0;font-size:inherit}.ob-ein input{color:var(--txt)}.ob-ein i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mut);font-size:13px;pointer-events:none}.ob-ein:has(i) input{padding-right:62px}
+.ob-ort{display:grid;grid-template-columns:96px 1fr;gap:12px}
+.ob-haus input,.ob-seite input[type=checkbox]{padding:0}
+.ob-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ob-reiter{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:5}.ob-reiter::-webkit-scrollbar{display:none}
+.ob-reiter button{flex:0 0 auto;background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);padding:9px 11px;cursor:pointer;margin-bottom:-1px}.ob-reiter button.on{color:var(--txt);border-color:var(--gold)}
+@media(min-width:701px){.ob-seite{min-height:430px}}
+.ob-ziel input,.ob-ziel select,.ob-ziel textarea{border-color:var(--gold)!important;box-shadow:0 0 0 3px var(--gold-soft)}
+.ob-bildw{display:flex;gap:16px;align-items:center}.ob-bildw .btn{margin:0 6px 6px 0}.ob-bild{width:150px;height:96px;flex:0 0 auto;border-radius:10px;background:var(--panel2) center/cover;border:1px solid var(--line)}
+.ob-zaehler{display:flex;align-items:center;gap:14px}.ob-zaehler b{min-width:24px;text-align:center;font-size:17px}.ob-zaehler .btn{width:44px;padding:9px 0}
+.ob-ztab{display:flex;flex-direction:column;gap:6px;max-height:42vh;overflow:auto}
+.ob-zeile{display:grid;grid-template-columns:.9fr 1.5fr .8fr .8fr 1.1fr 1fr;gap:6px}.ob-zeile label{display:flex;flex-direction:column;gap:4px;min-width:0}.ob-zeile span{font-size:12px;color:var(--mut)}.ob-zeile:not(:first-child) span{display:none}.ob-zeile input{padding:8px 9px}
+
+@media(max-width:900px){.ob-ort{grid-template-columns:96px 1fr}}
+@media(max-width:700px){
+ .ob-zahlen{grid-template-columns:1fr 1fr 1fr}.ob-zahlen>*{padding:10px 12px;border-top:1px solid var(--line);margin-top:-1px}.ob-zahlen b{font-size:20px}.ob-zahlen.ueb{grid-template-columns:repeat(6,1fr)}.ob-zahlen.ueb>*{grid-column:span 2}.ob-zahlen.ueb>:nth-child(n+4){grid-column:span 3}.ob-zahlen span{font-size:11.5px;line-height:1.3}
+ .ob-haeuser{display:flex;overflow-x:auto;margin:0 -14px 14px;padding:0 14px;scrollbar-width:none}.ob-haeuser::-webkit-scrollbar{display:none}.ob-haeuser>*{flex:0 0 72%}
+ .ob-schalter button,.ob-fehlt,.ob-link{min-height:44px}.ob-schalter{padding:0 3px}.ob-leiste .chip{min-height:44px}.ob-leiste .chipsel{min-width:0;flex:1 1 0;text-overflow:ellipsis}
+ select.ob-st{min-height:44px;font-size:14px!important}
+ .ob-kopf{flex-direction:column;gap:8px}.ob-kopf h1{overflow-wrap:anywhere}
+ .ob-akt .btn{flex:1 1 38%;min-height:46px;padding:9px 8px}.ob-akt [data-akt]{flex:0 0 52px}
+ .ob-uhead .actions{width:100%}.ob-uhead .actions .btn{flex:1}.ob-uhead [data-exp]{display:none}
+ .pgrid{gap:10px}.ob-karte .pcard{display:grid;grid-template-columns:104px 1fr}.ob-karte .pimg{height:auto;min-height:104px;font-size:30px}.ob-karte .pbody{padding:12px 14px}.ob-kfuss{padding-top:2px}
+ .ob-tbl .w:empty{display:none}
+ .ob-seite .grid,.grid:has(>.ob-haus){grid-template-columns:1fr 1fr}.ob-seite .grid>.aw,.grid:has(>.ob-haus)>.aw,.grid:has(>.ob-haus)>.ob-ort,.f:has(>.ob-ein>[name=strasse]){grid-column:1/-1}
+ .ob-weg{width:44px;height:44px;flex-basis:44px}.ob-ablauf .k{margin-left:0;width:100%}.ob-ablauf .k .btn{flex:1;min-height:44px}
+ .ob-daten h2 .mini,#ob-int h2 .mini,.ob-person .ed,.ob-pass~.mehrlist{min-height:44px}.ob-zahlen .ed{padding:9px 8px 9px 0;margin:-9px 0}
+ .ob-daten .kv{min-height:46px}.ob-daten .kv .ed{min-height:44px}.ob-text .ed{min-height:44px}.ob-tbl .ed{min-height:36px;margin:0}
+ .ob-kette{margin:16px 0}.ob-kette b{font-size:12.5px;overflow-wrap:anywhere}.ob-kette small{font-size:11.5px}.ob-kette li{padding-right:6px}
+ .ob-vakt{display:grid;grid-template-columns:1fr 1fr}.ob-vakt .primary{grid-column:1/-1;min-height:48px}.ob-vakt .btn{min-height:44px;white-space:normal}
+ .ob-int{display:grid!important;grid-template-columns:1fr auto}.ob-int select{max-width:none;width:100%;min-height:44px}.ob-int .ob-res{min-height:44px}.ob-int select:last-child{grid-column:1/-1}
+ .ob-pass li{flex-wrap:wrap}.ob-pass li>.grow{flex:1 1 62%}.ob-pass .btn{min-height:44px;margin-left:auto}
+ .ob-reiter{margin:-16px -20px 0;padding:0 12px;top:-20px}.ob-reiter button{min-height:46px}
+ .ob-bildw{align-items:flex-start}.ob-bild{width:104px;height:78px}
+ /* Tabellen werden zu Zeilen-Karten */
+ .ob-liste{overflow:visible}.ob-tbl,.ob-tbl tbody{display:block}.ob-tbl thead,.ob-tbl tfoot{display:none}
+ .ob-tbl tr{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 10px;padding:14px;border-bottom:1px solid var(--line)}.ob-tbl td,.ob-tbl td:first-child{padding:0;border:0;min-width:0}
+ .ob-tbl .t{grid-column:1/-1}.ob-tbl .z{text-align:left;white-space:normal}.ob-tbl .z::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--mut)}
+ .ob-tbl .s{grid-column:1/3}.ob-tbl .w{grid-column:1/-1;font-size:14px}.ob-tbl .fe{grid-column:3;grid-row:4;text-align:right}.ob-tbl .fe .ob-fehlt{white-space:normal;padding:4px 8px}
+ .ob-tbl.haus .a{grid-column:3;grid-row:4;display:flex;justify-content:flex-end}.ob-tbl .a .mini{min-width:44px;min-height:44px}.ob-tbl .ed-ein{width:100%}
+ .ob-ztab{max-height:none}.ob-zeile{grid-template-columns:1fr 1.4fr .8fr;padding:10px;border:1px solid var(--line);border-radius:10px}.ob-zeile:not(:first-child) span{display:block}
+}

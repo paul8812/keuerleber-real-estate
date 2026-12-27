@@ -1,14 +1,16 @@
 import * as db from '../db.js';
 import { html, today, addDays, fmtDate, fmtDateShort, eur, daysBetween, fullName } from '../util.js';
-import { PIPELINES, DEFAULT_PROB } from '../consts.js';
+import { PIPELINES, DEFAULT_PROB, sl } from '../consts.js';
 import { cLink, pLink, empty, timeline, matchesForProperty, lastContact, dealProvision, avatar } from '../ui.js';
 import { taskRow, bindTasks } from './tasks.js';
 import { schnellerfassung } from '../schnellerfassung.js';
 import { fokusKarte, bindFokus } from '../crmplus.js';
 import { heuteKarte, nachfassenKarte, nachfassenListe } from '../kontakt.js';
 import { raw } from '../util.js';
+import { terminVorschau } from '../termine/vorschau.js';
 import { eventForm, taskForm, contactForm, propertyForm, activityForm } from '../forms.js';
 import { newCount as mailsNeu } from './inbox.js';
+import * as LEADS from '../anfragen/leads.js';
 import { neuAnzahl as anfragenNeu, aktiveGruppen, inserate, ordnerK, STATUS as ANF_STATUS, OFFEN as ANF_OFFEN } from '../portal.js';
 import { vorWann } from '../kontakt.js';
 import { istUeberfaellig } from '../finanzen.js';
@@ -26,7 +28,7 @@ export function tagesleiste() {
   const wv = db.all('contacts').filter(c => c.status !== 'Archiv' && c.followup && c.followup <= t0).length;
   const belege = (db.all('buchungen') || []).filter(b => b.pruefen).length;
   const rechn = (db.all('rechnungen') || []).filter(istUeberfaellig).length;
-  const G = aktiveGruppen(), aNeu = anfragenNeu(), aOffen = G.filter(g => ANF_OFFEN.includes(g.haupt.status || 'neu')).length;
+  const G = aktiveGruppen(), aNeu = anfragenNeu(), aOffen = G.filter(g => ANF_OFFEN.includes(g.haupt.status || 'neu')).length + LEADS.offene().length;
   const D = db.all('deals').filter(isOpen), fc = D.reduce((x, d) => x + dealProvision(d) * prob(d) / 100, 0);
   const K = [
     ['#/anfragen', aNeu, aNeu === 1 ? 'neue Anfrage' : 'neue Anfragen', aOffen ? `${aOffen} offen insgesamt` : 'alles beantwortet', aNeu ? 'gold' : '', '✆'],
@@ -49,7 +51,7 @@ export function tagesleiste() {
   </div>`;
 }
 
-export const prob = d => d.wahrscheinlichkeit !== '' && d.wahrscheinlichkeit != null ? d.wahrscheinlichkeit : (DEFAULT_PROB[d.stage] ?? 0);
+export const prob = d => d.wahrscheinlichkeit !== '' && d.wahrscheinlichkeit != null ? d.wahrscheinlichkeit : Number((PIPELINES[d.board]?.probs || {})[d.stage] ?? DEFAULT_PROB[d.stage] ?? 0) || 0;
 export const isOpen = d => { const P = PIPELINES[d.board]; return P && d.stage !== P.won && d.stage !== P.lost; };
 
 // Einblend-Animation nur beim Öffnen (nicht bei jedem Neuzeichnen durch Datenabgleich)
@@ -102,13 +104,16 @@ export function render(el) {
   const anteil = gesamtHeute ? erledigtHeute / gesamtHeute : 1, U = 2 * Math.PI * 52;
   // ---- rechte Spalte: Termine + neueste Anfragen
   const ordnerName = new Map(inserate().map(i => [i.k, i.name]));
-  const anf = aktiveGruppen().filter(g => ANF_OFFEN.includes(g.haupt.status || 'neu')).slice(0, 4);
+  // Kapitalanleger-Leads und Mietanfragen zusammen, neueste zuerst
+  const anf = [...LEADS.offene().map(g => ({ name: g.l.name || g.l.email || 'Ohne Namen', tel: g.l.tel, eingang: g.eingang, sub: 'Kapitalanleger', h: '#/anfragen/' + g.l.id, st: LEADS.STATUS[g.s] })),
+    ...aktiveGruppen().filter(g => ANF_OFFEN.includes(g.haupt.status || 'neu')).map(g => ({ name: g.name, tel: g.tel, eingang: g.eingang, sub: ordnerName.get(ordnerK(g.haupt)) || g.haupt.inseratNr || 'Miete', h: '#/anfragen/miete', st: ANF_STATUS[g.haupt.status || 'neu'] }))]
+    .sort((a, b) => String(b.eingang).localeCompare(String(a.eingang))).slice(0, 5);
   const ini = n => String(n || '?').replace(/^(Herr|Frau)\s+/i, '').split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join('').toUpperCase();
   const tagLabel = d => d === t0 ? 'Heute' : d === addDays(t0, 1) ? 'Morgen' : new Date(d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric' });
   const evTage = [...new Set(events.slice(0, 7).map(e => e.datum))];
   // ---- Geschäft: Trichter je Pipeline + Vergütung je Monat
   const trichter = (b) => { const P = PIPELINES[b], L = P.stages.filter(x => x !== P.lost && x !== P.won).map(st => [st, deals.filter(d => d.board === b && d.stage === st).length]), max = Math.max(1, ...L.map(x => x[1])), n = L.reduce((x, y) => x + y[1], 0);
-    return html`<section class="card dbiz"><h2>${P.name}<a class="lnk small" href="#/pipeline">Pipeline →</a></h2>${n ? html`<ul class="dfunnel">${L.map(([st, c]) => html`<li class="${c ? '' : 'null'}"><span>${st}</span><i><u style="width:${Math.round(c / max * 100)}%"></u></i><b>${c}</b></li>`)}</ul>` : html`<p class="muted">Noch keine offenen Vorgänge.</p>`}</section>`; };
+    return html`<section class="card dbiz"><h2>${P.name}<a class="lnk small" href="#/pipeline">Pipeline →</a></h2>${n ? html`<ul class="dfunnel">${L.map(([st, c]) => html`<li class="${c ? '' : 'null'}"><span>${sl(st, b)}</span><i><u style="width:${Math.round(c / max * 100)}%"></u></i><b>${c}</b></li>`)}</ul>` : html`<p class="muted">Noch keine offenen Vorgänge.</p>`}</section>`; };
   const MN = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'], MV = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   const monate = MN.map((_, i) => won.filter(d => (d.closedAt || '').slice(5, 7) === String(i + 1).padStart(2, '0')).reduce((x, d) => x + dealProvision(d), 0)), mMax = Math.max(1, ...monate), mJetzt = jetzt.getMonth();
   el.innerHTML = html`<section class="hero ${tz} ${frisch ? 'anim' : ''}">
@@ -133,7 +138,7 @@ export function render(el) {
           ${events.length ? evTage.map(d => html`<div class="dtag"><span class="${d === t0 ? 'heute' : ''}">${tagLabel(d)}</span><ul>${events.slice(0, 7).filter(e => e.datum === d).map(e => html`<li data-ev="${e.id}"><b>${e.start || 'ganztags'}</b><div><div class="ttl">${e.titel}</div><div class="sub">${[e.art, e.ort].filter(Boolean).join(' · ')}</div></div></li>`)}</ul></div>`) : html`<p class="muted">Keine Termine in den nächsten 7 Tagen.</p><button type="button" class="btn small" data-q="event">＋ Termin anlegen</button>`}
           ${events.length > 7 ? html`<a class="fokusmehr" href="#/kalender">Alle ${events.length} Termine dieser Woche</a>` : ''}</section>
         <section class="card danf"><h2>Offene Anfragen<a class="lnk small" href="#/anfragen">Alle →</a></h2>
-          ${anf.length ? html`<ul>${anf.map(g => { const st = g.haupt.status || 'neu', tel = String(g.tel || '').replace(/[^\d+]/g, ''); return html`<li><span class="dav" aria-hidden="true">${ini(g.name)}</span><a class="grow" href="#/anfragen"><div class="ttl">${g.name}</div><div class="sub">${ordnerName.get(ordnerK(g.haupt)) || g.haupt.inseratNr || ''} · ${vorWann(g.eingang)}</div></a><span class="dst" style="--a:${ANF_STATUS[st]?.farbe || '#888'}">${ANF_STATUS[st]?.name || st}</span>${tel ? html`<a class="dtel" href="tel:${tel}" title="${g.name} anrufen" aria-label="${g.name} anrufen">📞</a>` : ''}</li>`; })}</ul>` : html`<p class="muted">Keine offenen Anfragen – alles beantwortet.</p>`}</section>
+          ${anf.length ? html`<ul>${anf.map(g => { const tel = String(g.tel || '').replace(/[^\d+]/g, ''); return html`<li><span class="dav" aria-hidden="true">${ini(g.name)}</span><a class="grow" href="${g.h}"><div class="ttl">${g.name}</div><div class="sub">${g.sub} · ${vorWann(g.eingang)}</div></a><span class="dst" style="--a:${g.st?.farbe || '#888'}">${g.st?.name || ''}</span>${tel ? html`<a class="dtel" href="tel:${tel}" title="${g.name} anrufen" aria-label="${g.name} anrufen">📞</a>` : ''}</li>`; })}</ul>` : html`<p class="muted">Keine offenen Anfragen – alles beantwortet.</p>`}</section>
       </div>
     </div>
     <h2 class="dsec">Dein Geschäft</h2>
@@ -161,7 +166,7 @@ export function render(el) {
   uhrStarten(el);
   bindTasks(el); bindFokus(el);
   el.querySelector('[data-uf]')?.addEventListener('click', ueberfaelligAssistent);
-  el.querySelectorAll('[data-ev]').forEach(li => li.onclick = e => { if (!e.target.closest('a')) eventForm(db.get('events', li.dataset.ev)); });
+  el.querySelectorAll('[data-ev]').forEach(li => li.onclick = e => { if (!e.target.closest('a')) terminVorschau(li.dataset.ev); });
   const q = { anfrage: () => schnellerfassung(), contact: () => contactForm({}, c => location.hash = '#/kontakte/' + c.id), property: () => propertyForm({}, p => location.hash = '#/objekte/' + p.id), task: () => taskForm(), event: () => eventForm(), note: () => activityForm() };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = q[b.dataset.q]);
   el.querySelector('[data-morgen]').onclick = () => morgenStarten();

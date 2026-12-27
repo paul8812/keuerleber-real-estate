@@ -105,7 +105,7 @@ export function modal(title, body, { onSave, saveLabel = 'Speichern', wide = fal
   const el = document.createElement('div'); el.className = 'modal-bg';
   el.innerHTML = `<div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true"><header><h3>${esc(title)}</h3><button type="button" class="x" data-close aria-label="Schließen">×</button></header><form class="mbody"><div class="grid">${body.s}</div><footer>${danger ? `<button type="button" class="btn danger left" data-danger>${esc(danger.label)}</button>` : ''}<button type="button" class="btn ghost" data-close>Abbrechen</button>${onSave ? `<button class="btn primary">${esc(saveLabel)}</button>` : ''}</footer></form></div>`;
   let zu = false; const close = () => { if (zu) return; zu = true; document.removeEventListener('keydown', onKey); scrollSperre(false); wegAnimiert(el); };
-  const onKey = e => { if (e.key === 'Escape') close(); };
+  const onKey = e => { if (e.key === 'Escape' && el === root.lastElementChild) { e.stopImmediatePropagation(); close(); } };   // nur den obersten Dialog schließen
   document.addEventListener('keydown', onKey);
   el.addEventListener('mousedown', e => { if (e.target === el) close(); });
   el.querySelectorAll('[data-close]').forEach(b => b.onclick = close);

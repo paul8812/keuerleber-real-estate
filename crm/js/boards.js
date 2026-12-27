@@ -41,7 +41,7 @@ export async function speichern(b) {
   const stages = b.stages.map(s => { if (s.key) return s; let k = s.name.trim() || 'Stufe', n = 2; const basis = k; while (belegt.has(k)) k = `${basis} (${n++})`; belegt.add(k); return { ...s, key: k }; });
   const rolle = v => (v && (stages.find(s => s.key === v) || stages.find(s => s.name === v))?.key) || '';
   const rec = await db.save('boards', { ...(db.get('boards', 'board-' + key) || {}), id: 'board-' + key, key, name: (b.name || '').trim() || 'Neue Tabelle', stages: stages.map(({ key, name, farbe = '', prob = '' }) => ({ key, name: name.trim() || key, farbe, prob })), won: rolle(b.won), lost: rolle(b.lost), felder: b.felder || [], pos: b.pos ?? liste().length, versteckt: !!b.versteckt });
-  anwenden(); return rec;
+  sig = null; anwenden(); return rec;
 }
 export const vorgaenge = (k, stage) => db.all('deals').filter(d => d.board === k && (stage === undefined || d.stage === stage));
 /** Stufe löschen; Karten darin wandern vorher in die angegebene Stufe */

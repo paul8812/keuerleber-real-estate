@@ -9,3 +9,4 @@
 .aw-o{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;color:var(--txt);font:inherit;padding:8px 10px;cursor:pointer}.aw-o b{display:block;font-weight:500;font-size:14px}.aw-o small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .aw-o.an,.aw-o:hover{background:var(--gold-soft)}.aw-o.neu{color:var(--gold);font-size:14px;border-top:1px solid var(--line);border-radius:0 0 7px 7px}.aw-leer{padding:10px;color:var(--mut);font-size:13px}
 @media(max-width:700px){.aw-o{min-height:48px}.aw-x,.aw-go{width:40px;height:40px}.aw-x{right:42px}.aw-feld .aw-q{padding-right:88px}}
+@media(max-width:700px){.card h2 .mini,.card h2 a.mini{min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}}

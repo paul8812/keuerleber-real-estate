@@ -1,1 +1,46 @@
-/* leads */
+/* Kapitalanleger-Leads im Eingang „Anfragen“ + Schnellerfassung */
+.le-seg{display:flex;gap:2px;padding:3px;margin-bottom:14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);width:fit-content;max-width:100%}
+.le-seg button{min-height:40px;padding:0 18px;border:0;border-radius:9px;background:none;color:var(--mut);cursor:pointer;white-space:nowrap}
+.le-seg button.on{background:var(--panel2);color:var(--txt)}
+.le-seg i{font-style:normal;font-size:12px;font-weight:600;color:var(--gold);margin-left:3px}
+.le-tempo{color:var(--mut);margin-bottom:12px}.le-tempo b{color:var(--txt);font-weight:500}
+.an-liste>*{min-width:0}
+.le-karte.versucht{border-left-color:#e0a84a}.le-karte.termin{border-left-color:#b48ce0}
+.le-karte.zeig{outline:1px solid var(--gold)}
+.le-kopf{display:flex;align-items:center;gap:10px}
+.le-wer{flex:1;min-width:0;display:flex;flex-direction:column}
+.le-wer b{font-size:17px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-wer a:hover{color:var(--gold)}
+.le-wer small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-wart{font-size:12px;font-weight:600;white-space:nowrap;color:var(--ok)}.le-wart.gelb{color:var(--warn)}.le-wart.rot{color:var(--bad)}
+.le-erg.gut{color:var(--ok)}.le-erg.mittel{color:var(--warn)}.le-erg.offen{color:var(--mut)}
+.le-frueher,.le-abw{font-size:13px;color:var(--mut)}.le-abw b{color:var(--txt);font-weight:500}
+.le-dop{padding:12px;border-radius:10px;background:var(--panel2);font-size:14px}
+.le-dop div{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.le-akt{display:flex;flex-direction:column;gap:8px}
+.le-akt>div,.le-erg-b{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.le-akt .btn,.le-erg-b .btn{min-height:44px;padding:8px 6px}
+.le-erg-b .btn{border-color:var(--line);color:#cfc9bf;font-size:13px}
+.le-next{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:var(--panel2);text-align:left;cursor:pointer;font-size:13px}
+.le-next b{flex:1;min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le-next.leer{color:var(--gold);justify-content:center}.le-next.ueber small{color:var(--bad)}
+.le-fuss{display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px}
+.le-fuss a,.le-fuss button{display:inline-flex;align-items:center;min-height:32px;padding:0;border:0;background:none;color:var(--gold);cursor:pointer}
+.le-fuss button[data-labl]{margin-left:auto;color:var(--mut)}
+.le-mehr{display:flex;margin:14px auto 0}
+/* Schnellerfassung */
+.sf-ein{display:flex;flex-direction:column;gap:8px}.sf-ein .sf-zw{align-self:flex-start}
+.sf-abgleich:empty,.sf-inv:empty{display:none}
+.sf-hin{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14px}
+.sf-hin.ok{display:block;color:#cfc9bf}.sf-hin.ok b{color:var(--ok)}.sf-hin.neu{color:var(--mut)}
+.sf-wahl{display:flex;gap:8px}
+.sf-inv{display:flex;flex-wrap:wrap;gap:6px}
+.sf-mehr summary{cursor:pointer;color:var(--gold);min-height:44px;display:flex;align-items:center}
+@media(max-width:700px){
+  .an-liste,.an-ords{grid-template-columns:minmax(0,1fr)}
+  .le-seg{width:100%}.le-seg button{flex:1 1 auto;min-height:44px;padding:0 8px}
+  .le-erg-b .btn span{display:none}
+  .grid:has(>.sf-ein){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .le-fuss a,.le-fuss button{min-height:44px}
+  .an>.chips{margin-left:-16px;margin-right:-16px;padding:0 16px 2px}
+}

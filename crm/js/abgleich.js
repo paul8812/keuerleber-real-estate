@@ -6,7 +6,7 @@ import { fullName } from './util.js';
 export const telKern = s => { let d = String(s || '').replace(/\(0\)/g, '').replace(/[^\d+]/g, ''); d = d.replace(/^\+/, '00').replace(/\+/g, '').replace(/^0049/, '0'); if (/^49\d{9,}$/.test(d)) d = d.slice(2); d = d.replace(/^0+/, ''); return d.length >= 6 ? d : ''; };
 export const mailKern = s => String(s || '').trim().toLowerCase();
 export const nameKern = s => String(s || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b(herr|frau|dr|prof)\b\.?/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-const mails = c => [c.email, ...(c.emails || [])].map(mailKern).filter(Boolean);
+const mails = c => [c.email, c.email2, ...(c.emails || [])].map(mailKern).filter(Boolean);
 const tels = c => [c.mobil, c.tel, ...(c.telefone || [])].map(telKern).filter(Boolean);
 
 /** Sichere Treffer (gleiche E-Mail oder Nummer) zuerst, dann gleicher Name: [{ c, grund: 'E-Mail'|'Telefon'|'Name', sicher }] */
@@ -23,5 +23,5 @@ export function finde({ email = '', tel = '', mobil = '', name = '', vorname = '
 export const sicher = q => finde(q).find(t => t.sicher)?.c;
 
 /** Alle Sammlungen, die auf einen Kontakt zeigen – für Zusammenführen und „darf ich löschen?“ */
-export const VERWEISE = [['deals', 'contactId'], ['tasks', 'contactId'], ['events', 'contactId'], ['activities', 'contactId'], ['mails', 'contactId'], ['anfragen', 'contactId'], ['properties', 'eigentuemerId'], ['rechnungen', 'contactId'], ['rechnungen', 'kaeuferId'], ['links', 'contactId'], ['angebote', 'contactId'], ['fahrten', 'contactId'], ['exposes', 'contactId']];
+export const VERWEISE = [['deals', 'contactId'], ['tasks', 'contactId'], ['events', 'contactId'], ['activities', 'contactId'], ['mails', 'contactId'], ['anfragen', 'contactId'], ['properties', 'eigentuemerId'], ['properties', 'verwalterId'], ['properties', 'mieterId'], ['properties', 'notarId'], ['properties', 'reserviertFuer'], ['rechnungen', 'contactId'], ['rechnungen', 'kaeuferId'], ['links', 'contactId'], ['angebote', 'contactId'], ['fahrten', 'contactId'], ['exposes', 'contactId'], ['buchungen', 'contactId']];
 export const verweise = id => VERWEISE.flatMap(([col, f]) => (db.all(col) || []).filter(r => r[f] === id).map(r => ({ col, feld: f, r })));

@@ -3,3 +3,4 @@
 .push-z>span:first-of-type{flex:1;min-width:0}.push-z b{display:block;font-weight:500}.push-z small{display:block}.push-z select,.push-z input[type=time]{width:auto;min-width:0;flex:none}
 .push-rz{display:flex;align-items:center;gap:4px;color:var(--mut)}.push-an b{color:var(--ok)}.push-ios{background:var(--gold-soft);border-radius:12px;padding:14px}.push-ger{margin-top:12px}
 @media(max-width:520px){.push-z:has(.push-rz){flex-wrap:wrap}.push-z .push-rz{margin-left:32px}}
+.pushcard{scroll-margin-top:80px}#pushbox{scroll-margin-top:80px}.push-z>input[type=checkbox]{padding:0;width:22px;height:22px;min-height:0;margin:0}

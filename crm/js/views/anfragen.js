@@ -1,5 +1,5 @@
-// Anfragen: alle Interessenten-Anfragen aus den Portalen (ohne-makler.net) an einem Ort.
-// Kommen automatisch aus dem Gmail-Postfach (geplanter Abruf) – mit Kontaktdaten, Nachricht und Zusatzangaben.
+// Anfragen: EIN Eingang für alles – Kapitalanleger-Leads (Website, Checks, von Hand; anfragen/lead-ansicht.js) und
+// Mietanfragen aus den Portalen (ohne-makler.net, je Inserat ein Ordner), oder beides zusammen in einer Liste.
 // Hier: sichten, vergleichen, mit einem Tipp anrufen/antworten, Besichtigung planen, zu- oder absagen.
 import * as db from '../db.js';
 import * as P from '../portal.js';
@@ -8,6 +8,9 @@ import { eventForm } from '../forms.js';
 import { vorWann } from '../kontakt.js';
 import { haptik } from '../haptik.js';
 import * as KL from '../kundenlinks.js';
+import * as L from '../anfragen/leads.js';
+import { leadKarte, leadListe, leadsBinden, personHinweis, hinweisBinden } from '../anfragen/lead-ansicht.js';
+import { schnellerfassung } from '../schnellerfassung.js';
 
 const z = { filter: 'offen', inserat: '', ansicht: 'karten', auf: new Set(), archivAuf: false };
 const FILTER = [['offen', 'Offen', g => P.OFFEN.includes(st(g))], ['neu', 'Neu', g => st(g) === 'neu'], ['versucht', 'Nicht erreicht', g => st(g) === 'versucht'], ['kontaktiert', 'Kontaktiert', g => st(g) === 'kontaktiert'], ['besichtigung', 'Besichtigung', g => st(g) === 'besichtigung'],
@@ -124,7 +127,39 @@ function bildGross(k, n) {
   document.addEventListener('keydown', taste); document.body.appendChild(d); zeig();
 }
 
-export function render(el) {
+// ---- Umschalter Alle | Kapitalanleger | Mietanfragen
+const BEREICHE = ['alle', 'lead', 'miete'];
+const b = { bereich: 'alle', filter: 'offen', arg: null, zeig: '' };
+window.addEventListener('hashchange', () => { b.arg = null; });
+function bereichWahl(arg) {
+  if (arg && arg !== b.arg) { b.arg = arg; if (BEREICHE.includes(arg)) b.bereich = arg; else if (L.istLead(db.get('anfragen', arg))) { b.bereich = 'lead'; b.zeig = arg; } }   // Links wie #/anfragen/miete oder #/anfragen/lead-…
+}
+function kopf() {
+  const l = L.neuAnzahl(), m = P.mietNeu(), S = [['alle', 'Alle', l + m], ['lead', 'Kapitalanleger', l], ['miete', 'Mietanfragen', m]];
+  return html`<div class="head"><h1>Anfragen</h1><div class="actions"><button type="button" class="btn primary" id="an-einf">＋ Anfrage einfügen</button></div></div>
+    <div class="le-seg" role="group" aria-label="Bereich">${S.map(([k, n, z]) => html`<button type="button" data-bereich="${k}" class="${b.bereich === k ? 'on' : ''}" aria-pressed="${b.bereich === k}">${n}${z ? html` <i>${z}</i>` : ''}</button>`)}</div>`;
+}
+function kopfBinden(el) {
+  el.querySelector('#an-einf').onclick = () => schnellerfassung();
+  el.querySelectorAll('[data-bereich]').forEach(x => x.onclick = () => { b.bereich = x.dataset.bereich; render(el); });
+}
+export function render(el, arg) {
+  bereichWahl(arg);
+  if (b.bereich === 'miete') return mieteRender(el);
+  if (b.bereich === 'lead') { el.innerHTML = String(html`<div class="an">${kopf()}${leadListe(b.zeig)}</div>`); kopfBinden(el); leadsBinden(el, () => render(el), b.zeig); b.zeig = ''; return; }
+  // Alle: beide Arten in einer Liste, unbeantwortete zuerst
+  const F = [['offen', 'Offen', s => ['neu', 'versucht', 'kontaktiert'].includes(s)], ['neu', 'Neu', s => s === 'neu'], ['alle', 'Alle', () => true]], ins = P.inserate();
+  const A = [...L.gruppen().map(g => ({ s: g.s, t: g.eingang, g, lead: true })), ...P.aktiveGruppen().map(g => ({ s: st(g), t: g.eingang, g }))].sort((x, y) => (y.s === 'neu') - (x.s === 'neu') || y.t.localeCompare(x.t));
+  const passt = F.find(f => f[0] === b.filter)[2], liste = A.filter(x => passt(x.s));
+  el.innerHTML = String(html`<div class="an">${kopf()}
+    <div class="chips" role="group" aria-label="Status">${F.map(([k, l, f]) => html`<button type="button" class="chip ${b.filter === k ? 'on' : ''}" data-fa="${k}">${l}${k !== 'alle' ? html` <i>${A.filter(x => f(x.s)).length}</i>` : ''}</button>`)}</div>
+    ${liste.length ? html`<div class="an-liste">${liste.slice(0, 60).map(x => x.lead ? leadKarte(x.g) : karte(x.g, ins, true))}</div>${liste.length > 60 ? html`<p class="muted small an-fuss">Die neuesten 60 von ${liste.length}. Mehr unter „Kapitalanleger“ und „Mietanfragen“.</p>` : ''}`
+      : html`<div class="card an-leer"><h3>${A.length ? 'Alles beantwortet' : 'Noch keine Anfragen'}</h3><p class="muted">${A.length ? 'Neue Anfragen von der Website und den Portalen erscheinen hier von selbst.' : 'Anfragen von deiner Website und aus den Portalen erscheinen hier von selbst. Nachrichten aus WhatsApp oder Instagram fügst du oben ein.'}</p></div>`}</div>`);
+  kopfBinden(el); el.querySelectorAll('[data-fa]').forEach(x => x.onclick = () => { b.filter = x.dataset.fa; render(el); });
+  leadsBinden(el, () => render(el)); kartenBinden(el);
+}
+
+function mieteRender(el) {
   const alleIns = P.inserate(), ins = alleIns.filter(i => !i.archiv), archiv = alleIns.filter(i => i.archiv);
   const offenArchiv = archiv.find(i => i.k === z.inserat);
   const G = offenArchiv ? P.gruppen() : P.aktiveGruppen();
@@ -135,8 +170,7 @@ export function render(el) {
   const n = k => imIns.filter(FILTER.find(x => x[0] === k)[2]).length;
   const neuester = G.reduce((m, g) => (g.letzte.importiert || '') > m ? g.letzte.importiert : m, '');
   el.innerHTML = String(html`<div class="an">
-    <div class="head"><div><h1>Anfragen</h1><p class="muted">Interessenten aus deinen Portalen – je Inserat ein Ordner. Ordner kannst du benennen, einem Objekt zuordnen oder zusammenlegen.</p></div>
-      <div class="actions"><button type="button" class="btn" id="an-neu">+ Anfrage von Hand</button></div></div>
+    ${kopf()}
     ${offenO ? html`<div class="an-pfad">${einzel ? '' : html`<button type="button" class="btn ghost small" data-ins="">← Alle Ordner</button>`}
       <div class="an-pfadt"><b>${ord && ord.archiv ? '🗄' : '📁'} ${ord ? ord.name : 'Alle Anfragen'}${ord && ord.archiv ? html` <span class="an-z">Archiv</span>` : ''}</b><small class="muted">${ord ? [ord.nummern.join(' + '), ord.titel && ord.name !== ord.titel ? kurz(ord.titel) : '', ord.objekt ? '⌂ ' + ord.objekt.titel : 'kein Objekt zugeordnet'].filter(Boolean).join(' · ') : 'aus allen Ordnern'}</small></div>
       ${ord ? html`<button type="button" class="btn small" data-ordbilder="${ord.k}">🖼 Bilder${ord.bilder.length ? ' (' + ord.bilder.length + ')' : ' hinzufügen'}</button><button type="button" class="btn small" data-ordedit="${ord.k}">✎ Benennen / zuordnen</button>${(() => { const T = KL.terminStand(ord.k); return html`<button type="button" class="btn small" data-termine="${ord.k}">🗓 Besichtigungstermine${T.link ? ` (${T.frei} frei${T.gebucht ? ` · ${T.gebucht} gebucht` : ''})` : ''}</button>`; })()}${ord.url ? html`<a class="lnk small" href="${ord.url}" target="_blank" rel="noopener">Inserat ansehen ↗</a>` : ''}` : ''}</div>` : ''}
@@ -158,22 +192,23 @@ export function render(el) {
     </div>
     ${!liste.length ? html`<div class="card an-leer"><p class="muted">Keine Anfragen in „${f[1]}“.</p>${z.filter !== 'alle' && imIns.length ? html`<p><button type="button" class="btn" data-f="alle">Alle ${imIns.length} Anfragen zeigen</button></p>` : ''}</div>`
       : z.ansicht === 'vergleich' ? vergleich(liste) : html`<div class="an-liste">${liste.map(g => karte(g, ins))}</div>`}`}
-    <p class="muted small an-fuss">Anfrage-Mails von ohne-makler werden automatisch aus dem CRM-Posteingang übernommen (zusätzlich zweimal täglich aus Gmail).${neuester ? ` Letzte neue Anfrage übernommen ${vorWann(neuester)}.` : ''} Mehrere Mails derselben Person zum selben Inserat zählen als eine Anfrage.</p>
+    <p class="muted small an-fuss">Anfrage-Mails von ohne-makler werden automatisch aus dem CRM-Posteingang übernommen (zusätzlich zweimal täglich aus Gmail).${neuester ? ` Letzte neue Anfrage übernommen ${vorWann(neuester)}.` : ''} Mehrere Mails derselben Person zum selben Inserat zählen als eine Anfrage. <button type="button" class="lnk small" id="an-neu">Mietanfrage von Hand eintragen</button></p>
   </div>`);
   binden(el);
 }
 
-function karte(g, ins = []) {
+function karte(g, ins = [], mitOrdner = false) {
   const h = g.haupt, s = st(g), auf = z.auf.has(g.id), ang = P.angabenListe(g.angaben), c = h.contactId && db.get('contacts', h.contactId);
   const lang = (g.letzte.nachricht || '').length > 260 || g.nachrichten.length > 1 || (h.versuche || []).length > 3;
   return html`<article class="card an-karte ${s}" data-g="${g.id}">
     <header class="an-kopf">
       <span class="an-av" aria-hidden="true">${initialen(g.name)}</span>
-      <div class="an-wer"><b>${g.name}</b><small class="muted">${vorWann(g.eingang)} · ${fmtDT(g.eingang)}${g.alle.length > 1 ? ` · ${g.alle.length} Mails` : ''}${z.inserat === ALLE ? ' · ' + (ins.find(i => i.k === inseratK(g))?.name || h.inseratNr || '') : ''}</small></div>
+      <div class="an-wer"><b>${c ? html`<a href="#/kontakte/${c.id}">${g.name}</a>` : g.name}</b><small class="muted">${vorWann(g.eingang)} · ${fmtDT(g.eingang)}${g.alle.length > 1 ? ` · ${g.alle.length} Mails` : ''}${mitOrdner || z.inserat === ALLE ? ' · ' + (ins.find(i => i.k === inseratK(g))?.name || h.inseratNr || '') : ''}</small></div>
       ${(() => { const i = P.versucheInfo(h); return i && i.fehl ? html`<span class="an-fehl" title="Anrufversuche ohne Erfolg">📵 ${i.fehl}×</span>` : ''; })()}
       <button type="button" class="an-fav ${h.favorit ? 'on' : ''}" data-fav aria-pressed="${!!h.favorit}" aria-label="Favorit" title="Favorit">★</button>
       ${stBadge(s)}
     </header>
+    ${personHinweis(h)}
     ${ang.length ? html`<div class="an-ang">${ang.map(([k, v]) => html`<span class="an-chip"><small>${k}</small>${v}</span>`)}</div>` : ''}
     <div class="an-text ${auf ? 'auf' : ''}">${(auf ? g.nachrichten : [g.letzte]).map((m, i) => html`${auf && g.nachrichten.length > 1 ? html`<small class="muted an-mz">${fmtDT(m.eingang)}</small>` : ''}<p>${(auf ? m.nachricht : (m.nachricht || '').replace(/\n{2,}/g, '\n')) || '(ohne Nachricht)'}</p>`)}</div>
     ${lang ? html`<button type="button" class="an-mehr" data-mehr>${auf ? 'weniger' : g.nachrichten.length > 1 ? `alles lesen (${g.nachrichten.length} Nachrichten)` : 'alles lesen'}</button>` : ''}
@@ -230,7 +265,7 @@ function vonHand() {
 }
 
 function binden(el) {
-  const grp = e => P.gruppen().find(g => g.id === e.closest('[data-g]')?.dataset.g);
+  kopfBinden(el);
   el.querySelector('#an-neu').onclick = vonHand;
   { const a = el.querySelector('#an-archt'); if (a) a.onclick = () => { z.archivAuf = !z.archivAuf; render(el); }; }
   el.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { z.filter = b.dataset.f; render(el); });
@@ -240,6 +275,11 @@ function binden(el) {
   el.querySelectorAll('[data-zeig]').forEach(b => b.onclick = () => bildGross(b.dataset.ordk, Number(b.dataset.zeig)));
   bilderLaden(el);
   el.querySelectorAll('[data-ordedit]').forEach(b => b.onclick = () => ordnerDlg(b.dataset.ordedit, el));
+  kartenBinden(el);
+}
+function kartenBinden(el) {
+  const grp = e => P.gruppen().find(g => g.id === e.closest('[data-g]')?.dataset.g);
+  hinweisBinden(el, () => render(el));
   el.querySelectorAll('[data-ordner]').forEach(s => s.onchange = async () => { const g = grp(s), alt = inseratK(g), ziel = P.inserate().find(i => i.k === s.value); await P.verschieben(g, s.value); toast(`${g.name} → Ordner „${ziel?.name || s.value}“`, 'ok', { label: 'Rückgängig', fn: () => P.verschieben({ alle: g.alle.map(x => db.get('anfragen', x.id) || x) }, alt) }); });
   el.querySelectorAll('[data-mehr]').forEach(b => b.onclick = () => { const id = b.closest('[data-g]').dataset.g; z.auf.has(id) ? z.auf.delete(id) : z.auf.add(id); render(el); });
   el.querySelectorAll('[data-fav]').forEach(b => b.onclick = async () => { const g = grp(b); haptik('leicht'); await P.setzen(g, { favorit: !g.haupt.favorit }); });

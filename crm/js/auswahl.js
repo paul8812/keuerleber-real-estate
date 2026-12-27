@@ -28,7 +28,7 @@ function suche(col, q) {
   if (!w.length && !tel) return L.slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).slice(0, 7);
   const text = col === 'contacts' ? c => nameKern([fullName(c), c.firma, c.email, c.ort, c.tags].join(' ')) : p => nameKern([p.titel, p.nr, p.strasse, p.plz, p.ort].join(' '));
   const out = [];
-  for (const r of L) { const t = text(r); if (tel && col === 'contacts' && [r.mobil, r.tel].some(x => telKern(x).includes(tel))) out.push([0, r]); else if (w.length && w.every(x => t.includes(x))) out.push([w.every(x => (' ' + t).includes(' ' + x)) ? 1 : 2, r]); }
+  for (const r of L) { const t = text(r); if (tel && col === 'contacts' && [r.mobil, r.tel, ...(r.telefone || [])].some(x => telKern(x).includes(tel))) out.push([0, r]); else if (w.length && w.every(x => t.includes(x))) out.push([w.every(x => (' ' + t).includes(' ' + x)) ? 1 : 2, r]); }
   return out.sort((a, b) => a[0] - b[0] || T[col].titel(a[1]).localeCompare(T[col].titel(b[1]), 'de')).slice(0, 8).map(x => x[1]);
 }
 const wurzel = e => e.target.closest?.('.aw');

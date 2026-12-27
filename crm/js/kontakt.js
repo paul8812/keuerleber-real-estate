@@ -2,8 +2,9 @@
 // und überall sichtbar machen, wann du zuletzt mit wem gesprochen hast (Frische-Anzeige, Zeitleiste, Übersicht).
 // Gespeichert wird als normaler Verlaufseintrag (activities: art, text, datum, contactId) – keine neuen Tabellen.
 import * as db from './db.js';
-import { html, raw, esc, modal, toast, today, addDays, daysBetween, fmtDate, fullName, confirmDlg, iso } from './util.js';
-const contactOpts = () => db.all('contacts').slice().sort((a, b) => fullName(a).localeCompare(fullName(b), 'de')).map(c => [c.id, fullName(c) + (c.firma && c.nachname ? ' · ' + c.firma : '')]);
+import { html, raw, esc, modal, toast, today, addDays, daysBetween, fmtDate, fullName, iso } from './util.js';
+import { kontaktFeld } from './auswahl.js';
+import { telKern } from './abgleich.js';
 
 // Kontaktwege (Schlüssel = Aktivitätsart, bleibt kompatibel mit Verlauf, Automationen und Mail-Abgleich)
 export const WEGE = [['anruf', 'Anruf', '📞'], ['meeting', 'Treffen', '🤝'], ['whatsapp', 'WhatsApp', '💬'], ['email', 'E-Mail', '✉️'], ['besichtigung', 'Besichtigung', '🏠'], ['notiz', 'Notiz', '📝']];
@@ -114,7 +115,8 @@ function vorschlaege(q, ausser) {
     const t0 = today();
     return C.map(c => ({ c, w: c.followup && c.followup <= t0 ? 'z' + c.followup : ix.get(c.id)?.last || '' })).filter(x => x.w).sort((a, b) => b.w.localeCompare(a.w)).slice(0, 6).map(x => x.c);
   }
-  const teile = s.split(/\s+/);
+  const teile = s.split(/\s+/), t = /^[\d\s+()/-]{4,}$/.test(s) ? telKern(s) || s.replace(/\D/g, '').replace(/^0+/, '') : '';
+  if (t) return C.filter(c => [c.mobil, c.tel, ...(c.telefone || [])].some(x => telKern(x).includes(t))).slice(0, 8);
   return C.filter(c => { const h = [fullName(c), c.firma, c.ort, c.email, c.mobil, c.tel].join(' ').toLowerCase(); return teile.every(t => h.includes(t)); })
     .sort((a, b) => (ix.get(b.id)?.last || '').localeCompare(ix.get(a.id)?.last || '')).slice(0, 8);
 }
@@ -170,15 +172,18 @@ export function kontaktErfassen({ contactIds = [], art = 'anruf', text = '' } = 
     // ohne Eingabe: kompakte Vorschläge (fällige Wiedervorlagen, zuletzt kontaktiert) – mit Eingabe: Trefferliste
     vor.innerHTML = leer ? (liste.length ? '<span class="khint">Vorschläge:</span>' + liste.slice(0, 5).map(c => { const f = frische(c); return html`<button type="button" class="kpill" data-add="${c.id}" title="${f.l}"><span class="frische f-${f.k}"><i aria-hidden="true"></i></span>${fullName(c)}</button>`.s; }).join('') : '')
       : liste.length ? liste.map((c, i) => { const f = frische(c); return html`<button type="button" role="option" class="kvor ${i === 0 ? 'akt' : ''}" data-add="${c.id}" aria-selected="${i === 0 ? 'true' : 'false'}"><span class="kvn">${fullName(c)}${c.firma && c.nachname ? html` <small>${c.firma}</small>` : ''}${c.ort ? html` <small>· ${c.ort}</small>` : ''}</span><span class="frische f-${f.k}"><i aria-hidden="true"></i>${f.last ? vorWann(f.last) : 'noch nie'}</span></button>`.s; }).join('')
-      : `<p class="khint">Keine Person gefunden für „${esc(suche.value)}“</p>`;
+      : `<button type="button" class="kvor kx-neu" data-neu>＋ „${esc(suche.value.trim())}“ neu anlegen</button>`;
+    vor.querySelector('[data-neu]')?.addEventListener('click', neuePerson);
     vor.querySelectorAll('[data-add]').forEach(b => b.onclick = () => add(b.dataset.add));
   };
   const add = id => { if (!st.ids.includes(id)) st.ids.push(id); suche.value = ''; personen(); zeigeVorschlaege(); if (matchMedia('(hover:hover)').matches) suche.focus(); };
+  // Person gibt es noch nicht → kurz anlegen und gleich übernehmen
+  const neuePerson = () => { const q = suche.value.trim(), nr = /\d{5,}|@/.test(q); import('./kontakte/schnell.js').then(m => m.kontaktSchnell(nr ? { text: q } : { name: q }, c => c && add(c.id))); };
   suche.addEventListener('input', zeigeVorschlaege);
   suche.addEventListener('focus', zeigeVorschlaege); suche.addEventListener('blur', () => setTimeout(zeigeVorschlaege, 150));
-  vor.addEventListener('pointerdown', e => { if (e.target.closest('[data-add]')) e.preventDefault(); });
+  vor.addEventListener('pointerdown', e => { if (e.target.closest('[data-add],[data-neu]')) e.preventDefault(); });
   suche.addEventListener('keydown', e => {
-    if (e.key === 'Enter') { e.preventDefault(); if (liste[auswahl] && suche.value.trim()) add(liste[auswahl].id); return; }
+    if (e.key === 'Enter') { e.preventDefault(); if (suche.value.trim()) liste[auswahl] ? add(liste[auswahl].id) : neuePerson(); return; }
     if (e.key === 'Backspace' && !suche.value && st.ids.length) { st.ids.pop(); personen(); zeigeVorschlaege(); return; }
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); auswahl = Math.max(0, Math.min(liste.length - 1, auswahl + (e.key === 'ArrowDown' ? 1 : -1))); vor.querySelectorAll('.kvor').forEach((b, i) => { b.classList.toggle('akt', i === auswahl); b.setAttribute('aria-selected', i === auswahl ? 'true' : 'false'); }); }
   });
@@ -209,14 +214,14 @@ export function eintragBearbeiten(a, done) {
     </div>
     <label class="f"><span>Datum</span><input type="date" name="tag" value="${tag}" required></label>
     <label class="f"><span>Uhrzeit</span><input type="time" name="zeit" value="${zeit}"></label>
-    <label class="f full"><span>Kontakt</span><select name="contactId"><option value=""></option>${contactOpts().map(([v, t]) => html`<option value="${v}" ${v === a.contactId ? raw('selected') : ''}>${t}</option>`)}</select></label>
-    <label class="f full"><span>Notiz</span><textarea name="text" rows="4">${a.text || ''}</textarea></label>`, {
+    <label class="f full"><span>Notiz</span><textarea name="text" rows="4">${a.text || ''}</textarea></label>
+    ${kontaktFeld('contactId', 'Kontakt', a.contactId, { cls: 'full' })}`, {
     onSave: async v => {
       if (!v.tag) { toast('Bitte ein Datum angeben', 'err'); return false; }
       await db.save('activities', { ...a, art: st.art, text: v.text, contactId: v.contactId, datum: new Date(`${v.tag}T${v.zeit || '12:00'}:00`).toISOString() });
       toast('Eintrag gespeichert'); done && done();
     },
-    danger: { label: 'Löschen', confirm: 'Diesen Eintrag aus dem Verlauf löschen?', fn: async () => { await db.del('activities', a.id); toast('Eintrag gelöscht'); done && done(); } },
+    danger: { label: 'Löschen', confirm: 'Diesen Eintrag aus dem Verlauf löschen?', fn: async () => { await db.del('activities', a.id); toast('Eintrag gelöscht', '', { label: 'Rückgängig', fn: () => db.save('activities', { ...a }) }); done && done(); } },
   });
   el.querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { st.art = b.dataset.weg; el.querySelectorAll('[data-weg]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); });
   return el;
