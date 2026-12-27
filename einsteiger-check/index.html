@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Einsteiger-Check: Deine Beispielrechnung für eine Kapitalanlage | Keuerleber Immobilien</title>
+<meta name="description" content="Drei kurze Fragen, 30 Sekunden: Finde heraus, ob eine Kapitalanlage zu dir passt, und erhalte deine persönliche Beispielrechnung. Kostenlos und unverbindlich.">
+<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="https://keuerleber-immobilien.de/einsteiger-check/">
+<link rel="icon" href="/favicon.ico?g3" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?g3"><link rel="apple-touch-icon" href="/apple-touch-icon.png?g3">
+<meta name="theme-color" content="#080808">
+<link rel="preload" href="/fonts/jost-var.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/cormorant-600.woff2" as="font" type="font/woff2" crossorigin>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Keuerleber Immobilien"><meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Deine persönliche Beispielrechnung für eine Kapitalanlage"><meta property="og:description" content="3 kurze Fragen, 30 Sekunden, kostenlos und unverbindlich.">
+<meta property="og:image" content="https://keuerleber-immobilien.de/og-image.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:'Jost';src:url(/fonts/jost-var.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Cormorant Garamond';src:url(/fonts/cormorant-600.woff2) format('woff2');font-weight:500 700;font-display:swap}
+:root{--bg:#080808;--panel:#121110;--line:rgba(201,169,110,.22);--gold:#c9a96e;--gl:#d9c08a;--tx:#ede8e0;--mu:#a29d93;--sans:'Jost',-apple-system,'Helvetica Neue',sans-serif;--serif:'Cormorant Garamond',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--tx);font-family:var(--sans);font-size:17px;line-height:1.55;letter-spacing:.012em;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh;
+ background-image:radial-gradient(900px 520px at 85% -10%,rgba(201,169,110,.14),transparent 60%),radial-gradient(700px 500px at -10% 40%,rgba(201,169,110,.06),transparent 60%)}
+a{color:var(--gl);text-underline-offset:3px}
+.wrap{max-width:560px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 20px 40px}
+.brand{display:flex;justify-content:center;align-items:center;gap:11px;padding:6px 0 20px;text-decoration:none}
+.brand img{height:40px;width:auto}
+.brand b{display:block;font-family:var(--serif);font-weight:600;font-size:17px;letter-spacing:.24em;padding-left:.24em;color:var(--gl);text-transform:uppercase;line-height:1}
+.brand span{display:block;font-size:8.5px;letter-spacing:.5em;text-transform:uppercase;color:var(--tx);margin-top:5px;line-height:1}
+.who{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.who img{width:54px;height:54px;border-radius:50%;object-fit:cover;object-position:50% 12%;border:1.5px solid var(--gold);padding:2px;background:#0c0b0a}
+.who p{font-size:14px;line-height:1.3;color:var(--mu)}.who p b{display:block;color:var(--tx);font-weight:600;font-size:15.5px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,9.6vw,50px);line-height:1.03;letter-spacing:-.012em;color:#fff;text-wrap:balance;margin-bottom:12px}
+h1 em{font-style:normal;color:var(--gl)}
+.sub{color:#cfc9bd;font-size:17px;margin-bottom:22px}
+.card{background:linear-gradient(160deg,#17140e,#0d0c0a);border:1px solid var(--line);border-radius:24px;padding:22px 20px 20px;box-shadow:0 24px 60px -30px rgba(0,0,0,.9)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-bottom:10px;min-height:20px}
+.back{background:none;border:0;color:var(--mu);font:inherit;font-size:13px;letter-spacing:.02em;text-transform:none;cursor:pointer;padding:6px 2px}
+.bar{height:4px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden;margin-bottom:20px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#d9c08a,#8a6d2e);transition:width .4s ease}
+.q{font-family:var(--serif);font-weight:600;font-size:clamp(27px,7.2vw,34px);line-height:1.1;color:#fff;margin-bottom:6px;outline:0}
+.hint{font-size:14.5px;color:var(--mu);margin-bottom:16px}
+.opt{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;background:#15130f;border:1px solid var(--line);color:var(--tx);border-radius:16px;padding:0 18px;min-height:58px;font:inherit;font-size:18px;margin-bottom:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .15s,background .15s,transform .1s}
+.opt::after{content:'';width:9px;height:9px;border-right:1.5px solid var(--gold);border-top:1.5px solid var(--gold);transform:rotate(45deg);opacity:.7;flex:none}
+.opt:hover,.opt:focus-visible{border-color:var(--gold);outline:0;background:#1b1812}
+.opt:active,.opt.on{border-color:var(--gold);background:#221c11;transform:scale(.985)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.chips span{font-size:13.5px;border:1px solid var(--line);border-radius:99px;padding:5px 13px;color:var(--gl);background:rgba(201,169,110,.06)}
+.f label.l{display:block;font-size:13px;color:var(--mu);margin:0 0 5px 2px}
+.f input[type=text],.f input[type=tel],.f input[type=email]{width:100%;background:#0a0a09;border:1px solid rgba(201,169,110,.28);border-radius:14px;color:var(--tx);font:inherit;font-size:17px;padding:15px 16px;margin:0 0 12px;-webkit-appearance:none}
+.f input:focus{border-color:var(--gold);outline:0;box-shadow:0 0 0 3px rgba(201,169,110,.2)}
+.f .c{display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.5;color:var(--mu);margin:2px 0 16px}.f .c input{width:20px;height:20px;margin-top:1px;accent-color:#c9a96e;flex:none}
+.f .hp{position:absolute;left:-9999px;opacity:0}
+.go{display:block;width:100%;border:0;border-radius:99px;padding:17px;font:inherit;font-weight:600;font-size:17px;color:#141210;background:linear-gradient(135deg,#e2cb96,#b08d45 55%,#8a6d2e);cursor:pointer;text-align:center;text-decoration:none;box-shadow:0 10px 30px -12px rgba(201,169,110,.55)}
+.go:disabled{opacity:.6}.go.alt{background:none;border:1px solid var(--line);color:var(--tx);box-shadow:none;margin-top:10px}
+.err{font-size:14px;color:#e8a47c;min-height:20px;margin-top:10px}
+.res h2{font-family:var(--serif);font-weight:600;font-size:clamp(28px,7.6vw,36px);line-height:1.06;color:#fff;margin:2px 0 10px}
+.res p{color:#d6d0c4;margin-bottom:16px}
+.next{list-style:none;counter-reset:n;margin:4px 0 20px}.next li{counter-increment:n;position:relative;padding:9px 0 9px 40px;color:#cfc9bd;font-size:16px;border-top:.5px solid rgba(255,255,255,.07)}
+.next li::before{content:counter(n);position:absolute;left:0;top:8px;width:27px;height:27px;border-radius:50%;border:1px solid var(--gold);color:var(--gl);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.trust{display:grid;gap:10px;margin:26px 2px 0}.trust div{font-size:15px;color:#bdb7ab;padding-left:26px;position:relative;line-height:1.4}.trust div::before{content:'';position:absolute;left:4px;top:7px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(201,169,110,.15)}
+.fine{font-size:12.5px;color:#7f7a71;line-height:1.55;margin-top:26px;text-align:center}.fine a{color:#9c968a}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.card>div{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <a class="brand" href="/" aria-label="Keuerleber Immobilien"><img src="/logo/Wappen_gold.svg" alt="" width="35" height="40"><span><b>Keuerleber</b><span>Immobilien</span></span></a>
+ <div class="who"><img src="/paul-keuerleber.webp" alt="Paul Keuerleber" width="54" height="54"><p><b>Paul Keuerleber</b>Immobilien &amp; Investment</p></div>
+ <h1>Deine persönliche <em>Beispielrechnung</em> für eine Kapitalanlage.</h1>
+ <p class="sub">3 kurze Fragen, 30 Sekunden. Kostenlos und unverbindlich.</p>
+ <section class="card" id="fn" aria-live="polite"><noscript><p>Für den Check wird JavaScript benötigt. Schreib mir einfach: <a href="https://wa.me/4915167692176">WhatsApp</a> oder <a href="tel:+4915167692176">+49 151 67692176</a>.</p></noscript></section>
+ <div class="trust">
+  <div>Ich rechne dir ein Beispiel mit deinen echten Zahlen durch</div>
+  <div>Keine Verkaufsveranstaltung, kein Druck</div>
+  <div>Du bekommst eine ehrliche Antwort, auch wenn es noch nicht passt</div>
+ </div>
+ <p class="fine">Keuerleber Immobilien · Paul Keuerleber · Hauptstraße 12 · 95145 Oberkotzau<br>Erlaubnis nach § 34c Abs. 1 Satz 1 Nr. 1 GewO<br>Die Beispielrechnung ist unverbindlich und keine Anlage-, Steuer- oder Rechtsberatung.<br><a href="/#impressum">Impressum</a> · <a href="/#datenschutz">Datenschutz</a> · <a href="#" data-kp-cookies>Cookie-Einstellungen</a></p>
+</div>
+<script>
+(function(){
+var KEY='3fe8574f-a84d-49f3-96dc-0d8abf0975c8',URL='https://api.web3forms.com/submit',TEL='+49 151 67692176';
+var el=document.getElementById('fn');
+/* Schwellen: Brutto ab 3.500 € und Eigenkapital ab 10.000 € = erfüllt (ok:1) */
+var Q=[
+ {t:'Wie hoch ist dein Brutto im Monat?',h:'Grob reicht völlig.',k:'Brutto pro Monat',o:[['Unter 3.500 €',0],['3.500 – 4.500 €',1],['4.500 – 6.000 €',1],['Über 6.000 €',1]]},
+ {t:'Wie viel Eigenkapital willst du einbringen?',h:'Erspartes, das du einsetzen kannst.',k:'Eigenkapital',o:[['Unter 10.000 €',0],['10.000 – 30.000 €',1],['30.000 – 60.000 €',1],['Über 60.000 €',1]]}
+];
+var A=[],step=0,res=null;
+var qs=new URLSearchParams(location.search),quelle=(qs.get('utm_source')||qs.get('ref')||'direkt').slice(0,40);
+function esc(s){return String(s).replace(/[<>&"]/g,'')}
+function bar(){return '<div class="bar" aria-hidden="true"><i style="width:'+Math.round((step+1)/3*100)+'%"></i></div>'}
+function top(n){return '<div class="top"><span>Schritt '+n+' von 3</span>'+(step>0?'<button type="button" class="back">← Zurück</button>':'')+'</div>'}
+function draw(h,focus){el.innerHTML='<div>'+h+'</div>';var f=el.querySelector('.q,.res h2');if(f&&focus){f.setAttribute('tabindex','-1');f.focus({preventScroll:true})}
+ var r=el.getBoundingClientRect();if(step>0&&(r.top<10||r.top>innerHeight*.5))window.scrollTo({top:scrollY+r.top-14,behavior:'smooth'});
+ var b=el.querySelector('.back');if(b)b.onclick=function(){step--;show(true)}}
+function show(focus){
+ if(step<2){var q=Q[step];
+  var h=top(step+1)+bar()+'<h2 class="q">'+q.t+'</h2><p class="hint">'+q.h+'</p>';
+  q.o.forEach(function(o,n){h+='<button type="button" class="opt" data-n="'+n+'">'+o[0]+'</button>'});
+  draw(h,focus);
+  el.querySelectorAll('.opt').forEach(function(b){b.onclick=function(){b.classList.add('on');A[step]=+b.dataset.n;setTimeout(function(){step++;show(true)},170)}});
+ }else contact(focus);
+}
+function summary(){return '<div class="chips"><span>'+Q[0].o[A[0]][0]+' brutto</span><span>'+Q[1].o[A[1]][0]+' Eigenkapital</span></div>'}
+function contact(focus){
+ var h=top(3)+bar()+'<h2 class="q">Wohin darf ich deine Beispielrechnung schicken?</h2><p class="hint">Ich melde mich persönlich, werktags innerhalb von 24 Stunden.</p>'+summary()+
+ '<form class="f" novalidate><label class="l" for="fn1">Name</label><input id="fn1" type="text" name="n" autocomplete="name" placeholder="Vor- und Nachname"><label class="l" for="fn2">Telefon</label><input id="fn2" type="tel" name="t" autocomplete="tel" inputmode="tel" placeholder="z. B. 0151 1234567"><label class="l" for="fn3">E-Mail</label><input id="fn3" type="email" name="m" autocomplete="email" inputmode="email" placeholder="name@beispiel.de"><input class="hp" type="text" name="bc" tabindex="-1" autocomplete="off" aria-hidden="true">'+
+ '<label class="c"><input type="checkbox" name="ok"><span>Ich bin einverstanden, dass Keuerleber Immobilien meine Angaben zur Erstellung der Beispielrechnung verarbeitet und mich dazu telefonisch und per E-Mail kontaktiert. Mehr in der <a href="/#datenschutz" target="_blank" rel="noopener">Datenschutzerklärung</a>.</span></label>'+
+ '<button class="go" type="submit">Beispielrechnung anfordern</button><p class="err" role="alert"></p></form>';
+ draw(h,focus);
+ var f=el.querySelector('form'),er=el.querySelector('.err');
+ f.onsubmit=function(e){e.preventDefault();
+  var n=f.n.value.trim(),t=f.t.value.trim(),m=f.m.value.trim();
+  if(n.length<2){er.textContent='Bitte gib deinen Namen an.';f.n.focus();return}
+  if(t.replace(/\D/g,'').length<6){er.textContent='Bitte gib eine gültige Telefonnummer an.';f.t.focus();return}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m)){er.textContent='Bitte gib eine gültige E-Mail-Adresse an.';f.m.focus();return}
+  if(!f.ok.checked){er.textContent='Bitte bestätige die Einwilligung.';return}
+  if(f.bc.value)return;
+  var ok=Q[0].o[A[0]][1]+Q[1].o[A[1]][1];
+  var kurz=ok===2?'attraktiv':ok===1?'mit Bedingungen':'noch nicht';
+  var btn=f.querySelector('.go');btn.disabled=true;btn.textContent='Wird gesendet…';er.textContent='';
+  var msg='LEAD — EINSTEIGER-CHECK (Instagram)\n\nName: '+n+'\nTelefon: '+t+'\nE-Mail: '+m+'\n\nBrutto pro Monat: '+Q[0].o[A[0]][0]+'\nEigenkapital: '+Q[1].o[A[1]][0]+'\nErgebnis: '+kurz+'\nQuelle: '+quelle+'\n\nEinwilligung zu Anruf und E-Mail erteilt.';
+  var d={access_key:KEY,subject:'Neuer Lead ('+kurz+'): '+n,from_name:'Keuerleber Immobilien — Funnel',botcheck:'',message:msg,name:n,'Telefon':t,'E-Mail':m,'Brutto pro Monat':Q[0].o[A[0]][0],'Eigenkapital':Q[1].o[A[1]][0],'Ergebnis':kurz,'Quelle':quelle,'Seite':location.pathname};
+  fetch(URL,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(d)})
+   .then(function(r){return r.json()}).then(function(j){if(j&&j.success===false)throw 0;res={n:n,ok:ok};result()})
+   .catch(function(){btn.disabled=false;btn.textContent='Beispielrechnung anfordern';er.innerHTML='Das Senden hat nicht geklappt. Schreib mir bitte kurz per <a href="https://wa.me/4915167692176">WhatsApp</a> oder ruf an: <a href="tel:+4915167692176">'+TEL+'</a>'})
+ };
+}
+function result(){
+ var ok=res.ok,vn=esc(res.n.split(' ')[0]),t,x;
+ if(ok===2){t='Eine Kapitalanlage ist für dich attraktiv.';x='Mit deinem Einkommen und deinem Eigenkapital bringst du gute Voraussetzungen mit. Ich rechne dir ein Beispiel mit deinen Zahlen durch.'}
+ else if(ok===1){t='Das kann passen, ich schaue es mir genau an.';x='Einer der beiden Punkte ist noch knapp. Das heißt nicht, dass es nicht geht. Oft lässt sich über Rate, Laufzeit oder Förderung etwas machen. Ich sage dir ehrlich, was realistisch ist.'}
+ else{t='Aktuell noch knapp, aber reden lohnt sich.';x='Nach deinen Angaben ist es im Moment eher schwierig. Ich sage dir offen, was fehlt und wie du dort hinkommst, ganz ohne Verkaufsdruck.'}
+ var h='<div class="res"><div class="bar" aria-hidden="true"><i style="width:100%"></i></div><p class="top"><span>Danke, '+vn+'</span></p><h2>'+t+'</h2><p>'+x+'</p>'+
+  '<ol class="next"><li>Ich rechne deine Beispielrechnung durch</li><li>Ich melde mich werktags innerhalb von 24 Stunden</li><li>Du entscheidest in Ruhe, ohne Druck</li></ol>'+
+  '<a class="go" href="/erstgespraech/">Termin direkt aussuchen</a><a class="go alt" href="https://wa.me/4915167692176?text='+encodeURIComponent('Hallo Paul, ich habe den Check gemacht und freue mich auf meine Beispielrechnung.')+'">Per WhatsApp schreiben</a></div>';
+ step=3;draw(h,true);var tr=document.querySelector('.trust');if(tr)tr.style.display='none';
+}
+show(false);
+})();
+</script>
+<script src="/consent.js?v=2" defer></script>
+<script src="/lead-sync.js?v=2" defer></script>
+</body>
+</html>
