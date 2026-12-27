@@ -26,8 +26,8 @@ function mailCard() {
     <div class="actions"><button type="button" class="btn primary" data-mson2>Postfach hinzufügen</button><button type="button" class="btn ghost" data-msoff2 hidden>Entfernen</button></div>
     <p class="small" id="msmsg2"></p>
     <div id="mssetup" hidden><p class="bad small">Einmalige Einrichtung fehlt noch:</p><ol class="steps"><li><a class="lnk" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor in Supabase öffnen</a></li><li><button type="button" class="btn" data-mssql>SQL kopieren</button> und dort einfügen, <b>Run</b> klicken</li><li>Edge Function <code>mailsync</code> bereitstellen (siehe crm/SETUP.md)</li></ol></div>
-    <ul class="steps"><li><b>Anfragen</b> über ImmoScout24, Immowelt und Kleinanzeigen sowie Website-Mails, die nicht schon direkt ins CRM kamen → Kontakt anlegen, Vorgang in der Vertriebs-Pipeline, Aufgabe „Erstkontakt“. Terminwünsche landen als Termin „(angefragt)“ im Kalender.</li>
-      <li><b>Mail von einem Kontakt</b> → Eintrag im Verlauf + Aufgabe „Antworten“.</li>
+    <ul class="steps"><li><b>Anfragen</b> über ImmoScout24, Immowelt und Kleinanzeigen sowie Website-Mails, die nicht schon direkt ins CRM kamen → Kontakt anlegen, Vorgang in der Vertriebs-Pipeline. Terminwünsche landen als Termin „(angefragt)“ im Kalender.</li>
+      <li><b>Mail von einem Kontakt</b> → Eintrag im Verlauf und im Posteingang.</li>
       <li><b>Antwort gesendet</b> (Outlook → Gesendet) → Eintrag im Verlauf, offene Antwort-Aufgaben zu diesem Kontakt werden automatisch erledigt.</li>
       <li><b>Unbekannte Absender</b> → <a class="lnk" href="#/posteingang">Posteingang</a>: dort per Klick Kontakt anlegen, zuordnen, Aufgabe oder ignorieren.</li>
       <li>Newsletter, Werbung und Abwesenheitsnotizen werden übersprungen. Mails bleiben in Outlook ungelesen; es wird nie etwas gesendet oder gelöscht. Das Passwort liegt verschlüsselt in Supabase (Vault) und ist im CRM nicht mehr lesbar.</li></ul>`;
@@ -35,7 +35,7 @@ function mailCard() {
 
 function webCard() {
   const st = anfragen.status;
-  const st1 = st.ok ? html`<p>✓ <b>Aktiv.</b> Anfragen aus allen Website-Formularen (Beratungs-Popup, Kontakt, Objekt, Termin, Vorab-Liste, Renditerechner) landen sofort als Kontakt, Vorgang und Aufgabe im CRM – auch wenn dein Mac aus ist. Geprüft wird alle 2 Minuten, solange das CRM offen ist; sonst beim nächsten Öffnen.</p><p class="muted small">${st.neu ? st.neu + ' Anfrage(n) in dieser Sitzung übernommen · ' : ''}zuletzt geprüft ${fmtDT(st.zuletzt)}</p>`
+  const st1 = st.ok ? html`<p>✓ <b>Aktiv.</b> Anfragen aus allen Website-Formularen (Beratungs-Popup, Kontakt, Objekt, Termin, Vorab-Liste, Renditerechner) landen sofort als Kontakt und Vorgang im CRM – auch wenn dein Mac aus ist. Geprüft wird alle 2 Minuten, solange das CRM offen ist; sonst beim nächsten Öffnen.</p><p class="muted small">${st.neu ? st.neu + ' Anfrage(n) in dieser Sitzung übernommen · ' : ''}zuletzt geprüft ${fmtDT(st.zuletzt)}</p>`
     : st.ok === false && st.fehler === 'nicht eingerichtet' ? html`<p><b>Noch nicht eingerichtet</b> – einmalig (1 Minute):</p>
       <ol class="steps"><li><a class="lnk" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor in Supabase öffnen</a></li><li><button type="button" class="btn" data-websql>SQL kopieren</button> und dort einfügen</li><li>Auf <b>Run</b> klicken, hier auf <button type="button" class="btn ghost" data-webcheck>Erneut prüfen</button></li></ol>`
     : st.ok === false ? html`<p class="bad">⚠️ ${st.fehler}</p><div class="actions"><button type="button" class="btn ghost" data-webcheck>Erneut prüfen</button></div>`

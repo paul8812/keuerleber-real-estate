@@ -75,7 +75,7 @@ export function aufraeumen() {
   if (!db.all('tasks').length) { toast('Es gibt keine Aufgaben'); return; }
   const gr = {}; autos.forEach(t => { const g = grundName(t); (gr[g] ||= []).push(t); });
   const namen = Object.keys(gr).sort((a, b) => gr[b].length - gr[a].length);
-  const RULEMAP = { 'Erstkontakt': ['neuerInteressent'], 'Suchprofil erfragen': ['suchprofil'] };
+  const RULEMAP = { 'Vorgang nachfassen': ['dealStillstand'], 'Feedback einholen': ['besichtigungFeedback'], 'Interessent informieren': ['matches'], 'Doppelten Kontakt prüfen': ['dubletten'] };
   const { el } = modal('Automatische Aufgaben löschen', html`
     <p class="full muted">Wähle, welche vom CRM automatisch angelegten Aufgaben gelöscht werden sollen (z. B. die „Erstkontakt“-Aufgaben nach dem Kontakt-Import). Selbst angelegte Aufgaben bleiben unberührt. Die Kontakte selbst werden nicht angetastet.</p>
     ${namen.map((n, i) => html`<label class="f chk full"><input type="checkbox" data-g="${i}" ${gr[n].some(t => !t.done) ? html`checked` : ''}><span>${n} <span class="muted">(${gr[n].length}, davon ${gr[n].filter(t => !t.done).length} offen)</span></span></label>`)}
@@ -92,7 +92,7 @@ export function aufraeumen() {
       try { await db.delMany('tasks', del.map(t => t.id), (n, m) => { if (m > 100) toast(`${n} von ${m} gelöscht …`); }); }
       catch (e) { toast('Löschen abgebrochen: ' + (e.message || e), 'err'); return false; }
       if (el.querySelector('[data-regeln]').checked) {
-        const ids = alle ? ['neuerInteressent', 'suchprofil', 'dubletten'] : sel.flatMap(n => RULEMAP[n] || []);
+        const ids = alle ? ['dealStillstand', 'phasenSchritte', 'matches', 'dubletten'] : sel.flatMap(n => RULEMAP[n] || []);
         if (ids.length) { const auto = { ...(db.settings().auto || {}) }; ids.forEach(id => { auto[id] = { ...(auto[id] || {}), on: false }; }); await db.saveSettings({ ...db.settings(), auto }); }
       }
       toast(`${del.length} Aufgabe${del.length > 1 ? 'n' : ''} gelöscht`);
