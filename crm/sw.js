@@ -1,7 +1,7 @@
 // Keuerleber CRM – App-Dateien fürs Öffnen ohne Netz (Handy im Funkloch, Zug, Keller).
 // Immer zuerst frisch aus dem Netz; nur wenn kein Netz da ist (oder es länger als 4 s hängt), die zuletzt geladene Fassung.
 // Daten (Supabase), Telegram usw. werden nie angefasst – die laufen über den Gerätespeicher der App.
-const CACHE = 'kre-crm-app-v37';
+const CACHE = 'kre-crm-app-v38';
 const START = ['./', './index.html', './style.css', './css/social.css', './css/haptik.css', './css/fahrten.css', './css/politur.css', './css/anfragen.css', './css/dashboard.css', './css/expose.css', './css/unterlagen.css', './css/posteingang.css', './css/kundenlinks.css', './css/angebote.css', './css/kalender.css', './css/vorlagen.css', './css/assistent.css', './css/auswahl.css', './css/push.css', './css/board-neu.css', './css/kontakte-neu.css', './css/leads-neu.css', './css/termine-neu.css', './css/objekte-neu.css', './manifest.webmanifest', './vendor/supabase.js?v=2.45.4'];
 const eigen = u => { try { return new URL(u, self.location.href).origin === self.location.origin; } catch { return false; } };
 
@@ -27,8 +27,8 @@ self.addEventListener('fetch', e => {
     const c = await caches.open(CACHE);
     const alt = await c.match(r) || (r.mode === 'navigate' ? (await c.match('./index.html')) || (await c.match('./')) : null);
     // Programmdateien immer beim Server nachfragen (304, wenn unverändert): sonst mischen sich nach einem Update alte und neue Dateien
-    const frisch = r.mode !== 'navigate' && /\.(js|mjs|css)(\?|$)/.test(r.url);
-    const netz = (frisch ? fetch(r, { cache: 'no-cache' }) : fetch(r)).then(res => { if (res.ok && res.type === 'basic') c.put(r, res.clone()).catch(() => {}); return res; });
+    const start = r.mode === 'navigate' && new URL(r.url).pathname === new URL(self.registration.scope).pathname, datei = r.mode !== 'navigate' && /\.(js|mjs|css)(\?|$)/.test(r.url);
+    const netz = (start ? fetch(r.url, { cache: 'no-cache' }) : datei ? fetch(r, { cache: 'no-cache' }) : fetch(r)).then(res => { if (res.ok && res.type === 'basic') c.put(r, res.clone()).catch(() => {}); return res; });
     if (!alt) return netz;
     // Mit gespeicherter Fassung als Rückfall: Netz bevorzugen, bei Ausfall oder Hängen die gespeicherte nehmen
     e.waitUntil(netz.catch(() => {}));

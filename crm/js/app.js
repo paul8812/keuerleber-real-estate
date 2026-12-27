@@ -224,7 +224,22 @@ function loginScreen({ mfa = false } = {}) {
 boot();
 // App-Dateien fürs Öffnen ohne Netz (Daten laufen über den Gerätespeicher, siehe db.js)
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  navigator.serviceWorker.register('sw.js').catch(e => console.warn('Service Worker', e));
+  // Neue Fassung → lädt sich von selbst neu: beim Öffnen, beim Zurückkommen in die App oder nach 10 Min. Ruhe, nie mitten in einer Eingabe.
+  // Noch nicht übertragene Änderungen liegen im Gerätespeicher (db.js) und bleiben dabei erhalten.
+  const sw = navigator.serviceWorker, lief = !!sw.controller; let neu = false, beruehrt = 0, gefragt = Date.now();
+  const wechseln = () => {
+    const a = document.activeElement, eingabe = !!a && (a.matches('input, textarea, select') || a.isContentEditable);
+    if (!neu || document.hidden || eingabe || document.querySelector('.modal-bg, .msheet-bg, .toast.mitaktion') || Date.now() - (+sessionStorage.getItem('kre-neu') || 0) < 120000) return;
+    sessionStorage.setItem('kre-neu', Date.now()); location.reload();
+  };
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { beruehrt = Date.now(); }, { passive: true, capture: true }));
+  sw.addEventListener('controllerchange', () => { if (lief) { neu = true; if (!beruehrt) wechseln(); } });
+  setInterval(() => { if (Date.now() - beruehrt > 600000) wechseln(); }, 60000);
+  sw.register('sw.js').then(reg => document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    beruehrt = 0; setTimeout(() => { if (!beruehrt) wechseln(); }, 1200);   // kurz warten: das Antippen einer Mitteilung setzt erst die Seite
+    if (Date.now() - gefragt > 900000) { gefragt = Date.now(); reg.update().catch(() => {}); }
+  })).catch(e => console.warn('Service Worker', e));
   // alle beim Start geladenen App-Dateien merken lassen (Module, Logos) → nächstes Öffnen klappt auch ohne Netz
   navigator.serviceWorker.ready.then(r => setTimeout(() => r.active?.postMessage({ cache: [location.href.split('#')[0], ...performance.getEntriesByType('resource').map(e => e.name).filter(u => u.startsWith(location.origin))] }), 3000)).catch(() => {});
 }
