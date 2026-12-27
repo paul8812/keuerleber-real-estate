@@ -7,17 +7,36 @@ import * as google from './google.js';
 import { ausstehend } from './website.js';
 import * as KL from './kundenlinks.js';
 
+// Aus einer Anfrage entsteht keine Aufgabe, und nachgefasst wird erst nach der Besichtigung (Pauls Vorgabe, 27.12.2026).
 // Was in jeder Pipeline-Phase als Nächstes zu tun ist
 export const SCHRITTE = {
-  vertrieb: { 'Anfrage': 'Exposé & Kurzkalkulation senden, Beratungstermin anbieten', 'Beratungsgespräch': 'Persönliche Berechnung (Steuervorteil, Cashflow) erstellen & Besichtigung anbieten', 'Besichtigung': 'Finanzierungsunterlagen / Bankzusage anfordern', 'Finanzierung / Prüfung': 'Finanzierungszusage prüfen, Reservierung anbieten', 'Reservierung': 'Reservierung an Verkäufer melden, Notartermin & Kaufvertragsentwurf anfordern', 'Notartermin': 'Unterlagen an Notar senden – nach Beurkundung Vergütung beim Verkäufer abrechnen' },
-  akquise: { 'Neuer Lead': 'Verkäufer / Bauträger anrufen (Erstgespräch)', 'Erstkontakt': 'Preisliste, Grundrisse & Objektunterlagen anfordern', 'Bewertung / Besichtigung': 'Objekt prüfen & Anleger-Kalkulation erstellen', 'Angebot / Maklerauftrag': 'Vertriebsvereinbarung (Vergütung je Einheit) abschließen' },
+  vertrieb: { 'Besichtigung': 'Finanzierungsunterlagen / Bankzusage anfordern', 'Finanzierung / Prüfung': 'Finanzierungszusage prüfen, Reservierung anbieten', 'Reservierung': 'Reservierung an Verkäufer melden, Notartermin & Kaufvertragsentwurf anfordern', 'Notartermin': 'Unterlagen an Notar senden – nach Beurkundung Vergütung beim Verkäufer abrechnen' },
+  akquise: { 'Erstkontakt': 'Preisliste, Grundrisse & Objektunterlagen anfordern', 'Bewertung / Besichtigung': 'Objekt prüfen & Anleger-Kalkulation erstellen', 'Angebot / Maklerauftrag': 'Vertriebsvereinbarung (Vergütung je Einheit) abschließen' },
 };
+/** Hat dieser Kontakt schon besichtigt? (vergangener Besichtigungstermin, außer „nicht erschienen“, oder eingetragene Besichtigung) */
+export function besichtigt(contactId) {
+  if (!contactId) return false; const t0 = today(), uhr = new Date().toTimeString().slice(0, 5);
+  return db.all('events').some(e => e.contactId === contactId && e.art === 'Besichtigung' && e.ergebnis !== 'fehlt' && (e.datum < t0 || (e.datum === t0 && (e.ende || e.start || '99') <= uhr)))
+    || db.all('activities').some(a => a.contactId === contactId && a.art === 'besichtigung' && (a.datum || '').slice(0, 10) <= t0);
+}
+const NACH_BESICHTIGUNG = ['Finanzierung / Prüfung', 'Reservierung', 'Notartermin'];
+/** Darf zu diesem Vorgang nachgefasst werden? Eigentümer-Akquise läuft ohne Besichtigung eines Interessenten. */
+const nachfassbar = x => (x.board === 'akquise' && x.stage !== 'Neuer Lead') || (x.board === 'vertrieb' && NACH_BESICHTIGUNG.includes(x.stage)) || besichtigt(x.contactId);
+/** Automatisch angelegte Aufgaben, die nach dieser Vorgabe nicht (mehr) entstehen. Von Hand geplante Schritte bleiben immer. */
+export function ueberholt(t) {
+  const k = t.auto || '', vomCrm = /^⚡ /.test(t.titel || '');
+  if (/^(wa|mail:wa):/.test(k) || (k.startsWith('ni:') && /^(📞 Rückruf: |📅 Termin bestätigen: |Neue Website-Anfrage beantworten: )/.test(t.titel || ''))) return true;
+  if (!vomCrm) return false;
+  if (/^(ni|sp|tb|te|mail):/.test(k)) return true;
+  if (/^(ln|ae):/.test(k)) return !besichtigt(t.contactId);
+  if (/^(ds|st):/.test(k)) { const x = db.get('deals', k.split(':')[1]); return !!x && (!nachfassbar(x) || (k.startsWith('st:') && !SCHRITTE[x.board]?.[k.split(':').slice(2).join(':')])); }
+  return false;
+}
 const KONTAKT_ARTEN = ['anruf', 'email', 'meeting', 'whatsapp', 'besichtigung'];
 
 export const RULES = [
-  { id: 'neuerInteressent', name: 'Neuer Interessent → Erstkontakt', desc: 'Legt für jeden neuen Interessenten eine Aufgabe „Erstkontakt“ an.', days: 1, unit: 'Tage nach Anlage' },
   { id: 'besichtigungFeedback', name: 'Nach Besichtigung → Feedback einholen', desc: 'Nach jedem vergangenen Besichtigungstermin entsteht eine Nachfass-Aufgabe.', days: 1, unit: 'Tage nach Termin' },
-  { id: 'dealStillstand', name: 'Vorgang ohne Bewegung → Nachfassen', desc: 'Offene Vorgänge, die lange unverändert sind, erzeugen eine Aufgabe.', days: 5, unit: 'Tage Stillstand' },
+  { id: 'dealStillstand', name: 'Nach Besichtigung keine Bewegung → Nachfassen', desc: 'Nur wenn schon besichtigt wurde (oder der Vorgang in Finanzierung, Reservierung oder Notartermin steht) und sich lange nichts getan hat.', days: 5, unit: 'Tage Stillstand' },
   { id: 'kaltKontakt', name: 'Lange nicht kontaktiert → Kontakt aufnehmen', desc: 'Eigentümer/Investoren ohne Kontakt erhalten monatlich eine Erinnerung.', days: 60, unit: 'Tage ohne Kontakt' },
   { id: 'wiedervorlage', name: 'Wiedervorlage fällig → Aufgabe', desc: 'Aus dem Wiedervorlage-Datum eines Kontakts wird automatisch eine Aufgabe.', days: null },
   { id: 'geburtstag', name: 'Geburtstag → Gruß senden', desc: 'Aufgabe am Geburtstag (Vorlage „Geburtstagsgruß“ nutzen).', days: 0, unit: 'Tage vorher' },
@@ -28,17 +47,14 @@ export const RULES = [
   { id: 'abschluss', name: 'Abschluss → Folgeaufgaben', desc: 'Nach Verkauf: Empfehlung/Bewertung anfragen. Nach Auftrag: Objekt vorbereiten.', days: 14, unit: 'Tage nach Abschluss' },
   { id: 'rechnungStellen', name: 'Verkauf abgeschlossen → Vergütung abrechnen', desc: 'Jeder abgeschlossene Verkauf ohne Rechnung erzeugt „Vergütung beim Verkäufer abrechnen“ (Finanzen → Rechnung fällig).', days: null },
   { id: 'rechnungFaellig', name: 'Rechnung überfällig → Zahlung anmahnen', desc: 'Offene Rechnungen nach Fälligkeit erzeugen eine Aufgabe zur Zahlungserinnerung.', days: 3, unit: 'Tage nach Fälligkeit' },
-  { id: 'phasenSchritte', name: 'Neue Pipeline-Phase → nächster Schritt', desc: 'Jede Phase eines Vorgangs erzeugt automatisch die passende To-do (z. B. Reservierung → Notartermin vereinbaren). Beim Weiterschieben erledigt sich die alte von selbst.', days: null },
-  { id: 'terminBestaetigen', name: 'Termin morgen → bestätigen', desc: 'Am Vortag jeder Besichtigung/jedes Kundentermins entsteht „Termin bestätigen“.', days: 1, unit: 'Tage vorher' },
-  { id: 'suchprofil', name: 'Interessent ohne Suchprofil → erfragen', desc: 'Damit das Objekt-Matching funktioniert: Aufgabe „Suchprofil erfragen“.', days: 2, unit: 'Tage nach Anlage' },
+  { id: 'phasenSchritte', name: 'Neue Pipeline-Phase → nächster Schritt', desc: 'Ab der Besichtigung erzeugt jede Phase die passende Aufgabe (z. B. Reservierung → Notartermin anfordern). Neue Anfragen erzeugen keine. Beim Weiterschieben erledigt sich die alte von selbst.', days: null },
   { id: 'dubletten', name: 'Doppelter Kontakt → prüfen', desc: 'Gleiche E-Mail oder Telefonnummer bei zwei Kontakten erzeugt eine Prüf-Aufgabe.', days: null },
   { id: 'websiteFehlt', name: 'Aktives Objekt nicht online → veröffentlichen', desc: 'Aktive Objekte, die nicht auf keuerleber-immobilien.de stehen (oder ungespeicherte Änderungen haben), erzeugen eine Aufgabe.', days: 2, unit: 'Tage Wartezeit' },
-  { id: 'autoErledigt', name: 'Kontakt aufgenommen → Aufgabe erledigt', desc: 'Sobald du einen Anruf, eine Mail oder ein Treffen beim Kontakt einträgst (oder eine Mail aus Outlook rausgeht), haken sich „Erstkontakt“, „Feedback“, „Nachfassen“ usw. selbst ab.', days: null },
+  { id: 'autoErledigt', name: 'Kontakt aufgenommen → Aufgabe erledigt', desc: 'Sobald du einen Anruf, eine Mail oder ein Treffen beim Kontakt einträgst (oder eine Mail aus Outlook rausgeht), haken sich „Feedback“, „Nachfassen“ usw. selbst ab.', days: null },
   { id: 'belegPruefen', name: 'KI-Beleg unsicher → prüfen', desc: 'Belege, bei denen die KI unsicher war oder einen Hinweis hat (z. B. Bewirtung), erzeugen eine Prüf-Aufgabe. Offene Eingangsrechnungen erzeugen „Rechnung bezahlen“.', days: null },
-  { id: 'linkNachfassen', name: 'Kundenlink ohne Reaktion → nachfassen', desc: 'Hast du Exposé und Unterlagen per Kundenlink verschickt und es kam kein Kontakt zustande, entsteht eine Aufgabe – mit Hinweis, ob der Link geöffnet wurde, und einem Textvorschlag.', days: 3, unit: 'Tage nach Versand' },
-  { id: 'auskunftErinnern', name: 'Selbstauskunft offen → erinnern', desc: 'Angeforderte Selbstauskunft noch nicht ausgefüllt: Aufgabe mit fertigem Erinnerungstext.', days: 3, unit: 'Tage nach Versand' },
+  { id: 'linkNachfassen', name: 'Kundenlink ohne Reaktion → nachfassen', desc: 'Nur nach einer Besichtigung: Hast du Exposé und Unterlagen per Kundenlink verschickt und es kam kein Kontakt zustande, entsteht eine Aufgabe – mit Hinweis, ob der Link geöffnet wurde, und einem Textvorschlag.', days: 3, unit: 'Tage nach Versand' },
+  { id: 'auskunftErinnern', name: 'Selbstauskunft offen → erinnern', desc: 'Nur nach einer Besichtigung: Angeforderte Selbstauskunft noch nicht ausgefüllt: Aufgabe mit fertigem Erinnerungstext.', days: 3, unit: 'Tage nach Versand' },
   { id: 'auskunftPruefen', name: 'Selbstauskunft eingegangen → prüfen', desc: 'Sobald ein Mietinteressent die Selbstauskunft absendet, entsteht „Selbstauskunft prüfen“ mit den wichtigsten Angaben.', days: null },
-  { id: 'terminEinladung', name: 'Terminlink ohne Buchung → nachfassen', desc: 'Interessent hat den Terminlink bekommen, aber keinen Termin gebucht: Aufgabe mit Textvorschlag.', days: 2, unit: 'Tage nach Versand' },
   { id: 'onlineBuchung', name: 'Online gebuchter Termin → Anfrage auf „Besichtigung“', desc: 'Bucht ein Interessent über den Terminlink, steht der Termin im Kalender und die Anfrage springt auf „Besichtigung“.', days: null },
   { id: 'statusSync', name: 'Pipeline → Objektstatus', desc: 'Notartermin im Vertrieb setzt das Objekt automatisch auf „Notartermin“ (die Reservierung mit Frist fragt das Board direkt ab).', days: null },
 ];
@@ -61,15 +77,16 @@ export async function run({ manual = false } = {}) {
     const contacts = db.all('contacts'), props = db.all('properties'), deals = db.all('deals'), events = db.all('events');
     const isOpen = x => { const P = PIPELINES[x.board]; return P && x.stage !== P.won && x.stage !== P.lost; };
 
+    // Überholte automatische Aufgaben abhaken (nicht löschen: so legt sie auch ein Gerät mit alter Fassung nicht neu an)
+    for (const t of db.all('tasks')) if (!t.done && ueberholt(t)) { await db.save('tasks', { ...t, done: true, doneAt: new Date().toISOString(), entfallen: true }); n++; }
+
     // Kundenlinks: Online-Buchungen übernehmen, Nachfass-Aufgaben mit Textvorschlag
     if (on('onlineBuchung')) { const nb = await KL.buchungenVerarbeiten(); if (nb) toast(`🗓 ${nb} neue Online-Buchung${nb === 1 ? '' : 'en'} im Kalender`); }
-    { const REGEL = { ln: 'linkNachfassen', ae: 'auskunftErinnern', ap: 'auskunftPruefen', te: 'terminEinladung' };
-      for (const v of KL.nachfassen({ objekt: d('linkNachfassen') || 3, auskunft: d('auskunftErinnern') || 3, termin: d('terminEinladung') || 2 })) if (on(REGEL[v.key.slice(0, 2)])) await mk(v.key, v.titel, v.faellig, v.ref, v.prio || 'normal'); }
-    if (on('neuerInteressent')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status !== 'Archiv' && !c.importiert && c.created && daysBetween(c.created.slice(0, 10), t0) <= 7)
-      await mk('ni:' + c.id, `Erstkontakt: ${fullName(c)}`, addDays(c.created.slice(0, 10), d('neuerInteressent')), { contactId: c.id }, 'hoch');
+    { const REGEL = { ln: 'linkNachfassen', ae: 'auskunftErinnern', ap: 'auskunftPruefen' };
+      for (const v of KL.nachfassen({ objekt: d('linkNachfassen') || 3, auskunft: d('auskunftErinnern') || 3, termin: 2 })) if (REGEL[v.key.slice(0, 2)] && on(REGEL[v.key.slice(0, 2)]) && (v.key.startsWith('ap:') || besichtigt(v.ref.contactId))) await mk(v.key, v.titel, v.faellig, v.ref, v.prio || 'normal'); }
     if (on('besichtigungFeedback')) for (const e of events) if (e.art === 'Besichtigung' && e.contactId && !e.danach && e.datum < t0 && daysBetween(e.datum, t0) <= 21)
       await mk('bf:' + e.id, `Feedback einholen: ${nm(e.contactId)} (${e.titel})`, addDays(e.datum, d('besichtigungFeedback')), { contactId: e.contactId, propertyId: e.propertyId });
-    if (on('dealStillstand')) for (const x of deals) if (isOpen(x) && x.updated && daysBetween(x.updated.slice(0, 10), t0) >= d('dealStillstand'))
+    if (on('dealStillstand')) for (const x of deals) if (isOpen(x) && nachfassbar(x) && x.updated && daysBetween(x.updated.slice(0, 10), t0) >= d('dealStillstand'))
       await mk(`ds:${x.id}:${x.updated.slice(0, 10)}`, `Vorgang nachfassen: ${x.titel}`, t0, { contactId: x.contactId, propertyId: x.propertyId });
     if (on('kaltKontakt')) for (const c of contacts) if (c.status === 'Aktiv' && ['Eigentümer', 'Investor', 'Verkäufer', 'Vermieter', 'Bauträger / Verkäufer'].includes(c.kategorie)) {
       const last = (lastContact(c.id) || c.created || '').slice(0, 10);
@@ -108,12 +125,8 @@ export async function run({ manual = false } = {}) {
       const P = PIPELINES[x.board]; if (!P) continue;
       for (const t of db.all('tasks')) if (!t.done && (t.auto || '').startsWith(`st:${x.id}:`) && t.auto !== `st:${x.id}:${x.stage}`) { await db.save('tasks', { ...t, done: true, doneAt: new Date().toISOString() }); n++; }
       const step = SCHRITTE[x.board]?.[x.stage], since = (x.stageAt || x.updated || x.created || '').slice(0, 10);
-      if (step && isOpen(x) && since && daysBetween(since, t0) <= 7) await mk(`st:${x.id}:${x.stage}`, `${step}: ${x.contactId ? nm(x.contactId) : x.titel}`, t0, { contactId: x.contactId, propertyId: x.propertyId, dealId: x.id }, ['Reservierung', 'Notartermin', 'Angebot / Maklerauftrag'].includes(x.stage) ? 'hoch' : 'normal');
+      if (step && isOpen(x) && nachfassbar(x) && since && daysBetween(since, t0) <= 7) await mk(`st:${x.id}:${x.stage}`, `${step}: ${x.contactId ? nm(x.contactId) : x.titel}`, t0, { contactId: x.contactId, propertyId: x.propertyId, dealId: x.id }, ['Reservierung', 'Notartermin', 'Angebot / Maklerauftrag'].includes(x.stage) ? 'hoch' : 'normal');
     }
-    if (on('terminBestaetigen')) for (const e of events) if (e.contactId && e.datum > t0 && e.datum <= addDays(t0, Math.max(1, d('terminBestaetigen'))) && !/notar/i.test(e.art || ''))
-      await mk('tb:' + e.id, `Termin bestätigen: ${nm(e.contactId)} – ${e.titel || e.art} am ${e.datum.split('-').reverse().join('.')}${e.start ? ' ' + e.start : ''}`, t0, { contactId: e.contactId, propertyId: e.propertyId });
-    if (on('suchprofil')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status === 'Aktiv' && !c.sp_aktiv && !c.importiert && c.created && daysBetween(c.created.slice(0, 10), t0) <= 30)
-      await mk('sp:' + c.id, `Suchprofil erfragen: ${fullName(c)} (Budget, Ort, Zimmer)`, addDays(c.created.slice(0, 10), d('suchprofil')), { contactId: c.id });
     if (on('dubletten')) {
       const seen = new Map(), norm = v => String(v || '').toLowerCase().replace(/[^0-9a-z@.+]/g, '').replace(/^(\+49|0049)/, '0');
       for (const c of contacts) if (c.status !== 'Archiv') for (const k of [c.email && 'e' + norm(c.email), ...[c.tel, c.mobil].filter(v => norm(v).length >= 7).map(v => 't' + norm(v))].filter(Boolean)) {
@@ -177,7 +190,7 @@ export function start() {
   if (started) return; started = true;
   setTimeout(() => run(), 1500); setInterval(() => run(), 5 * 60000); setInterval(notifyDue, 60000);
   setInterval(googleAutoSync, 10 * 60000);
-  // Google-Kalender: Verbindung beim ersten Klick/Tastendruck still erneuern, neue/geänderte/gelöschte Termine kurz danach senden
+  // Google-Kalender: nur am Rechner beim ersten Klick still erneuern (am Handy ginge dabei jedes Mal das Anmeldefenster auf), neue/geänderte/gelöschte Termine kurz danach senden
   google.vorbereiten();
   const beiEingabe = () => { if (google.brauchtErneuerung()) google.stillVerbinden().then(() => googleAutoSync()).catch(() => { }); };
   document.addEventListener('pointerup', beiEingabe, true); document.addEventListener('keydown', beiEingabe, true);

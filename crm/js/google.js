@@ -19,10 +19,12 @@ export async function connect(interactive = true) {
 }
 // Verbindung ohne Zutun erneuern: Google gibt dem Browser nur ein Stunden-Token. War der Kalender schon einmal verbunden,
 // holen wir beim nächsten Klick/Tastendruck im CRM still ein neues (Google schließt das Fenster von selbst, wenn die Freigabe besteht).
-let gisBereit = false, versuch = 0, laeuft = null;
+let gisBereit = false, versuch = 0, laeuft = null, gescheitert = false;
+// Am Handy/Tablet und in der App vom Home-Bildschirm kann Google nicht still erneuern: dort öffnet sich das Anmeldefenster nur auf Knopfdruck
+const nurAufKnopf = () => matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1 || navigator.standalone === true;
 export const warVerbunden = () => { try { return localStorage.getItem('kre-g') === '1'; } catch { return false; } };
 export function vorbereiten() { if (clientId() && warVerbunden() && !gisBereit) loadGis().then(() => { gisBereit = true; }).catch(() => { }); }
-export const brauchtErneuerung = () => !!clientId() && warVerbunden() && !isConnected() && gisBereit && !laeuft && Date.now() - versuch > 5 * 60000;
+export const brauchtErneuerung = () => !nurAufKnopf() && !gescheitert && !!clientId() && warVerbunden() && !isConnected() && gisBereit && !laeuft && Date.now() - versuch > 5 * 60000;
 // Muss direkt aus einem Klick/Tastendruck heraus aufgerufen werden (sonst blockt der Browser das Google-Fenster).
 export function stillVerbinden() {
   if (isConnected()) return Promise.resolve(token);
@@ -35,7 +37,7 @@ export function stillVerbinden() {
         error_callback: e => rej(new Error(e.type || 'Anmeldung abgebrochen')) });
       tc.requestAccessToken({ prompt: '' });
     } catch (e) { rej(e); }
-  }).finally(() => { laeuft = null; });
+  }).catch(e => { gescheitert = true; throw e; }).finally(() => { laeuft = null; });   // einmal gescheitert → in dieser Sitzung nicht wieder von selbst fragen
   return laeuft;
 }
 // CRM-Termine, die noch nicht (oder nicht in ihrer letzten Fassung) bei Google stehen

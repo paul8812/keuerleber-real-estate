@@ -53,8 +53,8 @@ Bereits lokal erfasste Daten: *Einstellungen → Lokale Daten in die Cloud hochl
 
 ## E-Mail (Outlook / Strato) – Mail-Abgleich (Server)
 Läuft seit 22.10.2026 auf dem Server: Supabase Edge Function `mailsync` (Quelltext: `supabase/functions/mailsync/index.ts`), alle 3 Minuten aufgerufen von pg_cron (Job `crm-mailsync`). Unabhängig vom Mac. Liest das Strato-Postfach per IMAP (nur lesend, BODY.PEEK – Mails bleiben ungelesen) und schreibt mit dem Service-Schlüssel in `records`:
-- Website-Formulare (Kontakt, Objekt, Termin, Vorab-Liste, Renditerechner) und ImmoScout24/Immowelt/Kleinanzeigen → Kontakt, Vorgang, Aufgabe „Erstkontakt“, Terminwunsch als Termin „(angefragt)“. Website-Anfragen, die schon über `website_anfragen` kamen (lead-sync.js), werden nicht doppelt angelegt. Kam eine Website-Anfrage nur per Mail (lead-sync im Browser blockiert), schickt der Abgleich die Telegram-Nachricht selbst (`mailsync_push`, nur für Mails < 2 Std.).
-- Mail eines Kontakts → Verlauf + Aufgabe „Antworten“; gesendete Antwort → Verlauf, Antwort-Aufgaben werden erledigt.
+- Website-Formulare (Kontakt, Objekt, Termin, Vorab-Liste, Renditerechner) und ImmoScout24/Immowelt/Kleinanzeigen → Kontakt, Vorgang, Terminwunsch als Termin „(angefragt)“. Website-Anfragen, die schon über `website_anfragen` kamen (lead-sync.js), werden nicht doppelt angelegt. Kam eine Website-Anfrage nur per Mail (lead-sync im Browser blockiert), schickt der Abgleich die Telegram-Nachricht selbst (`mailsync_push`, nur für Mails < 2 Std.).
+- Mail eines Kontakts → Verlauf und Posteingang; gesendete Antwort → Verlauf, Antwort-Aufgaben werden erledigt.
 - Unbekannte Absender → Sammlung `mails` (Menü *Posteingang*). Status → Sammlung `sync` (Datensatz `mailsync`, `ort: "server"`).
 - Einrichtung (einmalig, schon erledigt): `mailsyncSQL()` aus `crm/js/db.js` im SQL-Editor ausführen (Tabelle `privat.mailsync`, RPCs, Cron-Job), Edge Function `mailsync` im Dashboard bereitstellen (Editor, JWT-Prüfung an). Danach im CRM *Automationen → E-Mail* das Strato-Passwort eintragen → „Server-Abgleich aktivieren“. Das Passwort liegt verschlüsselt im Supabase Vault (`mailsync_imap`); die Funktion holt es über `mailsync_start()` (nur `service_role`, geschützt durch den Zufallswert in `privat.mailsync.geheim`, Sperre gegen Doppelläufe).
 - Mehrere Postfächer (seit 05.12.2026): Unter *Automationen → E-Mail → Zweites Postfach* Adresse (z. B. info@keuerleber-immobilien.de) und Passwort eintragen. Passwort liegt im Vault unter `mailsync_imap2`, Adresse in `privat.mailsync.postfach2`; `mailsync_start()` liefert alle Postfächer als `konten`. Die Funktion liest jedes Postfach (Eingang + Gesendet) mit eigenem Stand (`stand.k2`), eigene Adressen zählen nicht als Absender/Kontakt. Jede Mail in `mails` trägt `postfach`; der Posteingang zeigt alle zusammen mit Filter je Postfach. Übernommen werden Mails ab dem Einrichten. Fällt ein Postfach aus (falsches Passwort), läuft das andere weiter.
@@ -63,7 +63,7 @@ Läuft seit 22.10.2026 auf dem Server: Supabase Edge Function `mailsync` (Quellt
 
 ## Website-Anfragen direkt ins CRM
 - Alle Formulare der Website (Beratungs-Popup, Kontakt, Objekt, Termin, Vorab-Liste, Renditerechner) spiegeln jede Anfrage zusätzlich per `lead-sync.js` in die Supabase-Tabelle `website_anfragen` (nur Einfügen für `anon`; lesen/löschen nur der CRM-Inhaber). Die Mail über Web3Forms bleibt als Sicherheit bestehen.
-- Das CRM holt neue Zeilen alle 2 Minuten (solange offen, sowie beim Öffnen/Fokus) ab → Kontakt (Quelle „Website“, Dubletten über E-Mail/Telefon), Vorgang „Anfrage“, Verlauf, Aufgabe „Rückruf“ bzw. „beantworten“ – danach wird die Zeile gelöscht. Unabhängig vom Mail-Abgleich auf dem Mac.
+- Das CRM holt neue Zeilen alle 2 Minuten (solange offen, sowie beim Öffnen/Fokus) ab → Kontakt (Quelle „Website“, Dubletten über E-Mail/Telefon), Vorgang „Anfrage“, Verlauf (keine Aufgabe) – danach wird die Zeile gelöscht. Unabhängig vom Mail-Abgleich auf dem Mac.
 - Einmalige Einrichtung: *Automationen → Website-Anfragen → CRM* → „SQL kopieren“ → im Supabase-SQL-Editor ausführen.
 - Sofort-Push (Telegram) und Sofort-Antwort (Resend): Datenbank-Trigger auf `website_anfragen` (pg_net). Token/Schlüssel liegen in `privat.sofort` (Schema nicht über die API erreichbar, keine Rechte für anon/authenticated) und werden nur über `sofort_setzen()` gesetzt; `sofort_status()` liefert nur an/aus. Einrichtung im CRM: Token bzw. API-Key einfügen → „Aktivieren“. Das einmalige SQL (`SOFORT_SQL`, ohne Geheimnisse) ist bereits ausgeführt; sonst zeigt die Karte es an.
 
@@ -92,9 +92,10 @@ Läuft seit 22.10.2026 auf dem Server: Supabase Edge Function `mailsync` (Quellt
 - Pflichtangaben (§ 14 UStG) unter Einstellungen → Rechnungen & Steuer pflegen (Steuernummer/USt-IdNr., IBAN, Anschrift).
 
 ## Automationen (neu)
-- **📋 Anfrage einfügen** (Übersicht oder „+ Neu“): Anfrage-Text reinkopieren → Name, Mail, Telefon, Quelle und Objekt werden erkannt; Kontakt, Vorgang und Aufgaben entstehen automatisch. Bekannte Kontakte werden zugeordnet statt doppelt angelegt.
+- **📋 Anfrage einfügen** (Übersicht oder „+ Neu“): Anfrage-Text reinkopieren → Name, Mail, Telefon, Quelle und Objekt werden erkannt; Kontakt und Vorgang entstehen automatisch. Bekannte Kontakte werden zugeordnet statt doppelt angelegt.
 - **Pipeline-Schritte:** Jede Phase erzeugt die passende nächste To-do; beim Weiterschieben hakt sich die alte ab.
 - **Termin bestätigen** am Vortag, **Suchprofil erfragen** bei neuen Interessenten, **Doppelte Kontakte**, **Aktives Objekt nicht online**.
+- **Keine Aufgaben aus Anfragen und E-Mails** (Vorgabe 27.12.2026): Nachfass-Aufgaben entstehen erst nach einer Besichtigung (`besichtigt()` in `js/automation.js`); ältere überholte werden abgehakt (`ueberholt()`).
 - **Selbst-erledigend:** Anruf/Mail/Treffen beim Kontakt eingetragen (oder 📞/✉ in der Aufgabe geklickt) → Kontakt-Aufgaben haken sich ab.
 - In jeder Aufgabe: 📞 anrufen, ✉ mailen, ⏭ auf morgen schieben.
 Alle Regeln sind unter „Automationen“ einzeln abschaltbar.

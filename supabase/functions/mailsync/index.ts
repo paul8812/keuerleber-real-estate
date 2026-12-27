@@ -4,8 +4,8 @@
 //
 // Wird alle 3 Minuten von pg_cron aufgerufen (siehe MAILSYNC_SQL in crm/js/db.js) und
 //   - liest neue Mails im Strato-Postfach (IMAP, nur lesend: BODY.PEEK – Mails bleiben ungelesen),
-//   - schreibt Anfragen (Website, ImmoScout24, Immowelt, Kleinanzeigen) als Kontakt/Vorgang/Aufgabe ins CRM,
-//   - Mails bekannter Kontakte → Verlauf + Aufgabe „Antworten“, gesendete Antworten → Verlauf, Aufgaben erledigt,
+//   - schreibt Anfragen (Website, ImmoScout24, Immowelt, Kleinanzeigen) als Kontakt/Vorgang ins CRM,
+//   - Mails bekannter Kontakte → Verlauf, gesendete Antworten → Verlauf, Aufgaben erledigt,
 //   - unbekannte Absender → CRM-Posteingang.
 // Es wird nie etwas gesendet, verschoben oder gelöscht.
 //
@@ -99,19 +99,7 @@ function addDays(iso: string, n: number): string {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 }
-function nextWorkday(iso: string): string {
-  let d = addDays(iso, 1);
-  while (wd(d) === 0 || wd(d) === 6) d = addDays(d, 1);
-  return d;
-}
 const todayBerlin = () => berlin(new Date()).date;
-function dueFor(dt: Date | null): string {
-  const l = berlin(dt ?? new Date());
-  let d = l.date;
-  if (l.hour >= 16 || l.weekday === 0 || l.weekday === 6) d = nextWorkday(d);
-  const t = todayBerlin();
-  return d > t ? d : t;
-}
 const deDate = (iso: string) => `${iso.slice(8, 10)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}`;
 
 function fullName(c: Rec): string {
@@ -561,14 +549,7 @@ class Run {
   activity(id: string, art: string, text: string, when: Date | null, refs: Rec = {}) {
     this.put("activities", { id, art, text, datum: isoUtc(when), ...Object.fromEntries(Object.entries(refs).filter(([, v]) => v)) });
   }
-  task(id: string, auto: string, titel: string, faellig: string, prio: string, mailDt: Date | null, refs: Rec = {}): boolean {
-    if (this.tasks.some((t) => t.auto === auto)) return false;
-    const t = { id, titel: "⚡ " + titel, faellig, prio, done: false, auto, mailDatum: isoUtc(mailDt), ...Object.fromEntries(Object.entries(refs).filter(([, v]) => v)) };
-    this.tasks.push(t); this.put("tasks", t);
-    this.activity(id + "-log", "system", `⚡ Automatisch: Aufgabe „${titel}“ erstellt (E-Mail)`, null, { contactId: refs.contactId, propertyId: refs.propertyId });
-    this.stats.aufgaben = (this.stats.aufgaben ?? 0) + 1;
-    return true;
-  }
+  // Bewusst keine Aufgaben aus E-Mails und Anfragen: sie stehen im Posteingang und kommen als Mitteilung aufs Handy.
   mailRecord(m: Mail, status: string, typ: string, contactId = "", quelle = "") {
     const id = "mail-" + m.key, old = this.mails.get(id) ?? {};
     const rec = {
@@ -604,7 +585,6 @@ class Run {
   known(m: Mail, c: Rec) {
     const snippet = m.text.replace(/\s+/g, " ").slice(0, 400);
     this.activity("mail-act-" + m.key, "email", `✉️ E-Mail erhalten: ${m.betreff || "(ohne Betreff)"}\n${snippet}`, m.datum, { contactId: c.id });
-    this.task("mail-task-" + m.key, "mail:" + m.key, `Antworten: ${fullName(c)} – ${m.betreff || "(ohne Betreff)"}`, dueFor(m.datum), "normal", m.datum, { contactId: c.id });
     this.mailRecord(m, "zugeordnet", "kontakt", c.id);
   }
   /** Website-Formular, das lead-sync.js schon gespiegelt hat (bzw. das CRM schon übernommen hat): nicht doppelt anlegen. */
@@ -655,7 +635,6 @@ class Run {
     } else if (tel && !c.tel && !c.mobil) { c.tel = tel; this.put("contacts", c); }
     const cname = fullName(c), pid = prop?.id ?? "";
     this.activity("mail-act-" + m.key, "email", `✉️ ${label}: ${m.betreff || ""}\n${msg.slice(0, 600)}`, m.datum, { contactId: c.id, propertyId: pid });
-    const due = dueFor(m.datum);
 
     const board = akquise ? "akquise" : "vertrieb";
     if (["objekt", "termin", "portal", "rendite"].includes(kind) || prop || akquise) {
@@ -665,7 +644,7 @@ class Run {
         const titel = (akquise ? `Akquise: ${cname}` : `Anfrage ${cname}`) + (prop ? ` – ${prop.titel}` : "");
         const d = {
           id: "mail-deal-" + m.key, titel, board, stage: akquise ? "Neuer Lead" : "Anfrage", contactId: c.id, propertyId: pid,
-          wert: prop?.preis ?? "", provision: "", wahrscheinlichkeit: "", naechsterSchritt: "Erstkontakt", faellig: due,
+          wert: prop?.preis ?? "", provision: "", wahrscheinlichkeit: "", naechsterSchritt: "", faellig: "",
           verlustGrund: "", notiz: msg.slice(0, 500), closedAt: "",
         };
         this.deals.push(d); this.put("deals", d);
@@ -673,7 +652,6 @@ class Run {
       }
     }
 
-    let terminTxt = "";
     const [tdatum, tzeit] = kind === "termin" ? parseTermin(f.termin ?? "", `${f.termin ?? ""} ${f.uhrzeit ?? ""}`.trim(), m.betreff) : ["", ""];
     if (tdatum && tdatum >= todayBerlin()) {
       const art = f.art ?? "";
@@ -685,16 +663,8 @@ class Run {
         contactId: c.id, propertyId: pid, notiz: `Über die Website angefragt – bitte bestätigen.\nTelefon: ${tel || "–"}\nE-Mail: ${addr || "–"}\n\n${msg.slice(0, 500)}`,
       });
       this.activity("mail-ev-log-" + m.key, "meeting", `Termin angefragt: ${tdatum} ${tzeit}`, m.datum, { contactId: c.id, propertyId: pid });
-      terminTxt = ` – Termin ${tdatum.slice(8, 10)}.${tdatum.slice(5, 7)}. ${tzeit} bestätigen`;
     }
 
-    if (kind === "vorab") {
-      if (neu) this.task("mail-task-" + m.key, "ni:" + c.id, `Vorab-Liste: ${addr} begrüßen`, nextWorkday(todayBerlin()), "niedrig", m.datum, { contactId: c.id });
-    } else if (neu) {
-      this.task("mail-task-" + m.key, "ni:" + c.id, `Erstkontakt: ${cname} – ${label}${terminTxt}`, due, "hoch", m.datum, { contactId: c.id, propertyId: pid });
-    } else {
-      this.task("mail-task-" + m.key, "mail:" + m.key, `Anfrage beantworten: ${cname} – ${m.betreff || label}${terminTxt}`, due, "hoch", m.datum, { contactId: c.id, propertyId: pid });
-    }
     this.mailRecord(m, "zugeordnet", "anfrage", c.id, quelle);
   }
 

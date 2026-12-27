@@ -2,10 +2,10 @@
 // Hier wird sie abgeholt, mit den Kontakten abgeglichen und als Lead unter „Anfragen“ (Sammlung 'leads') angelegt –
 // verbunden mit Kontakt, Karte im Board, Verlauf und bei Checks/Rückrufen einer Rückruf-Aufgabe für heute.
 import * as db from './db.js';
-import { toast, today, idFor, contactIdFor, fullName } from './util.js';
+import { toast, idFor, contactIdFor, fullName } from './util.js';
 import { lesen, kanalAus } from './anfragen/formular.js';
-import { einordnen, nameTeile, telFelder, abweichungText, INV } from './anfragen/person.js';
-import { karteSichern, rueckrufAufgaben } from './anfragen/leads.js';
+import { einordnen, nameTeile, telFelder, abweichungText } from './anfragen/person.js';
+import { karteSichern } from './anfragen/leads.js';
 import { findeObjekt } from './schnellerfassung.js';
 import * as portal from './portal.js';
 export { kanalAus };
@@ -44,13 +44,7 @@ export async function verarbeite(row) {
     dealId = k.d.id;
     if (k.neu) await db.save('activities', { id: idFor('wa-deallog', row.id), art: 'system', text: `Vorgang „${k.d.titel}“ angelegt (Anfrage)`, datum: new Date().toISOString(), contactId: c.id, dealId });
   }
-  if (a.dringend || (!p.neu && a.art !== 'vorab')) {
-    const titel = a.formular === 'Erstgespräch' || a.formular === 'Terminanfrage' ? `📅 Termin bestätigen: ${nm}${a.wunsch ? ' · ' + a.wunsch : ''}`
-      : a.dringend ? `📞 Rückruf: ${nm}${a.tel ? ' · ' + a.tel : ''}${a.wunsch && !/Egal/i.test(a.wunsch) ? ' (' + a.wunsch + ')' : ''}` : `Neue Website-Anfrage beantworten: ${nm}`;
-    // Schlüssel ni:/mail: – so hakt sich die Aufgabe nach Anruf oder Mail von selbst ab, und die Regel „Erstkontakt“ legt keine zweite an
-    const offen = rueckrufAufgaben(c.id)[0];
-    await db.save('tasks', { ...(offen || { id: idFor('wa-task', row.id), auto: p.neu ? 'ni:' + c.id : 'mail:wa:' + row.id }), created: new Date().toISOString(), titel, faellig: today(), prio: 'hoch', done: false, contactId: c.id, ...(dealId ? { dealId } : {}), notiz: [INV.filter(([k]) => a.inv[k]).map(([k, l]) => `${l}: ${a.inv[k]}`).join(' · '), a.nachricht].filter(Boolean).join('\n') || a.text });
-  }
+  // Bewusst keine Aufgabe: neue Anfragen stehen unter „Anfragen“ und kommen als Mitteilung aufs Handy
   return db.save('leads', { id, typ: 'lead', status: 'neu', eingang, importiert: new Date().toISOString(), name: a.name, email: a.email, tel: a.tel, formular: a.formular, art: a.art, betreff: a.betreff, ergebnis: a.ergebnis, stufe: a.stufe, inv: a.inv, extra: a.extra, wunsch: a.wunsch, objekt: a.objekt, propertyId: objekt?.id || '', nachricht: a.nachricht, seite: a.seite, kanal: a.kanal, quelle, contactId: c.id, dealId, bekannt: !p.neu, abweichend: p.abweichend, doppelt: p.doppelt });
 }
 
