@@ -159,7 +159,7 @@ export async function zusammenfuehren(a, b, felder = {}) {
   for (const t of [...nummern(a), ...nummern(b)]) { const k = telKern(t); if (!haupt.includes(k) && !T.some(x => telKern(x) === k)) T.push(t); }
   const M = [...new Set([...emailsVon(a), ...emailsVon(b)].map(mailKern))].filter(m => m !== mailKern(neu.email));
   neu.telefone = T; neu.emails = M; if (!T.length) delete neu.telefone;
-  neu.tags = [...new Map([...tags(a), ...tags(b)].map(t => [t.toLowerCase(), t])).values()].join(', ');
+  neu.tags = [...new Map([...tags(a), ...tags(b)].map(t => [t.toLowerCase(), t])).values()].join(', '); if (!neu.tags && a.tags === undefined) delete neu.tags;
   neu.beziehungen = [...(a.beziehungen || []), ...(b.beziehungen || [])].filter((x, i, L) => x.id !== a.id && x.id !== b.id && L.findIndex(y => y.id === x.id) === i); if (!neu.beziehungen.length) delete neu.beziehungen;
   neu.keinDoppel = [...new Set([...(a.keinDoppel || []), ...(b.keinDoppel || [])])].filter(x => x !== a.id && x !== b.id); if (!neu.keinDoppel.length) delete neu.keinDoppel;
   neu.created = [a.created, b.created].filter(Boolean).sort()[0] || a.created; neu.status = 'status' in felder ? felder.status : [a.status, b.status].includes('Aktiv') ? 'Aktiv' : a.status || b.status;

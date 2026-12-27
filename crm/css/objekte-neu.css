@@ -123,3 +123,5 @@ select.ob-st option{color:var(--txt);font-weight:400}
  .ob-tbl.haus .a{grid-column:3;grid-row:4;display:flex;justify-content:flex-end}.ob-tbl .a .mini{min-width:44px;min-height:44px}.ob-tbl .ed-ein{width:100%}
  .ob-ztab{max-height:none}.ob-zeile{grid-template-columns:1fr 1.4fr .8fr;padding:10px;border:1px solid var(--line);border-radius:10px}.ob-zeile:not(:first-child) span{display:block}
 }
+/* Am Rechner: Name und nächster Schritt in eigener Zeile, darunter Knöpfe und Stufe – sonst bricht der Name je Wort um */
+@media(min-width:701px){.ob-int{flex-wrap:wrap}.ob-int>.grow{flex:1 0 100%}.ob-int select{flex:1}}

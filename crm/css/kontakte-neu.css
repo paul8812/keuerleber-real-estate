@@ -125,3 +125,4 @@
   .kx-mk,.kx-mz{grid-template-columns:1fr 1fr}.kx-mk>span{display:none}.kx-mz>span{grid-column:1/-1}.kx-mz .kx-beide{grid-column:1/-1}
 }
 .kx-kopf h1 .kx-edit .kx-ok{background:var(--gold);text-align:center;height:40px;border-radius:10px;cursor:pointer;font-weight:700;color:#16120a}
+.quickgrid [data-k=anfrage]{order:-1}.quickgrid [data-k=kontakt]{order:9;grid-column:1/-1}
