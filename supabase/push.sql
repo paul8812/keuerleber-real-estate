@@ -175,8 +175,9 @@ create or replace function public.push_wunsch() returns trigger language plpgsql
 declare d jsonb := new.data; k text := coalesce(d->>'art', '');
 begin
   if k not in ('reservierung', 'frage', 'mappe') or coalesce(d->>'status', '') <> 'neu' then return new; end if;
+  if tg_op = 'UPDATE' and coalesce(old.data->>'status', '') <> 'zurueck' then return new; end if;   -- nur wenn der Kunde nach dem Zurückziehen erneut anfragt
   if new.user_id is distinct from privat.push_inhaber() or privat.push_opt(new.user_id, 'anfragen', 'true') <> 'true' or not exists (select 1 from privat.push_geraet where user_id = new.user_id) then return new; end if;
-  insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('wunsch:' || new.id, new.user_id, 'wunsch',
+  insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('wunsch:' || new.id || ':' || coalesce(d->>'created', ''), new.user_id, 'wunsch',
     case k when 'reservierung' then case when d->>'warteliste' = 'true' then '⏳ Warteliste: ' else '🔑 Möchte reservieren: ' end when 'mappe' then '📁 Finanzierungsmappe da: ' else '💬 Frage von ' end || left(coalesce(nullif(d->>'name', ''), 'Kunde'), 60),
     left(coalesce(nullif(d->>'text', ''), nullif(d->>'titel', ''), ''), 180), '#/wuensche/' || new.id, now() + interval '12 hours') on conflict (schluessel) do nothing;
   if found then perform privat.push_anstossen(); end if;
@@ -184,7 +185,7 @@ begin
 exception when others then return new;
 end $$;
 drop trigger if exists records_push_wunsch on public.records;
-create trigger records_push_wunsch after insert on public.records for each row when (new.collection = 'wuensche') execute function public.push_wunsch();
+create trigger records_push_wunsch after insert or update on public.records for each row when (new.collection = 'wuensche') execute function public.push_wunsch();
 
 -- Für das CRM (nur angemeldet, nur der Inhaber der Daten)
 create or replace function public.push_status() returns jsonb language plpgsql security definer set search_path = public, privat as $$
