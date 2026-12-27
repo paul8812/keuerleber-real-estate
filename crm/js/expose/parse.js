@@ -71,7 +71,7 @@ export function parse(pages, images, status = null) {
   let hgnu = deNum(after(L, 'davon nicht uml(egbar|agefähig)'));
   const provision = after(L, 'Provision');
   let energieklasse = after(L, 'Energieausweis'); if (energieklasse.length > 5) energieklasse = '';
-  const energie = { art: '', kennwert: '', klasse: energieklasse, traeger: '', baujahr: '', gueltig_bis: '' };
+  const energie = { art: '', kennwert: '', klasse: energieklasse, traeger: '', baujahr: '', gueltig_bis: '', ausgestellt: '', primaer: '' };
   const et = pages.find(t => t.toLowerCase().slice(0, 200).includes('energieausweis') && t.toLowerCase().includes('kwh')) || '';
   if (et) {
     const flat = et.replace(/\s+/g, ' ');
@@ -82,6 +82,8 @@ export function parse(pages, images, status = null) {
       if (flat.toLowerCase().includes(w)) { energie.traeger = name; break; }
     const gm = flat.match(/gültig bis:?\s*(\d{2}\.\d{2}\.\d{4})/i);
     if (gm) energie.gueltig_bis = gm[1];
+    const am = flat.match(/(?:ausgestellt am|Ausstellungsdatum):?\s*(\d{2}\.\d{2}\.\d{4})/i); if (am) energie.ausgestellt = am[1];
+    const pm = flat.match(/Primärenergiebedarf[^0-9]{0,80}?(\d{1,3}(?:,\d)?)\s*kWh/i); if (pm) energie.primaer = pm[1] + ' kWh/(m²·a)';
   }
   m = alltext.match(/(vorhandenes|angenommenes)?\s*Gutachten f[üu]r Restnutzungsdauer:?\s*(\d+)\s*Jahre/i);
   let rnd = m ? parseInt(m[2], 10) : 0;
@@ -255,7 +257,7 @@ export function waehleBilder(pages, images) {
 /** Notfall-Struktur, wenn das Format gar nicht passt – Werte werden dann von Hand eingetragen */
 export function leer(pages, images) {
   return { objekt: { objektart: 'Eigentumswohnung', strasse: '', plz: '', ort: '', etage: '', wohnflaeche: 0, zimmer: 0, baujahr: '', kaufpreis_partner: 0, kaltmiete: 0, hausgeld: 0, hausgeld_nicht_umlagefaehig: 0, restnutzungsdauer: 0, rnd_angenommen: false,
-      vermietung: '', vermietung_status: 'vermietet', provision: 'keine', energie: { art: '', kennwert: '', klasse: '', traeger: '', baujahr: '', gueltig_bis: '' } },
+      vermietung: '', vermietung_status: 'vermietet', provision: 'keine', energie: { art: '', kennwert: '', klasse: '', traeger: '', baujahr: '', gueltig_bis: '', ausgestellt: '', primaer: '' } },
     texte: { kicker: 'Exposé · Eigentumswohnung', titel: 'Eigentumswohnung', intro: '', chips: ['Für Käufer provisionsfrei'], objekt_kicker: 'Das Objekt', objekt_headline: 'Das Objekt', objekt_text: [], ausstattung: [], lage_text: '' },
     bilder: waehleBilder(pages, images) };
 }

@@ -65,6 +65,18 @@ export function provisionsPosition(typ, { kaufpreis, prozentBrutto, objekt, mona
   return { text: `Maklerprovision (${wer}) für den Nachweis bzw. die Vermittlung des Kaufvertrags${objekt ? ' über das Objekt ' + objekt : ''}\nKaufpreis ${eur2(kaufpreis)} × ${String(pn).replace('.', ',')} %${ust ? ' zzgl. ' + ust + ' % USt (= ' + String(pb).replace('.', ',') + ' % inkl. USt)' : ''}`, menge: 1, einzel: netto, ust };
 }
 
+// ---------- Anteil für Partner / Tippgeber (nur intern) ----------
+// Am Verkauf (Vorgang): anteil = { contactId, art: 'prozent'|'betrag', wert, status: 'offen'|'bezahlt', bezahltAm }
+/** Vergütung des Verkaufs netto: aus der Rechnung, sonst der vereinbarte Betrag */
+export function verkaufsBasis(d) {
+  const re = db.all('rechnungen').filter(r => r.dealId === d.id && r.typ === 'vertrieb' && r.status !== 'storniert'), p = d.propertyId && db.get('properties', d.propertyId);
+  return re.length ? r2(re.reduce((s, r) => s + summen(r).netto, 0)) : Number(d.verguetung) || Number(p?.verguetung) || standardVerguetung();
+}
+export function anteil(d, a = d.anteil) {
+  if (!a || !(Number(a.wert) > 0)) return null; const basis = verkaufsBasis(d), betrag = a.art === 'betrag' ? r2(a.wert) : r2(basis * Number(a.wert) / 100);
+  return { basis, betrag, bleibt: r2(basis - betrag), bezahlt: a.status === 'bezahlt' };
+}
+
 export const istUeberfaellig = re => re.status === 'offen' && re.faellig && re.faellig < today();
 
 // Buchung zur bezahlten Rechnung (idempotent über feste ID)

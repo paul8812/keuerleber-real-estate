@@ -17,6 +17,7 @@ export const FELDER = {
   preis: { l: 'Kaufpreis', lm: 'Kaltmiete / Monat', t: 'zahl', e: '€' }, kalkMiete: { l: 'Kaltmiete / Monat', t: 'zahl', e: '€' }, mieteJahr: { l: 'Ist-Jahresmiete', t: 'zahl', e: '€' }, hausgeld: { l: 'Hausgeld gesamt / Monat', t: 'zahl', e: '€' }, kalkHg: { l: 'davon nicht umlagefähig', t: 'zahl', e: '€' },
   kalkAfa: { l: 'AfA-Satz', t: 'zahl', e: '%', dez: 1 }, kalkGeb: { l: 'Gebäudeanteil', t: 'zahl', e: '%', dez: 1 }, kalkGutachten: { l: 'Restnutzungsdauer-Gutachten liegt vor', t: 'janein' },
   heizung: { l: 'Heizung', t: 'wahl', o: HEIZUNG }, eArt: { l: 'Art des Ausweises', t: 'wahl', o: ['Energiebedarfsausweis', 'Energieverbrauchsausweis'] }, eKlasse: { l: 'Energieklasse', t: 'wahl', o: ENERGIE_KLASSEN }, eWert: { l: 'Kennwert', t: 'zahl', e: 'kWh/m²a', dez: 1 },
+  energieAusgestellt: { l: 'Ausweis ausgestellt am', t: 'datum' }, energiePrimaer: { l: 'Primärenergiebedarf', t: 'zahl', e: 'kWh/m²a', dez: 1 },
   eGueltig: { l: 'Ausweis gültig bis', t: 'datum' }, eTraeger: { l: 'Energieträger', t: 'text', ph: 'z. B. Erdgas, Heizöl EL' }, eBaujahr: { l: 'Baujahr laut Ausweis', t: 'text' },
   beschreibung: { l: 'Objektbeschreibung', t: 'lang', z: 5 }, ausstattung: { l: 'Ausstattung (ein Punkt pro Zeile)', t: 'lang', z: 4 }, lage: { l: 'Lagebeschreibung', t: 'lang', z: 3 }, bilder: { l: 'Fotos (eine Adresse pro Zeile, erstes = Titelbild)', t: 'lang', z: 3 },
   eigentuemerId: { l: 'Verkäufer / Bauträger', lm: 'Vermieter / Eigentümer', t: 'kontakt', kat: 'Bauträger / Verkäufer' }, verwalterId: { l: 'Hausverwaltung', t: 'kontakt', kat: 'Partner / Dienstleister' }, mieterId: { l: 'Mieter', t: 'kontakt', kat: 'Mieter' }, notarId: { l: 'Notar', t: 'kontakt', kat: 'Notar' },
@@ -26,7 +27,7 @@ export const FELDER = {
 export const REITER = [
   ['basis', 'Basis', ['titel', 'vermarktung', 'status', 'art', 'zimmer', 'flaeche', 'strasse', 'plz', 'ort', 'etage', 'haus', 'einheit', 'baujahr', 'bad', 'stellplaetze', 'grundstueck']],
   ['zahlen', 'Zahlen & Rendite', ['preis', 'kalkMiete', 'mieteJahr', 'hausgeld', 'kalkHg', 'kalkAfa', 'kalkGeb', 'kalkGutachten']],
-  ['energie', 'Energie', ['heizung', 'eTraeger', 'eKlasse', 'eWert', 'eArt', 'eGueltig', 'eBaujahr']],
+  ['energie', 'Energie', ['heizung', 'eTraeger', 'eKlasse', 'eWert', 'eArt', 'energieAusgestellt', 'eGueltig', 'energiePrimaer', 'eBaujahr']],
   ['texte', 'Beschreibung & Bilder', ['beschreibung', 'ausstattung', 'lage', 'bilder']],
   ['vertrieb', 'Vertrieb', ['eigentuemerId', 'verwalterId', 'mieterId', 'notarId', 'verguetung', 'auftragVon', 'auftragBis', 'alleinauftrag', 'eingestelltAm', 'notiz']],
 ];
@@ -107,7 +108,7 @@ export function hausVorschlaege() {
   return out;
 }
 // Was alle Wohnungen eines Hauses gemeinsam haben (wird beim Duplizieren und „für alle ändern“ genutzt)
-export const HAUS_FELDER = ['strasse', 'plz', 'ort', 'baujahr', 'heizung', 'eTraeger', 'eKlasse', 'eWert', 'eArt', 'eGueltig', 'eBaujahr', 'eigentuemerId', 'verwalterId', 'notarId', 'verguetung', 'alleinauftrag', 'auftragVon', 'auftragBis', 'kalkAfa', 'kalkGeb', 'kalkGutachten', 'lage'];
+export const HAUS_FELDER = ['strasse', 'plz', 'ort', 'baujahr', 'heizung', 'eTraeger', 'eKlasse', 'eWert', 'eArt', 'energieAusgestellt', 'eGueltig', 'energiePrimaer', 'eBaujahr', 'eigentuemerId', 'verwalterId', 'notarId', 'verguetung', 'alleinauftrag', 'auftragVon', 'auftragBis', 'kalkAfa', 'kalkGeb', 'kalkGutachten', 'lage'];
 export const gemeinsames = p => Object.fromEntries([...HAUS_FELDER, 'vermarktung', 'art'].filter(k => !leer(p[k])).map(k => [k, p[k]]));
 // Website bleibt für neue Objekte aus, Teaser (ohne Preis/Adresse) an – auch wenn der Website-Reiter ausgeblendet ist
 export const NEU = () => ({ vermarktung: 'Kauf', art: 'Eigentumswohnung', status: 'Vorbereitung', webOnline: false, webTeaser: true, webTeaserBilder: 4 });

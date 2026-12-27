@@ -10,6 +10,7 @@ import { matchesForProperty, adresse } from '../ui.js';
 import { kaufnebenkosten } from '../anlage.js';
 import { ausVorgang } from '../portal.js';
 import { istKauf } from './felder.js';
+import * as WL from './warteliste.js';
 
 const P = id => db.get('properties', id);
 export const nameVon = id => { const c = id && db.get('contacts', id); return c ? fullName(c) : ''; };
@@ -21,12 +22,14 @@ const stufe = (b, wunsch, sonst) => PIPELINES[b].stages.includes(wunsch) ? wunsc
 const rang = d => PIPELINES[d.board]?.stages.indexOf(stufeVon(d)) ?? -1;
 
 // ---------- Rückgängig: Stand vorher merken, danach genau diesen wiederherstellen ----------
-function merker() {
-  const alt = new Map(), neu = [];
+export function merker() {
+  const alt = new Map(), neu = [], mehr = [];
   return {
     async save(col, rec) { const v = rec.id && db.get(col, rec.id), k = col + '|' + rec.id; if (v) { if (!alt.has(k) && !neu.some(n => n[0] === col && n[1] === rec.id)) alt.set(k, [col, JSON.parse(JSON.stringify(v))]); } const r = await db.save(col, rec); if (!v) neu.push([col, r.id]); return r; },
     async log(art, text, ref) { const r = await db.log(art, text, ref); neu.push(['activities', r.id]); },
-    async zurueck() { for (const [col, r] of alt.values()) { await db.save(col, r); if (col === 'deals') await ausVorgang(r); } for (const [col, id] of neu) await db.del(col, id); toast('Rückgängig gemacht'); },
+    async zurueck() { for (const [col, r] of alt.values()) { await db.save(col, r); if (col === 'deals') await ausVorgang(r); } for (const [col, id] of neu) await db.del(col, id); for (const f of mehr) await f(); toast('Rückgängig gemacht'); },
+    /** weitere Rückgängig-Schritte, z. B. ein dafür angelegter Kontakt */
+    dazu(f) { mehr.push(f); },
     toast(t) { toast(t, '', { label: 'Rückgängig', fn: () => this.zurueck() }); },
   };
 }
@@ -85,15 +88,18 @@ async function zurueckstufen(M, p, contactId, absage) {
   const b = boardVon(p); for (const d of offeneKarten(p).filter(x => x.board === b && (contactId ? x.contactId === contactId : [ROLLE[b].res, ROLLE[b].notar].includes(x.stage))))
     if (absage) await schiebe(M, d, PIPELINES[b].lost); else if ([ROLLE[b].res, ROLLE[b].notar].includes(d.stage)) await schiebe(M, d, stufe(b, d.vorStufe || 'Finanzierung / Prüfung'), { vorStufe: '' });
 }
-export async function reservieren(p, { contactId = '', bis = '', notiz = '' } = {}) {
-  const M = merker(), b = boardVon(p), vor = reservierung(p), wechsel = vor && vor.contactId && vor.contactId !== contactId;
+// Anfragen von der Kundenseite und Warteliste laufen mit (siehe warteliste.js). M = eigener Merker, wenn vorher schon etwas gespeichert wurde.
+export async function reservieren(p, { contactId = '', bis = '', notiz = '', M = merker() } = {}) {
+  const b = boardVon(p), vor = reservierung(p), wechsel = vor && vor.contactId && vor.contactId !== contactId;
   if (wechsel) await zurueckstufen(M, p, vor.contactId, false);
   if (contactId) {
     const ziel = ROLLE[b].res, { d } = await karteFuer(M, p, contactId, stufe(b, ziel)), s = stufeVon(d);
     if (PIPELINES[b].stages.includes(ziel) && rang(d) < PIPELINES[b].stages.indexOf(ziel)) await schiebe(M, d, ziel, { vorStufe: s });
   }
   const alt = P(p.id), neuBeginn = wechsel || !vor;
-  await M.save('properties', { ...alt, status: alt.status === 'Notartermin' && !wechsel ? alt.status : 'Reserviert', reserviertFuer: contactId, reserviertBis: bis, reserviertAm: neuBeginn ? today() : alt.reserviertAm || vor.am || today(), ...(wechsel ? { finanzierungAm: '', notarAm: '', notarZeit: '' } : {}) });
+  await M.save('properties', { ...alt, status: alt.status === 'Notartermin' && !wechsel ? alt.status : 'Reserviert', reserviertFuer: contactId, reserviertBis: bis, reserviertAm: neuBeginn ? today() : alt.reserviertAm || vor.am || today(), ...(wechsel ? { finanzierungAm: '', notarAm: '', notarZeit: '' } : {}), ...WL.ohne(alt, contactId), freiSeit: '', freiWeg: '' });
+  if (wechsel) await WL.reservierungWeg(M, p, vor.contactId, false);
+  await WL.reservierungDa(M, p, contactId);
   await frist(M, p, bis, contactId);
   await M.log('system', `${istKauf(p) ? 'Reserviert' : 'Zugesagt'}${contactId ? ' für ' + nameVon(contactId) : ''}${bis ? ' bis ' + fmtDate(bis) : ''}${notiz ? ' – ' + notiz : ''}`, { propertyId: p.id, contactId });
   M.toast(`${istKauf(p) ? 'Reserviert' : 'Zugesagt'}${contactId ? ' für ' + nameVon(contactId) : ''}`);
@@ -119,9 +125,11 @@ export async function verlaengern(p, tage = 7) {
 }
 export async function aufloesen(p, { absage = false, status = 'Aktiv' } = {}) {
   const M = merker(), r = reservierung(p); await zurueckstufen(M, p, r?.contactId, absage);
-  await M.save('properties', { ...P(p.id), status, reserviertFuer: '', reserviertBis: '', reserviertAm: '', finanzierungAm: '', notarAm: '', notarZeit: '', verkauftAm: '' });
+  await M.save('properties', { ...P(p.id), status, reserviertFuer: '', reserviertBis: '', reserviertAm: '', finanzierungAm: '', notarAm: '', notarZeit: '', verkauftAm: '', freiSeit: status === 'Aktiv' ? new Date().toISOString() : '', freiWeg: '', suchWeg: null });
+  if (r?.contactId) await WL.reservierungWeg(M, p, r.contactId, absage);
   await frist(M, p, ''); await M.log('system', `Reservierung aufgelöst${r?.contactId ? ' (' + nameVon(r.contactId) + ')' : ''} – Status ${status}`, { propertyId: p.id, contactId: r?.contactId || '' });
   M.toast(`Wieder ${status === 'Aktiv' ? 'verfügbar' : status}`);
+  if (status === 'Aktiv') WL.naechsterDlg(p.id);   // wartet jemand? → gleich anbieten
 }
 export function aufloesenDlg(p, status = 'Aktiv') {
   const n = nameVon(reservierung(p)?.contactId); if (!n) return aufloesen(p, { status });
@@ -185,7 +193,7 @@ export async function statusSetzen(p, neu) {
   if (reservierung(p) && neu !== 'Archiv' && neu !== 'Reserviert') return aufloesenDlg(p, neu);
   const M = merker();
   if (neu === 'Reserviert') { const r = reservierung(p), d = r?.d; if (d && d.stage === 'Notartermin' && PIPELINES.vertrieb.stages.includes('Reservierung')) await schiebe(M, d, 'Reservierung'); await M.save('properties', { ...P(p.id), status: neu, notarAm: '', notarZeit: '' }); }
-  else await M.save('properties', { ...P(p.id), status: neu });
+  else await M.save('properties', { ...P(p.id), status: neu, ...(neu === 'Aktiv' ? { suchWeg: null } : {}) });
   await M.log('system', `Status: ${p.status || '–'} → ${neu}`, { propertyId: p.id }); M.toast(`Status: ${neu}`);
 }
 /** Stufe einer Karte von der Objektseite aus ändern */

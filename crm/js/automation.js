@@ -1,7 +1,7 @@
 // Automations-Engine: läuft im Browser (beim Öffnen, alle 5 Min., bei Fokus). Idempotent über task.auto-Schlüssel.
 import * as db from './db.js';
 import { today, addDays, daysBetween, fullName, toast, idFor } from './util.js';
-import { matchesForProperty, lastContact } from './ui.js';
+import { lastContact } from './ui.js';
 import { PIPELINES } from './consts.js';
 import * as google from './google.js';
 import { ausstehend } from './website.js';
@@ -28,7 +28,7 @@ export function ueberholt(t) {
   const k = t.auto || '', vomCrm = /^⚡ /.test(t.titel || '');
   if (/^(wa|mail:wa):/.test(k) || (k.startsWith('ni:') && /^(📞 Rückruf: |📅 Termin bestätigen: |Neue Website-Anfrage beantworten: )/.test(t.titel || ''))) return true;
   if (!vomCrm) return false;
-  if (/^(ni|sp|tb|te|mail):/.test(k)) return true;
+  if (/^(ni|sp|tb|te|mail|mt):/.test(k)) return true;   // mt: passende Interessenten stehen jetzt als Hinweis am Objekt (wuensche.js)
   if (/^(ln|ae):/.test(k)) return !besichtigt(t.contactId);
   if (/^(ds|st):/.test(k)) { const x = db.get('deals', k.split(':')[1]); return !!x && (!nachfassbar(x) || (k.startsWith('st:') && !SCHRITTE[x.board]?.[k.split(':').slice(2).join(':')])); }
   return false;
@@ -48,7 +48,6 @@ export const RULES = [
   { id: 'geburtstag', name: 'Geburtstag → Gruß senden', desc: 'Aufgabe am Geburtstag (Vorlage „Geburtstagsgruß“ nutzen).', days: 0, unit: 'Tage vorher' },
   { id: 'vertragEnde', name: 'Vertriebsvereinbarung läuft aus → verlängern', desc: 'Warnt rechtzeitig vor Vertragsende.', days: 30, unit: 'Tage vorher' },
   { id: 'energieausweis', name: 'Energieausweis läuft ab → erneuern', desc: 'Aufgabe, wenn der Energieausweis bald abläuft.', days: 60, unit: 'Tage vorher' },
-  { id: 'matches', name: 'Passender Interessent → informieren', desc: 'Bei aktiven Objekten mit Treffer im Suchprofil entsteht eine Aufgabe.', days: 80, unit: '% Mindest-Übereinstimmung' },
   { id: 'ueberfaellig', name: 'Überfällig → Priorität erhöhen', desc: 'Aufgaben, die lange überfällig sind, werden auf „hoch“ gesetzt.', days: 3, unit: 'Tage überfällig' },
   { id: 'abschluss', name: 'Abschluss → Folgeaufgaben', desc: 'Nach Verkauf: Empfehlung/Bewertung anfragen. Nach Auftrag: Objekt vorbereiten.', days: 14, unit: 'Tage nach Abschluss' },
   { id: 'rechnungStellen', name: 'Verkauf abgeschlossen → Vergütung abrechnen', desc: 'Jeder abgeschlossene Verkauf ohne Rechnung erzeugt „Vergütung beim Verkäufer abrechnen“ (Finanzen → Rechnung fällig).', days: null },
@@ -116,8 +115,6 @@ export async function run({ manual = false } = {}) {
       if (on('vertragEnde') && p.auftragBis && p.auftragBis >= t0 && p.auftragBis <= addDays(t0, d('vertragEnde')))
         await mk(`ve:${p.id}:${p.auftragBis}`, `Vertriebsvereinbarung verlängern: ${p.titel} (endet ${p.auftragBis.split('-').reverse().join('.')})`, addDays(p.auftragBis, -14) < t0 ? t0 : addDays(p.auftragBis, -14), { propertyId: p.id, contactId: p.eigentuemerId }, 'hoch');
       if (on('energieausweis') && p.eGueltig && p.eGueltig <= addDays(t0, d('energieausweis'))) await mk(`ea:${p.id}:${p.eGueltig}`, `Energieausweis erneuern: ${p.titel}`, t0, { propertyId: p.id });
-      if (on('matches') && p.status === 'Aktiv') for (const x of matchesForProperty(p)) if (x.m.score >= d('matches'))
-        await mk(`mt:${x.c.id}:${p.id}`, `Interessent informieren: ${fullName(x.c)} ↔ ${p.titel} (${x.m.score} %)`, t0, { contactId: x.c.id, propertyId: p.id });
     }
     if (on('abschluss')) for (const x of deals) {
       const P = PIPELINES[x.board]; if (!P || x.stage !== P.won || !x.closedAt || daysBetween(x.closedAt, t0) > 30) continue;

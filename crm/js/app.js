@@ -24,6 +24,7 @@ import * as angebote from './views/angebote.js';
 import * as anfragenView from './views/anfragen.js';
 import * as portal from './portal.js';
 import * as wuensche from './views/wuensche.js';
+import { offene as wunschOffen } from './wuensche.js';
 import * as ablaeufe from './views/ablaeufe.js';
 import * as mappen from './views/mappen.js';
 import * as auto from './automation.js';
@@ -64,7 +65,7 @@ function route() {
 function navBadges() {
   const t0 = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const faellig = db.all('tasks').filter(t => !t.done && t.faellig && t.faellig <= t0).length;
-  for (const [k, n] of [['posteingang', inbox.newCount()], ['fahrten', fahrten.offenAnzahl()], ['anfragen', anfragenView.neuAnzahl()], ['aufgaben', faellig]]) {
+  for (const [k, n] of [['posteingang', inbox.newCount()], ['fahrten', fahrten.offenAnzahl()], ['anfragen', anfragenView.neuAnzahl()], ['wuensche', wunschOffen().length], ['aufgaben', faellig]]) {
     for (const a of document.querySelectorAll(`#nav a[data-k="${k}"], #tabbar a[data-k="${k}"]`)) {
       let b = a.querySelector('b.nb');
       if (!n) { b && b.remove(); continue; }

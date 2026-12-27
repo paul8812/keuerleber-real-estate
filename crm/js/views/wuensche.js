@@ -1,2 +1,2 @@
-import { html } from '../util.js';
-export function render(el, arg) { el.innerHTML = html`<h1>…</h1>`.s; }
+// #/wuensche[/id] – alle Anfragen von den Kundenlinks: offen, gemerkt, erledigt. Die Push-Mitteilung springt direkt zum Eintrag.
+export { seite as render } from '../wuensche.js';

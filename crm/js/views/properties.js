@@ -15,6 +15,7 @@ import { label, kennzahlen, miete, istKauf, vorbei, verguetung, fehlt, bildVon, 
 import * as V from '../objekte/vertrieb.js';
 import { ed } from '../objekte/inline.js';
 import { titelbild } from '../objekte/bild.js';
+import { ordnerDlg, ausDrop, energieHinweis } from '../objekte/ordner.js';
 import { einheitenDlg, hausSeite, zusammenfassen, statusWahl, statusBinden, werZelle, balken, stand } from '../objekte/einheiten.js';
 
 // Website: alle Objekte veröffentlichen, mit Fortschritt im Toast
@@ -60,10 +61,17 @@ function fehltBinden(el) { el.querySelectorAll('[data-fehlt]').forEach(b => b.on
 
 export function render(el, id) { id?.startsWith('haus~') ? hausSeite(el, decodeURIComponent(id.slice(5))) : id ? detail(el, id) : overview(el); }
 
+// Dateien oder ein Ordner auf die Objektliste gezogen → Objekt daraus anlegen
+function ablage(el) {
+  if (el.dataset.ordnerDrop) return; el.dataset.ordnerDrop = '1'; const hier = e => /^#\/objekte\/?$/.test(location.hash) && e.dataTransfer?.types?.includes('Files'), aus = () => el.classList.remove('or-ziehen');
+  el.addEventListener('dragover', e => { if (hier(e)) { e.preventDefault(); el.classList.add('or-ziehen'); } });
+  el.addEventListener('dragleave', e => { if (!el.contains(e.relatedTarget)) aus(); });
+  el.addEventListener('drop', async e => { aus(); if (!hier(e)) return; e.preventDefault(); const files = await ausDrop(e.dataTransfer); if (files.length) ordnerDlg({ files }); else toast('In dem Ordner sind keine Dateien', 'err'); });
+}
 function overview(el) {
   const alle = db.all('properties').filter(p => p.status !== 'Archiv'), kauf = alle.filter(p => istKauf(p) && !WEG.includes(p.status)), n = L => alle.filter(p => L.includes(p.status)).length, H = haeuser().filter(h => h.L.some(p => p.status !== 'Archiv')), VS = hausVorschlaege(), A = V.ablaufend(), vg = L => L.reduce((s, p) => s + verguetung(p), 0), lk = alle.filter(p => fehlt(p).length).length;
   if (haus && !H.some(h => h.key === haus)) haus = '';
-  el.innerHTML = html`<div class="head ob-uhead"><h1>Objekte <small id="pcount" class="muted"></small></h1><div class="actions"><button class="btn" data-exp>Export</button>${WEB_AN() ? html`<button class="btn ${W.websiteAusstehend() ? 'primary' : ''}" data-pub>🌐 Website aktualisieren${W.websiteAusstehend() ? ' •' : ''}</button>` : ''}<button class="btn" data-mehrere>+ Haus mit Wohnungen</button><button class="btn primary" data-new>+ Objekt</button></div></div>
+  el.innerHTML = html`<div class="head ob-uhead"><h1>Objekte <small id="pcount" class="muted"></small></h1><div class="actions"><button class="btn" data-exp>Export</button>${WEB_AN() ? html`<button class="btn ${W.websiteAusstehend() ? 'primary' : ''}" data-pub>🌐 Website aktualisieren${W.websiteAusstehend() ? ' •' : ''}</button>` : ''}<span class="or-neu"><button class="btn" data-ordner-neu>Aus Unterlagen anlegen</button></span><button class="btn" data-mehrere>+ Haus mit Wohnungen</button><button class="btn primary" data-new>+ Objekt</button></div></div>
     ${A.length ? html`<section class="ob-ablauf">${A.map(({ p, r }) => html`<div class="${r.tage < 0 ? 'ueber' : ''}"><span><a href="#/objekte/${p.id}"><b>${p.titel}</b></a> · ${V.nameVon(r.contactId) || 'ohne Kontakt'} · ${V.fristText(r)}</span><span class="k"><button type="button" class="btn" data-lang="${p.id}">+7 Tage</button><button type="button" class="btn" data-los="${p.id}">Auflösen</button></span></div>`)}</section>` : ''}
     <div class="ob-zahlen ueb">${[['#frei', n(FREI), 'verfügbar'], ['#res', n(RES), 'reserviert'], ['#weg', n(WEG), 'verkauft / vermietet']].map(([k, z, l]) => html`<button type="button" class="${st === k ? 'on' : ''}" data-gr="${k}"><b>${z}</b><span>${l}</span></button>`)}
       <div title="Kaufpreise aller noch nicht verkauften Objekte"><b>${eur(kauf.reduce((s, p) => s + (Number(p.preis) || 0), 0))}</b><span>Volumen offen</span></div><div title="Vergütung aller noch nicht verkauften Kaufobjekte"><b>${eur(vg(kauf))}</b><span>Vergütung offen · ${eur(vg(kauf.filter(p => RES.includes(p.status))))} reserviert</span></div></div>
@@ -91,7 +99,7 @@ function overview(el) {
   el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => V.verlaengern(db.get('properties', b.dataset.lang)));
   el.querySelectorAll('[data-los]').forEach(b => b.onclick = () => V.aufloesenDlg(db.get('properties', b.dataset.los)));
   $('[data-new]').onclick = () => propertyForm({}, p => location.hash = '#/objekte/' + p.id);
-  $('[data-mehrere]').onclick = () => einheitenDlg();
+  $('[data-mehrere]').onclick = () => einheitenDlg(); $('[data-ordner-neu]').onclick = () => ordnerDlg(); ablage(el);
   $('[data-pub]')?.addEventListener('click', e => websiteVeroeffentlichen(e.currentTarget));
   $('[data-exp]').onclick = () => download('objekte.csv', toCSV(db.all('properties'), [['nr', 'Nr'], ['titel', 'Titel'], ['vermarktung', 'Vermarktung'], ['art', 'Art'], ['status', 'Status'], ['haus', 'Haus'], ['einheit', 'Einheit'], ['etage', 'Lage'], ['strasse', 'Strasse'], ['plz', 'PLZ'], ['ort', 'Ort'], ['preis', 'Preis'], ['flaeche', 'Wohnflaeche'], ['zimmer', 'Zimmer'], ['baujahr', 'Baujahr'], ['kalkMiete', 'Kaltmiete mtl.']]), 'text/csv');
 }
@@ -204,7 +212,7 @@ function detail(el, id) {
       <section class="card ob-daten"><h2>Zahlen & Rendite <button type="button" class="mini" data-tab="zahlen">Alle bearbeiten</button></h2>
         ${kauf ? html`${reihe(p, 'kalkMiete')}${reihe(p, 'mieteJahr')}${reihe(p, 'hausgeld')}${reihe(p, 'kalkHg')}${wert('Bruttorendite', k.brutto ? num(k.brutto, 2) + ' %' : '–', 'Jahreskaltmiete geteilt durch Kaufpreis')}${wert('Rendite nach nicht umlagefähigem Hausgeld', k.nachHg !== null ? num(k.nachHg, 2) + ' %' : '–', '(Kaltmiete − nicht umlagefähiges Hausgeld) × 12 geteilt durch Kaufpreis')}${wert('Kaufpreisfaktor', k.faktor ? num(k.faktor, 1) + '-fache Jahresmiete' : '–')}${wert('Miete je m²', k.mieteM2 ? e2(Math.round(k.mieteM2 * 100) / 100) : '–')}` : html`${reihe(p, 'hausgeld')}${wert('Miete je m²', k.mieteM2 ? e2(Math.round(k.mieteM2 * 100) / 100) : '–')}`}
         ${kauf && p.kalkMiete && p.mieteJahr && Math.abs(p.kalkMiete * 12 - p.mieteJahr) > 12 ? html`<p class="ob-hinweis">Kaltmiete × 12 (${eur(p.kalkMiete * 12)}) und Ist-Jahresmiete (${eur(p.mieteJahr)}) weichen ab. Gerechnet wird mit der Kaltmiete.</p>` : ''}</section>
-      <section class="card ob-daten"><h2>Energie <button type="button" class="mini" data-tab="energie">Alle bearbeiten</button></h2>${['heizung', 'eKlasse', 'eWert', 'eGueltig'].map(f => reihe(p, f))}</section>
+      <section class="card ob-daten"><h2>Energie <button type="button" class="mini" data-tab="energie">Alle bearbeiten</button></h2>${['heizung', 'eKlasse', 'eWert', 'energiePrimaer', 'energieAusgestellt', 'eGueltig'].map(f => reihe(p, f))}${energieHinweis(p) ? html`<p class="or-energie">${energieHinweis(p)}</p>` : ''}</section>
       <section class="card"><h2>Beschreibung</h2>${text('beschreibung', 'Objekt')}${text('ausstattung', 'Ausstattung')}${text('lage', 'Lage')}</section>
     </div><div>
       <section class="card"><h2>Kontakte zum Objekt</h2>${['eigentuemerId', 'verwalterId', 'mieterId', ...(kauf ? ['notarId'] : [])].map(f => person(p, f))}</section>

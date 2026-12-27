@@ -56,7 +56,7 @@ export function karte(p) {
   const L = liste(p.id), cloud = db.isCloud(), G = gruppen(L), gesamt = L.reduce((x, u) => x + (u.groesse || 0), 0);
   // wenige Dateien: alles offen; viele: nur das Exposé offen, der Rest klappt auf
   const auf = k => L.length <= 12 || k === 'Exposé' || offen.has(p.id + '|' + k);
-  return html`<section class="card unt" id="unt"><h2>Unterlagen <span class="unt-n">${L.length ? `${L.length} · ${groesse(gesamt)}` : ''}</span><span class="unt-akt">${L.length ? html`<button type="button" class="mini" data-unt-senden>✉ Verschicken</button>` : ''}<label class="mini unt-up">+ Dateien<input type="file" multiple hidden data-unt-file></label></span></h2>
+  return html`<section class="card unt" id="unt"><h2>Unterlagen <span class="unt-n">${L.length ? `${L.length} · ${groesse(gesamt)}` : ''}</span><span class="unt-akt">${L.length ? html`<button type="button" class="mini" data-unt-senden>✉ Verschicken</button>` : ''}${cloud ? html`<button type="button" class="mini" data-unt-lesen>✦ Neue Datei auslesen</button>` : ''}<label class="mini unt-up">+ Dateien<input type="file" multiple hidden data-unt-file></label></span></h2>
     ${!cloud ? html`<p class="muted small">Unterlagen werden in der Cloud gespeichert – in diesem Gerät ist der lokale Modus aktiv.</p>` : ''}
     <div class="unt-drop" data-unt-drop>${L.length ? G.map(([k, D]) => html`<details class="unt-gr" data-unt-gr="${k}" ${auf(k) ? raw('open') : ''}><summary><b>${k}</b><span>${D.length}</span></summary><ul class="unt-liste">${D.map(u => html`<li data-unt="${u.id}" class="${u.intern ? 'intern' : ''}">
         <button type="button" class="unt-auf" data-unt-auf title="Ansehen"><span class="unt-ic" aria-hidden="true">${SYMBOL[endung(u.name)] || '📎'}</span><span class="unt-t"><b>${u.name}</b><small>${[groesse(u.groesse), u.intern ? 'nur intern – wird nicht verschickt' : ''].filter(Boolean).join(' · ')}</small></span></button>
@@ -79,6 +79,7 @@ export function binden(el, p) {
   const von = b => db.get('unterlagen', b.closest('[data-unt]').dataset.unt);
   k.querySelectorAll('[data-unt-auf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); try { const url = await adresse(von(b)); if (w) w.location = url; else location.href = url; } catch (e) { w?.close(); toast(e.message, 'err'); } });
   k.querySelectorAll('[data-unt-mehr]').forEach(b => b.onclick = () => bearbeiten(von(b)));
+  k.querySelector('[data-unt-lesen]')?.addEventListener('click', () => import('./objekte/ordner.js').then(m => m.ordnerDlg({ propertyId: p.id })));
   k.querySelector('[data-unt-senden]')?.addEventListener('click', () => import('./kundenlinks.js').then(m => m.objektLinkDlg(p)));   // ein Link zu einer Seite mit allen gewählten Unterlagen
 }
 
