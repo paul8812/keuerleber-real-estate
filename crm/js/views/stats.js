@@ -1,6 +1,6 @@
 import * as db from '../db.js';
 import { html, raw, eur, num, pct, daysBetween, today, addDays } from '../util.js';
-import { PIPELINES, OBJEKT_STATUS, STATUS_FARBE } from '../consts.js';
+import { PIPELINES, OBJEKT_STATUS, STATUS_FARBE, sl } from '../consts.js';
 import { dealProvision, empty } from '../ui.js';
 
 const bars = (rows, fmt = num) => { const max = Math.max(1, ...rows.map(r => r[1])); return rows.length ? html`<div class="bars">${rows.map(([l, v, c]) => html`<div class="bar"><span class="bl">${l}</span><div class="bt"><i style="width:${v / max * 100}%;background:${c || 'var(--gold)'}"></i></div><b>${fmt(v)}</b></div>`)}</div>` : empty('Noch keine Daten'); };
@@ -14,7 +14,7 @@ export function render(el) {
   const rev = months.map((m, i) => [MN[i], wonV.filter(d => (d.closedAt || '').startsWith(m)).reduce((s, d) => s + dealProvision(d), 0)]);
   const sources = Object.entries(contacts.reduce((a, c) => { const k = c.quelle || 'Unbekannt'; a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
   const aq = PIPELINES.miete, lead = deals.filter(d => d.board === 'miete'), won = lead.filter(d => d.stage === aq.won).length, lost = lead.filter(d => d.stage === aq.lost).length;
-  const funnel = (P, b) => P.stages.filter(s => s !== P.lost).map(s => [s, deals.filter(d => d.board === b && d.stage === s).length]);
+  const funnel = (P, b) => P.stages.filter(s => s !== P.lost).map(s => [sl(s, b), deals.filter(d => d.board === b && d.stage === s).length]);
   const sold = props.filter(p => p.status === 'Verkauft / Vermietet' && p.eingestelltAm);
   const avgDays = sold.length ? Math.round(sold.reduce((s, p) => s + daysBetween(p.eingestelltAm, (p.updated || '').slice(0, 10) || today()), 0) / sold.length) : null;
   const volWon = wonV.reduce((s, d) => s + (d.wert || 0), 0);

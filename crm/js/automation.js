@@ -40,7 +40,7 @@ export const RULES = [
   { id: 'auskunftPruefen', name: 'Selbstauskunft eingegangen → prüfen', desc: 'Sobald ein Mietinteressent die Selbstauskunft absendet, entsteht „Selbstauskunft prüfen“ mit den wichtigsten Angaben.', days: null },
   { id: 'terminEinladung', name: 'Terminlink ohne Buchung → nachfassen', desc: 'Interessent hat den Terminlink bekommen, aber keinen Termin gebucht: Aufgabe mit Textvorschlag.', days: 2, unit: 'Tage nach Versand' },
   { id: 'onlineBuchung', name: 'Online gebuchter Termin → Anfrage auf „Besichtigung“', desc: 'Bucht ein Interessent über den Terminlink, steht der Termin im Kalender und die Anfrage springt auf „Besichtigung“.', days: null },
-  { id: 'statusSync', name: 'Pipeline → Objektstatus', desc: 'Reservierung/Notartermin im Vertrieb setzt das Objekt automatisch auf „Reserviert“/„Notartermin“.', days: null },
+  { id: 'statusSync', name: 'Pipeline → Objektstatus', desc: 'Notartermin im Vertrieb setzt das Objekt automatisch auf „Notartermin“ (die Reservierung mit Frist fragt das Board direkt ab).', days: null },
 ];
 export const ruleCfg = () => { const saved = db.settings().auto || {}; return Object.fromEntries(RULES.map(r => [r.id, { on: true, days: r.days, ...(saved[r.id] || {}) }])); };
 let running = false;
@@ -65,9 +65,9 @@ export async function run({ manual = false } = {}) {
     if (on('onlineBuchung')) { const nb = await KL.buchungenVerarbeiten(); if (nb) toast(`🗓 ${nb} neue Online-Buchung${nb === 1 ? '' : 'en'} im Kalender`); }
     { const REGEL = { ln: 'linkNachfassen', ae: 'auskunftErinnern', ap: 'auskunftPruefen', te: 'terminEinladung' };
       for (const v of KL.nachfassen({ objekt: d('linkNachfassen') || 3, auskunft: d('auskunftErinnern') || 3, termin: d('terminEinladung') || 2 })) if (on(REGEL[v.key.slice(0, 2)])) await mk(v.key, v.titel, v.faellig, v.ref, v.prio || 'normal'); }
-    if (on('neuerInteressent')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status !== 'Archiv' && c.created && daysBetween(c.created.slice(0, 10), t0) <= 7)
+    if (on('neuerInteressent')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status !== 'Archiv' && !c.importiert && c.created && daysBetween(c.created.slice(0, 10), t0) <= 7)
       await mk('ni:' + c.id, `Erstkontakt: ${fullName(c)}`, addDays(c.created.slice(0, 10), d('neuerInteressent')), { contactId: c.id }, 'hoch');
-    if (on('besichtigungFeedback')) for (const e of events) if (e.art === 'Besichtigung' && e.contactId && e.datum < t0 && daysBetween(e.datum, t0) <= 21)
+    if (on('besichtigungFeedback')) for (const e of events) if (e.art === 'Besichtigung' && e.contactId && !e.danach && e.datum < t0 && daysBetween(e.datum, t0) <= 21)
       await mk('bf:' + e.id, `Feedback einholen: ${nm(e.contactId)} (${e.titel})`, addDays(e.datum, d('besichtigungFeedback')), { contactId: e.contactId, propertyId: e.propertyId });
     if (on('dealStillstand')) for (const x of deals) if (isOpen(x) && x.updated && daysBetween(x.updated.slice(0, 10), t0) >= d('dealStillstand'))
       await mk(`ds:${x.id}:${x.updated.slice(0, 10)}`, `Vorgang nachfassen: ${x.titel}`, t0, { contactId: x.contactId, propertyId: x.propertyId });
@@ -91,11 +91,11 @@ export async function run({ manual = false } = {}) {
     if (on('abschluss')) for (const x of deals) {
       const P = PIPELINES[x.board]; if (!P || x.stage !== P.won || !x.closedAt || daysBetween(x.closedAt, t0) > 30) continue;
       if (x.board === 'vertrieb') await mk('af:' + x.id, `Empfehlung/Bewertung anfragen: ${x.contactId ? nm(x.contactId) : x.titel}`, addDays(x.closedAt, d('abschluss')), { contactId: x.contactId, propertyId: x.propertyId });
-      else await mk('aq:' + x.id, `Objekt vorbereiten (Exposé, Fotos, Energieausweis): ${x.titel}`, addDays(x.closedAt, 2), { contactId: x.contactId, propertyId: x.propertyId }, 'hoch');
+      else if (x.board === 'akquise') await mk('aq:' + x.id, `Objekt vorbereiten (Exposé, Fotos, Energieausweis): ${x.titel}`, addDays(x.closedAt, 2), { contactId: x.contactId, propertyId: x.propertyId }, 'hoch');
     }
     if (on('statusSync')) for (const x of deals) if (x.board === 'vertrieb' && x.propertyId && isOpen(x)) {
       const p = db.get('properties', x.propertyId); if (!p) continue;
-      const to = x.stage === 'Reservierung' && p.status === 'Aktiv' ? 'Reserviert' : x.stage === 'Notartermin' && ['Aktiv', 'Reserviert'].includes(p.status) ? 'Notartermin' : null;
+      const to = x.stage === 'Notartermin' && ['Aktiv', 'Reserviert'].includes(p.status) ? 'Notartermin' : null;
       if (to) { await db.save('properties', { ...p, status: to }); await db.log('system', `⚡ Automatisch: Status ${p.status} → ${to}`, { propertyId: p.id, contactId: x.contactId }); n++; }
     }
     if (on('rechnungStellen')) for (const x of deals) {
@@ -112,7 +112,7 @@ export async function run({ manual = false } = {}) {
     }
     if (on('terminBestaetigen')) for (const e of events) if (e.contactId && e.datum > t0 && e.datum <= addDays(t0, Math.max(1, d('terminBestaetigen'))) && !/notar/i.test(e.art || ''))
       await mk('tb:' + e.id, `Termin bestätigen: ${nm(e.contactId)} – ${e.titel || e.art} am ${e.datum.split('-').reverse().join('.')}${e.start ? ' ' + e.start : ''}`, t0, { contactId: e.contactId, propertyId: e.propertyId });
-    if (on('suchprofil')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status === 'Aktiv' && !c.sp_aktiv && c.created && daysBetween(c.created.slice(0, 10), t0) <= 30)
+    if (on('suchprofil')) for (const c of contacts) if ((c.kategorie || '').startsWith('Interessent') && c.status === 'Aktiv' && !c.sp_aktiv && !c.importiert && c.created && daysBetween(c.created.slice(0, 10), t0) <= 30)
       await mk('sp:' + c.id, `Suchprofil erfragen: ${fullName(c)} (Budget, Ort, Zimmer)`, addDays(c.created.slice(0, 10), d('suchprofil')), { contactId: c.id });
     if (on('dubletten')) {
       const seen = new Map(), norm = v => String(v || '').toLowerCase().replace(/[^0-9a-z@.+]/g, '').replace(/^(\+49|0049)/, '0');
@@ -154,7 +154,7 @@ export async function run({ manual = false } = {}) {
 export const notifyEnabled = () => localStorage.getItem('kre-notify') === '1' && 'Notification' in window && Notification.permission === 'granted';
 export async function enableNotify() { if (!('Notification' in window)) return false; const p = await Notification.requestPermission(); localStorage.setItem('kre-notify', p === 'granted' ? '1' : '0'); return p === 'granted'; }
 export function notifyDue() {
-  if (!notifyEnabled()) return;
+  if (!notifyEnabled() || localStorage.getItem('kre-push')) return;   // echte Mitteilungen (push.js) sind an → nicht doppelt
   const seen = JSON.parse(sessionStorage.getItem('kre-seen') || '[]'), now = new Date(), t0 = today(), hhmm = now.toTimeString().slice(0, 5);
   const fire = (k, t, b) => { if (seen.includes(k)) return; seen.push(k); new Notification(t, { body: b, icon: '../icon-192.png' }); };
   db.all('events').filter(e => e.datum === t0 && e.start && e.start >= hhmm && (new Date(`${t0}T${e.start}`) - now) <= 3600000).forEach(e => fire('e' + e.id, `Termin um ${e.start}`, e.titel));

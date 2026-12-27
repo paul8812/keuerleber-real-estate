@@ -2,7 +2,7 @@
 // Lead-Temperatur, „Fokus heute“, nächster Schritt nach jeder erledigten Aufgabe, WhatsApp-Textbausteine, vCard.
 import * as db from './db.js';
 import { html, toast, addDays, today, daysBetween, fullName, fmtDate, download } from './util.js';
-import { PIPELINES } from './consts.js';
+import { PIPELINES, sl } from './consts.js';
 import { lastContact, adresse } from './ui.js';
 import { sheet } from './mobil.js';
 import { taskForm, eventForm } from './forms.js';
@@ -22,7 +22,7 @@ export function temperatur(c) {
   const deals = offeneVorgaenge(c.id).filter(d => d.board === 'vertrieb'), istInteressent = /Interessent|Käufer|Investor/.test(c.kategorie || '');
   if (!deals.length && !istInteressent) return null;
   const t0 = today(); let s = 0;
-  const st = PIPELINES.vertrieb.stages; for (const d of deals) s = Math.max(s, 15 + Math.round(st.indexOf(d.stage) / (st.length - 3) * 60));
+  const st = PIPELINES.vertrieb.stages; for (const d of deals) s = Math.max(s, 15 + Math.round(Math.max(0, st.indexOf(d.stage)) / Math.max(1, st.length - 3) * 60));
   const lc = lastContact(c.id) || (c.created || '').slice(0, 10), tage = lc ? daysBetween(lc.slice(0, 10), t0) : 99;
   s += tage <= 3 ? 25 : tage <= 10 ? 15 : tage <= 30 ? 5 : tage > 60 ? -15 : 0;
   if (db.all('events').some(e => e.contactId === c.id && e.datum >= t0)) s += 15;
@@ -67,7 +67,7 @@ export function fokus() {
     .forEach(t => L.push({ p: 2, k: t.faellig < t0 ? 'ueber' : 'heute', z: t.faellig < t0 ? '!' : '✓', t: t.titel.replace(/^⚡ /, ''), sub: t.faellig < t0 ? `überfällig seit ${fmtDate(t.faellig)}` : 'heute fällig', c: t.contactId && db.get('contacts', t.contactId), akt: 'task:' + t.id, task: t }));
   // 4. Vorgänge ohne nächsten Schritt
   db.all('deals').filter(d => offen(d) && d.contactId && !offeneAufgaben(d.contactId).length && db.get('contacts', d.contactId)).slice(0, 3)
-    .forEach(d => L.push({ p: 3, k: 'schritt', z: '→', t: `Kein nächster Schritt: ${fullName(db.get('contacts', d.contactId))}`, sub: `${d.titel} · ${d.stage}`, c: db.get('contacts', d.contactId), schritt: d.id, akt: 'deal:' + d.id }));
+    .forEach(d => L.push({ p: 3, k: 'schritt', z: '→', t: `Kein nächster Schritt: ${fullName(db.get('contacts', d.contactId))}`, sub: `${d.titel} · ${sl(d.stage, d.board)}`, c: db.get('contacts', d.contactId), schritt: d.id, akt: 'deal:' + d.id }));
   const neu = new Set(L.filter(x => x.p === 0).map(x => x.c.id));  // neue Anfrage schon oben → nicht doppelt als Aufgabe
   const gesehen = new Set();
   return L.filter(x => !(x.p === 2 && x.c && neu.has(x.c.id))).filter(x => { const k = x.akt; if (gesehen.has(k)) return false; gesehen.add(k); return true; }).sort((a, b) => a.p - b.p).slice(0, 8);
@@ -104,7 +104,7 @@ export function whatsapp(c, p) {
 // ---------- Kontakt ins Handy-Adressbuch ----------
 export function vcard(c) {
   const e = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
-  const v = ['BEGIN:VCARD', 'VERSION:3.0', `N:${e(c.nachname)};${e(c.vorname)};;;`, `FN:${e(fullName(c))}`, c.firma ? `ORG:${e(c.firma)}` : '', c.mobil ? `TEL;TYPE=CELL:${c.mobil}` : '', c.tel ? `TEL;TYPE=WORK:${c.tel}` : '', c.email ? `EMAIL:${c.email}` : '',
+  const v = ['BEGIN:VCARD', 'VERSION:3.0', `N:${e(c.nachname)};${e(c.vorname)};;;`, `FN:${e(fullName(c))}`, c.firma ? `ORG:${e(c.firma)}` : '', c.mobil ? `TEL;TYPE=CELL:${c.mobil}` : '', c.tel ? `TEL;TYPE=WORK:${c.tel}` : '', ...(c.telefone || []).map(t => `TEL;TYPE=OTHER:${t}`), c.email ? `EMAIL:${c.email}` : '', ...(c.emails || []).map(m => `EMAIL:${m}`),
     c.strasse || c.ort ? `ADR;TYPE=HOME:;;${e(c.strasse)};${e(c.ort)};;${e(c.plz)};Deutschland` : '', `NOTE:${e('Keuerleber CRM – ' + (c.kategorie || ''))}`, 'END:VCARD'].filter(Boolean).join('\r\n');
   download((fullName(c) || 'kontakt').replace(/[^\wäöüÄÖÜß -]/g, '') + '.vcf', v, 'text/vcard');
 }

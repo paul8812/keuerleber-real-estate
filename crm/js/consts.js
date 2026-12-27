@@ -33,4 +33,5 @@ export const NAV_GRUPPEN = [
 export const TABBAR_STANDARD = ['dashboard', 'aufgaben', 'kalender', 'kontakte'];
 // Anzeigenamen der Einkaufs-Phasen für den Kapitalanlagevertrieb (gespeicherte Werte bleiben gleich – kompatibel mit Mail-Abgleich)
 export const STAGE_LABEL = { 'Neuer Lead': 'Neuer Kontakt', 'Bewertung / Besichtigung': 'Objektprüfung / Kalkulation', 'Angebot / Maklerauftrag': 'Vertriebsvereinbarung', 'Auftrag erhalten': 'Im Vertrieb' };
-export const sl = s => STAGE_LABEL[s] || s;
+// sl(Phase, Tabelle): Anzeigename – eigene Umbenennungen je Tabelle liegen in PIPELINES[b].labels (boards.js)
+export const sl = (s, b) => (b && PIPELINES[b]?.labels?.[s]) || STAGE_LABEL[s] || s;

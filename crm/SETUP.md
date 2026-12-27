@@ -67,6 +67,18 @@ Läuft seit 22.10.2026 auf dem Server: Supabase Edge Function `mailsync` (Quellt
 - Einmalige Einrichtung: *Automationen → Website-Anfragen → CRM* → „SQL kopieren“ → im Supabase-SQL-Editor ausführen.
 - Sofort-Push (Telegram) und Sofort-Antwort (Resend): Datenbank-Trigger auf `website_anfragen` (pg_net). Token/Schlüssel liegen in `privat.sofort` (Schema nicht über die API erreichbar, keine Rechte für anon/authenticated) und werden nur über `sofort_setzen()` gesetzt; `sofort_status()` liefert nur an/aus. Einrichtung im CRM: Token bzw. API-Key einfügen → „Aktivieren“. Das einmalige SQL (`SOFORT_SQL`, ohne Geheimnisse) ist bereits ausgeführt; sonst zeigt die Karte es an.
 
+## Mitteilungen aufs Handy (Web Push)
+- Was kommt: Termin-Erinnerung (Standard 30 Min., je Termin änderbar), neue Website-Anfragen, neue E-Mails, Aufgaben mit Uhrzeit, Tagesüberblick. Auch bei geschlossenem CRM. Einstellungen im CRM: *Einstellungen → Mitteilungen aufs Handy* (`settings.push`, `settings.erinnerungStandard`).
+- iPhone: geht nur in der App vom Home-Bildschirm (ab iOS 16.4), dort einmal „Einschalten“ tippen.
+- Server: `supabase/push.sql` (Tabellen `privat.push*`, Trigger auf `website_anfragen` und `records`, Job `crm-push` jede Minute) und Edge Function `push` (`supabase/functions/push/index.ts`, JWT-Prüfung an). Reihenfolge beim Einrichten: erst die Funktion, dann das SQL. Beides ist beliebig oft wiederholbar.
+- Die Schlüssel (VAPID) erzeugt die Funktion selbst, der private Teil bleibt in `privat.push`. Empfänger sind nur Geräte des Inhabers (`privat.push_inhaber()` = erstes Konto mit CRM-Daten). Inhalte sind bis zum Gerät verschlüsselt.
+- Nichts doppelt: jeder Anlass hat einen festen Schlüssel in `privat.push_queue`. Verschobene Termine melden sich neu.
+
+## Board, Leads, Kontakte (Umbau 27.12.2026)
+- Eigene Tabellen und Stufen: Sammlung `boards` (`js/boards.js` spielt sie in `PIPELINES` ein). Ein Vorgang speichert den festen Schlüssel der Stufe; Umbenennen ändert nur den Anzeigenamen (`sl(stufe, tabelle)`). Verschoben wird nur über `verschieben()` in `js/board/logik.js`.
+- Kapitalanleger-Leads: Sammlung `leads` (`js/anfragen/leads.js`), Mietanfragen weiter in `anfragen` (`js/portal.js`). Bewusst getrennt, damit Geräte mit älterer Version die Leads nicht als Mietanfragen behandeln.
+- Gleiche Person? Eine Stelle für alles: `js/abgleich.js` (E-Mail/Telefon = sicher, nur Name = Rückfrage). Zusammenführen: `zusammenfuehren()` in `js/kontakte/daten.js` – der Datensatz mit der ID aus der E-Mail-Adresse bleibt, sonst legt der Mail-Abgleich ihn neu an.
+
 ## Objekte & Website
 - Das CRM ist die Quelle für die Objekte auf der Website. „Website aktualisieren“ (Objekte) bzw. „Auf Website veröffentlichen / Von Website entfernen“ (Objektansicht) schreibt über die GitHub-API: `index.html` (Block zwischen `/*IMMO_START*/` und `/*IMMO_END*/`), die Karten auf `eigentumswohnung-kaufen-hof/` (zwischen `<!--OBJEKTE_START-->`/`<!--OBJEKTE_END-->`) und die Bild-Einträge der `sitemap.xml` (`<!--OBJEKTBILDER_START-->`). Die Ausgabe entspricht exakt dem früheren `tools/publish.rb` des Immo-Managers (Teaser-Logik, Kurzkalkulation).
 - Einmalig: Einstellungen → Website → Fine-grained GitHub-Token (nur dieses Repo, Contents: Read and write). Der Token wird nicht in Backups geschrieben.

@@ -1,6 +1,6 @@
 // Datenschicht: lokal (localStorage) oder Cloud (Supabase). Gleiche API für beide.
 import { uid, today, toast, idFor } from './util.js';
-export const COLS = ['contacts', 'properties', 'deals', 'tasks', 'events', 'activities', 'templates', 'settings', 'mails', 'sync', 'buchungen', 'rechnungen', 'social', 'fahrten', 'anfragen', 'exposes', 'unterlagen', 'links', 'linkstatus', 'angebote', 'fahrtstatus'];
+export const COLS = ['contacts', 'properties', 'deals', 'tasks', 'events', 'activities', 'templates', 'settings', 'mails', 'sync', 'buchungen', 'rechnungen', 'social', 'fahrten', 'anfragen', 'exposes', 'unterlagen', 'links', 'linkstatus', 'angebote', 'fahrtstatus', 'boards', 'leads'];
 const LS = 'kre-crm-data', CFG = 'kre-crm-cfg';
 // Supabase-Bibliothek liegt im eigenen Repository (kein fremdes CDN zur Laufzeit)
 const SB_LIB = new URL('../vendor/supabase.js?v=2.45.4', import.meta.url).href;
@@ -113,7 +113,7 @@ export async function mfaEnroll() {
 }
 export async function mfaConfirm(factorId, code) { const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: String(code).replace(/\D/g, '') }); if (error) throw new Error(/invalid|expired/i.test(error.message) ? 'Code falsch – bitte den aktuellen 6-stelligen Code eingeben.' : error.message); }
 export async function mfaRemove(factorId) { const { error } = await sb.auth.mfa.unenroll({ factorId }); if (error) throw error; }
-export async function logoutAll() { await flush().catch(() => {}); await geraetLeeren(); await geraeteVergessen().catch(() => {}); if (sb) await sb.auth.signOut({ scope: 'global' }); location.reload(); }
+export async function logoutAll() { await flush().catch(() => {}); await geraetLeeren(); await geraeteVergessen().catch(() => {}); if (sb) { await sb.rpc('push_abmelden', { p_alle: true }).then(() => {}, () => {}); await sb.auth.signOut({ scope: 'global' }); }; location.reload(); }
 // ---------- Gerät 90 Tage merken (2FA-Code entfällt auf diesem Gerät) ----------
 const GERAET_KEY = 'kre-crm-geraet';
 export const geraetGemerkt = () => { try { return !!localStorage.getItem(GERAET_KEY); } catch { return false; } };

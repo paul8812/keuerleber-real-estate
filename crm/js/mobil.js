@@ -2,7 +2,7 @@
 // Alles hier greift nur auf Touch-Geräten bzw. schmalen Bildschirmen – am Mac bleibt alles wie gehabt.
 import * as db from './db.js';
 import { toast, addDays, today, esc } from './util.js';
-import { completeTask } from './views/tasks.js';
+import { erledigen, verschieben } from './views/tasks.js';
 import { haptik } from './haptik.js';
 
 const schmal = () => matchMedia('(max-width:700px)').matches;
@@ -135,24 +135,8 @@ function listenWisch(main, { zeile, rechts, links }) {
 
 // Aufgaben: nach rechts = erledigt, nach links = auf morgen – jeweils mit „Rückgängig“
 function aufgabeVon(li) { const id = li.querySelector('[data-done]')?.dataset.done; return id && db.get('tasks', id); }
-async function aufgabeErledigen(t) {
-  const vorher = { ...t }, seit = new Date(Date.now() - 1000).toISOString();
-  await completeTask(t, true, true);
-  // was das Erledigen nebenbei angelegt hat (nächste Wiederholung, Verlaufseintrag) – fürs Rückgängigmachen merken
-  const neu = col => db.all(col).filter(r => r.id !== t.id && (r.created || '') >= seit);
-  const folge = neu('tasks').filter(x => x.titel === t.titel && !x.done).map(x => x.id);
-  const verlauf = neu('activities').filter(a => (a.text || '').includes(t.titel || '\u0000')).map(a => a.id);
-  toast('✓ Erledigt', '', { label: 'Rückgängig', fn: async () => {
-    for (const id of folge) await db.del('tasks', id);
-    for (const id of verlauf) await db.del('activities', id);
-    await db.save('tasks', vorher); toast('Wieder offen');
-  } });
-}
-async function aufgabeMorgen(t) {
-  const vorher = { ...t };
-  await db.save('tasks', { ...t, faellig: addDays(today(), 1) });
-  toast('⏭ Auf morgen verschoben', '', { label: 'Rückgängig', fn: () => db.save('tasks', vorher) });
-}
+const aufgabeErledigen = t => erledigen(t);
+const aufgabeMorgen = t => verschieben([t], addDays(today(), 1));
 function aufgabenWisch(main) {
   listenWisch(main, {
     zeile: 'li.task:not(.done)',

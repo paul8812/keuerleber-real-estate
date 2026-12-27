@@ -1,6 +1,7 @@
 import * as db from './db.js';
 import { html, esc, debounce, fullName, toast, modal, inp } from './util.js';
 import { NAV, NAV_GRUPPEN, TABBAR_STANDARD } from './consts.js';
+import * as boards from './boards.js';
 import { initBefehle } from './befehle.js';
 import { contactForm, propertyForm, taskForm, eventForm, activityForm } from './forms.js';
 import * as dashboard from './views/dashboard.js';
@@ -31,6 +32,7 @@ import { initHaptik, uebergang } from './haptik.js';
 import { initAktionen } from './aktionen.js';
 import * as mail from './mail.js';
 import * as assistent from './assistent.js';
+import * as push from './push.js';
 mail.einrichten();
 import { initCrmPlus } from './crmplus.js';
 import { initKontakt, kontaktErfassen } from './kontakt.js';
@@ -95,6 +97,7 @@ function syncAnzeige() {
   el.onclick = async () => { toast(el.title); try { await db.resume({ force: true }); } catch { /* Anzeige zeigt den Fehler */ } };
 }
 function shell() {
+  boards.anwenden();
   assistent.einrichten();
   const navE = Object.fromEntries(NAV.map(n => [n[0], n]));
   const link = k => { const [, l, ic] = navE[k]; return `<a href="#/${k}" data-k="${k}"><i>${ic}</i><span>${l}</span></a>`; };
@@ -127,9 +130,12 @@ function shell() {
   document.getElementById('quick').onclick = () => modal('Neu anlegen', html`<div class="full quickgrid">${NEU.map(([k, l]) => html`<button type="button" class="btn big" data-k="${k}">${l}</button>`)}</div>`, {
     onMount: (el, close) => el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { close(); NEU.find(x => x[0] === b.dataset.k)[2](); }) });
   initBefehle({ neu: NEU, nav: NAV });
-  db.onChange(rerender); db.onChange(navBadges);
+  db.onChange(rerender); db.onChange(debounce(navBadges, 80));   // Zähler gebündelt: bei vielen Änderungen am Stück (Automationen, Import) nicht jedes Mal neu rechnen
   window.addEventListener('hashchange', route);
   window.addEventListener('focus', () => db.resume());
+  // Antippen einer Mitteilung öffnet genau den Eintrag; neue Mitteilung → Daten gleich nachladen
+  navigator.serviceWorker?.addEventListener('message', e => { if (/^#\//.test(e.data?.oeffne || '')) location.hash = e.data.oeffne; if (e.data?.push) db.resume(); });
+  setTimeout(push.auffrischen, 6000);
   syncAnzeige();
   route(); auto.start(); anfragen.start(); mailsort.start(); portal.start(); idleWatch(); initHaptik(); initMobil(); initAktionen(); initCrmPlus(); initKontakt();
 }

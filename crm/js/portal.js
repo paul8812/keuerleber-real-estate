@@ -5,6 +5,9 @@
 // Mehrere Mails derselben Person zum selben Inserat zählen als eine Anfrage mit mehreren Nachrichten.
 import * as db from './db.js';
 import { idFor, contactIdFor, today, daysBetween, addDays, uid } from './util.js';
+import { telKern } from './abgleich.js';
+import { einordnen, nameTeile, telFelder, abweichungText } from './anfragen/person.js';
+import { neuAnzahl as leadsNeu } from './anfragen/leads.js';
 
 export const STATUS = {
   neu: { name: 'Neu', farbe: '#c9a96e' },
@@ -26,15 +29,15 @@ export const VERSUCH = {
 };
 const digits = s => String(s || '').replace(/\D/g, '').replace(/^49/, '0');
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
-const nameParts = n => { const p = String(n || '').trim().replace(/^(Herr|Frau)\s+/i, '').split(/\s+/).filter(Boolean); return p.length > 1 ? { vorname: p.slice(0, -1).join(' '), nachname: p[p.length - 1] } : { vorname: '', nachname: p[0] || '' }; };
 
-export const alle = () => db.all('anfragen') || [];
+/** nur Mietanfragen – Kapitalanleger-Leads haben ihre eigene Sammlung 'leads' (anfragen/leads.js) */
+export const alle = () => (db.all('anfragen') || []).filter(a => a.typ !== 'lead');
 // Ordner: je Inserat-Nummer einer. Eine Anfrage kann von Hand in einen anderen Ordner gelegt werden (a.ordner),
 // zwei Ordner lassen sich zusammenlegen (settings.inseratZiel), Namen stehen in settings.inseratNamen.
 const roh = a => a.ordner || a.inseratNr || a.inseratTitel || '–';
 const ziel = k => { const Z = db.settings().inseratZiel || {}; let i = 0; while (Z[k] && Z[k] !== k && i++ < 6) k = Z[k]; return k; };
 export const ordnerK = a => ziel(roh(a));
-const schluessel = a => `${ordnerK(a)}|${(a.email || '').toLowerCase() || digits(a.tel) || norm(a.name)}`;
+const schluessel = a => `${ordnerK(a)}|${(a.email || '').toLowerCase() || telKern(a.tel) || digits(a.tel) || norm(a.name)}`;
 /** Anfragen gruppiert: je Person + Inserat eine (früheste = Haupteintrag mit Status/Notiz), alle Nachrichten zeitlich */
 export function gruppen() {
   const m = new Map();
@@ -54,7 +57,9 @@ function archivSeit(k, L) { const t = (db.settings().inseratArchiv || {})[k]; re
 const archivSchluessel = () => { const m = new Map(); for (const g of gruppen()) { const k = ordnerK(g.haupt); if (!m.has(k)) m.set(k, []); m.get(k).push(g); } return new Set([...m.entries()].filter(([k, L]) => archivSeit(k, L)).map(([k]) => k)); };
 /** Anfragen ohne die aus archivierten Ordnern */
 export function aktiveGruppen() { const A = archivSchluessel(); return A.size ? gruppen().filter(g => !A.has(ordnerK(g.haupt))) : gruppen(); }
-export const neuAnzahl = () => aktiveGruppen().filter(g => (g.haupt.status || 'neu') === 'neu').length;
+export const mietNeu = () => aktiveGruppen().filter(g => (g.haupt.status || 'neu') === 'neu').length;
+/** neue Anfragen insgesamt (Mietanfragen + Kapitalanleger) – Zähler im Menü, Übersicht, Morgenrunde */
+export const neuAnzahl = () => mietNeu() + leadsNeu();
 /** Ordner (je Inserat): Name, Nummern, Objekt, Zähler – offene zuerst, dann nach letzter Anfrage */
 export function inserate() {
   const S = db.settings(), m = new Map();
@@ -234,21 +239,20 @@ export async function verarbeiten() {
     for (const g of gruppen()) {
       const h = g.haupt;
       if (h.contactId && db.get('contacts', h.contactId)) {   // Telefon später bekannt geworden → beim Kontakt nachtragen
-        const k = db.get('contacts', h.contactId); if (g.tel && !k.mobil && !k.tel) await db.save('contacts', { ...k, mobil: g.tel });
+        const k = db.get('contacts', h.contactId); if (g.tel && !k.mobil && !k.tel) await db.save('contacts', { ...k, ...telFelder(g.tel) });
         continue;
       }
       const email = g.email.toLowerCase(), tel = g.tel;
-      let c = db.all('contacts').find(x => (email && (x.email || '').toLowerCase() === email) || (digits(tel).length > 5 && [x.tel, x.mobil].some(t => digits(t) === digits(tel))));
       const quelle = h.quelle || 'Portal', eingang = g.erste || new Date().toISOString();
       const text = [`Anfrage über ${quelle}${h.inseratNr ? ' zu ' + h.inseratNr : ''}${h.inseratTitel ? ' – ' + h.inseratTitel : ''}`, h.nachricht, angabenListe(g.angaben).map(([k, v]) => `${k}: ${v}`).join(' · ')].filter(Boolean).join('\n');
-      if (!c) {
-        const id = email ? contactIdFor(email) : digits(tel).length > 5 ? idFor('c', 'tel:' + digits(tel)) : idFor('c', 'anf:' + h.id);
-        c = db.get('contacts', id) || await db.save('contacts', { id, ...nameParts(h.name), email, mobil: tel, kategorie: 'Interessent (Miete)', quelle, status: 'Aktiv', created: eingang, notiz: text.slice(0, 1500) });
-      }
-      await db.save('activities', { id: idFor('anf-notiz', h.id), art: 'notiz', text: '🏠 ' + text, datum: eingang, contactId: c.id, ...(objektFuer(h) ? { propertyId: objektFuer(h) } : {}) });
+      const p = await einordnen({ name: h.name, email, tel, quelle }, () => ({
+        id: email ? contactIdFor(email) : digits(tel).length > 5 ? idFor('c', 'tel:' + digits(tel)) : idFor('c', 'anf:' + h.id),
+        ...nameTeile(h.name), email, ...telFelder(tel), kategorie: 'Interessent (Miete)', quelle, created: eingang, notiz: text.slice(0, 1500) }));
+      const c = p.c;
+      await db.save('activities', { id: idFor('anf-notiz', h.id), art: 'notiz', eingehend: true, text: ['🏠 ' + text, abweichungText(p.abweichend)].filter(Boolean).join('\n\n'), datum: eingang, contactId: c.id, ...(objektFuer(h) ? { propertyId: objektFuer(h) } : {}) });
       // Anfragen, die beim ersten Import schon älter als 10 Tage sind, gelten nicht mehr als „neu“
       const alt = (h.status || 'neu') === 'neu' && daysBetween(eingang.slice(0, 10), today()) > 10;
-      await db.save('anfragen', { ...(db.get('anfragen', h.id) || h), contactId: c.id, ...(alt ? { status: 'archiv', statusAm: new Date().toISOString(), notiz: 'Ältere Anfrage – beim Import automatisch abgelegt' } : {}) });
+      await db.save('anfragen', { ...(db.get('anfragen', h.id) || h), contactId: c.id, doppelt: p.doppelt, abweichend: p.abweichend, ...(alt ? { status: 'archiv', statusAm: new Date().toISOString(), notiz: 'Ältere Anfrage – beim Import automatisch abgelegt' } : {}) });
       n++;
     }
     await vorgaengeAnlegen();

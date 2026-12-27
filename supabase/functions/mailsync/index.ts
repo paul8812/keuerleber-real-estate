@@ -555,7 +555,7 @@ class Run {
     this.ownSet = new Set([own, ...owns].map((x) => x.toLowerCase()));
     this.contacts = crm.contacts ?? []; this.tasks = crm.tasks ?? []; this.deals = crm.deals ?? []; this.props = crm.properties ?? [];
     this.mails = new Map((crm.mails ?? []).map((x: Rec) => [x.id, x])); this.acts = crm.activities ?? [];
-    for (const c of this.contacts) for (const k of ["email", "email2"]) if (c[k]) { const e = String(c[k]).trim().toLowerCase(); if (!this.byEmail.has(e)) this.byEmail.set(e, c); }
+    for (const c of this.contacts) for (const x of [c.email, c.email2, ...(Array.isArray(c.emails) ? c.emails : [])]) if (x) { const e = String(x).trim().toLowerCase(); if (!this.byEmail.has(e)) this.byEmail.set(e, c); }
   }
   put(col: string, rec: Rec) { const ts = nowIso(); rec.created ??= ts; rec.updated = ts; this.changes.set(rec.id, [col, rec]); }
   activity(id: string, art: string, text: string, when: Date | null, refs: Rec = {}) {
@@ -611,7 +611,7 @@ class Run {
   schonGespiegelt(m: Mail, addr: string, tel: string): Rec | "offen" | null {
     const t = (m.datum ?? new Date()).getTime(), win = 3 * 3600_000, dg = digitsOf(tel);
     if (this.spiegel.some((s) => Math.abs(s.at - t) < win && ((addr && s.email === addr) || (dg.length > 5 && s.digits === dg)))) return "offen";
-    const c = addr ? this.byEmail.get(addr) : undefined;
+    const c = (addr && this.byEmail.get(addr)) || (dg.length > 5 ? this.contacts.find((x) => [x.tel, x.mobil].some((n) => digitsOf(String(n || "")) === dg)) : undefined);
     if (c && this.acts.some((a) => a.contactId === c.id && String(a.text || "").startsWith("🌐") && Math.abs(Date.parse(a.datum) - t) < win)) return c;
     return null;
   }

@@ -1,6 +1,6 @@
 import * as db from '../db.js';
 import { html, raw, toast, fmtDT, esc } from '../util.js';
-import { RULES, ruleCfg, run, enableNotify, notifyEnabled } from '../automation.js';
+import { RULES, ruleCfg, run } from '../automation.js';
 import * as google from '../google.js';
 import * as anfragen from '../anfragen.js';
 import { aufraeumen } from './tasks.js';
@@ -63,8 +63,7 @@ export function render(el) {
       ${RULES.map(r => html`<div class="rule"><label class="sw"><input type="checkbox" data-on="${r.id}" ${cfg[r.id].on ? raw('checked') : ''}><i></i></label><div class="grow"><div class="ttl">${r.name}</div><div class="sub">${r.desc}</div></div>
         ${r.days != null ? html`<label class="rd"><input type="number" min="0" data-days="${r.id}" value="${cfg[r.id].days}"><small>${r.unit}</small></label>` : ''}</div>`)}
     </section>
-    <section class="card"><h2>Benachrichtigungen</h2><p class="muted">Browser-Hinweis für Termine (1 Std. vorher) und fällige Aufgaben, solange das CRM offen ist.</p>
-      <div class="actions"><button class="btn" data-notify>${notifyEnabled() ? '✓ Aktiv – neu anfragen' : 'Benachrichtigungen aktivieren'}</button></div></section>
+    <section class="card"><h2>Mitteilungen aufs Handy</h2><p class="muted">Termine, Anfragen und E-Mails als Mitteilung – auch wenn das CRM geschlossen ist.</p><div class="actions"><a class="btn" href="#/einstellungen/push">🔔 Einstellen</a></div></section>
     <section class="card"><h2>Letzte automatische Aktionen</h2>${log.length ? html`<ul class="list">${log.map(a => html`<li><div class="grow"><div class="ttl">${a.text.replace('⚡ Automatisch: ', '')}</div><div class="sub">${fmtDT(a.datum)}</div></div></li>`)}</ul>` : html`<p class="muted">Noch keine.</p>`}</section>
     <section class="card" style="grid-column:1/-1"><h2>Website-Anfragen → CRM</h2>${webCard()}</section>
     <section class="card" style="grid-column:1/-1"><h2>E-Mail (Outlook / Strato)</h2>${mailCard()}</section>
@@ -77,10 +76,9 @@ export function render(el) {
   const save = async () => { const auto = {}; el.querySelectorAll('[data-on]').forEach(i => { auto[i.dataset.on] = { on: i.checked }; }); el.querySelectorAll('[data-days]').forEach(i => { auto[i.dataset.days].days = Number(i.value); }); await db.saveSettings({ ...db.settings(), auto }); };
   el.querySelectorAll('[data-on],[data-days]').forEach(i => i.onchange = async () => { await save(); toast('Gespeichert'); });
   el.querySelector('[data-run]').onclick = async () => { const n = await run({ manual: true }); toast(n ? `⚡ ${n} Aktion${n > 1 ? 'en' : ''} ausgeführt` : 'Nichts zu tun – alles aktuell'); };
-  el.querySelector('[data-notify]').onclick = async () => toast((await enableNotify()) ? 'Benachrichtigungen aktiv' : 'Nicht erlaubt – im Browser freigeben');
   el.querySelector('[data-websql]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(db.ANFRAGEN_SQL); toast('SQL kopiert'); });
   el.querySelector('[data-webcheck]')?.addEventListener('click', async () => { await anfragen.pull({ manual: true }); render(el); });
-  if (anfragen.status.ok === null) anfragen.pull().then(() => { if (el.isConnected) render(el); });
+  if (anfragen.status.ok === null) anfragen.pull().then(() => { if (anfragen.status.ok !== null && location.hash.startsWith('#/automation')) render(el); });   // ohne Netz bleibt der Status offen – dann nicht endlos neu zeichnen
   el.querySelector('[data-selbsttest]')?.addEventListener('click', async e => {
     const b = e.currentTarget, box = el.querySelector('#stres'); b.disabled = true; box.innerHTML = '<p class="muted">Teste …</p>';
     try { const r = await anfragen.selbsttest(); box.innerHTML = html`<ul class="steps">${r.map(x => html`<li>${x.ok === true ? '✓' : x.ok === false ? '✗' : 'ℹ️'} <b>${x.t}</b>${x.hint ? html`<br><span class="muted small">${x.hint}</span>` : ''}</li>`)}</ul>`.s; }

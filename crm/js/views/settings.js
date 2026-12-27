@@ -5,10 +5,12 @@ import { html, raw, inp, sel, chk, collect, toast, download, today, confirmDlg, 
 import { BUNDESLAENDER, NAV, TABBAR_STANDARD } from '../consts.js';
 import { seed } from '../seed.js';
 import * as W from '../website.js';
+import * as push from '../push.js';
 
-export function render(el) {
+export function render(el, arg) {
   const s = db.settings(), c = db.cfg();
   el.innerHTML = html`<div class="head"><h1>Einstellungen</h1></div><div class="cols">
+    <div id="pushbox"></div>
     <section class="card widgetcard"><h2>📱 Widget für den Home-Bildschirm</h2>
       <p class="muted">Fällige Aufgaben, Termine, neue Anfragen und offene Vorgänge direkt auf dem iPhone-Home-Bildschirm (auch Sperrbildschirm). Antippen öffnet das CRM. Läuft über die kostenlose App <b>Scriptable</b>.</p>
       <ol class="schritte">
@@ -84,6 +86,7 @@ export function render(el) {
     }
     catch { toast('Kopieren ging nicht – „Skript ansehen“ öffnen und alles kopieren', 'err'); }
   };
+  push.einbauen(el.querySelector('#pushbox')).then(() => { if (arg === 'push') el.querySelector('#pushbox')?.scrollIntoView({ block: 'start' }); });
   el.querySelector('#ftab').onsubmit = async e => { e.preventDefault(); const v = collect(e.target), ks = [v.t0, v.t1, v.t2, v.t3]; if (new Set(ks).size < 4) { toast('Bitte vier verschiedene Bereiche wählen', 'err'); return; } await db.saveSettings({ ...db.settings(), tabbar: ks }); toast('Handy-Leiste gespeichert'); };
   el.querySelector('[data-tabstd]').onclick = async () => { await db.saveSettings({ ...db.settings(), tabbar: [] }); toast('Standard-Leiste'); };
   el.querySelector('#fs').onsubmit = async e => { e.preventDefault(); await db.saveSettings({ ...s, ...collect(e.target) }); toast('Gespeichert'); };

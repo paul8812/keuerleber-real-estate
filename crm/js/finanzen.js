@@ -128,7 +128,7 @@ export function druck(re) {
     <div class="k"><b>${esc(S.inhaber || '')}</b><br>${esc([S.strasse, [S.plz, S.ort].filter(Boolean).join(' ')].filter(Boolean).join(', '))}<br>${esc([S.tel, S.email].filter(Boolean).join(' · '))}<br>${esc(S.web || '')}</div></div>
   <div class="adr"><div><span class="abs">${esc(absender)}</span><div class="empf">${esc(re.empfaenger || '')}</div></div>
     <table class="meta"><tr><td>Rechnungsnummer</td><td><b>${esc(re.nr)}</b></td></tr><tr><td>Rechnungsdatum</td><td>${esc(fmtDate(re.datum))}</td></tr>
-    <tr><td>Leistungsdatum</td><td>${esc(fmtDate(re.leistungsdatum || re.datum))}</td></tr>${re.contactId ? `<tr><td>Kunden-Nr.</td><td>${esc((re.contactId || '').slice(0, 8).toUpperCase())}</td></tr>` : ''}
+    <tr><td>Leistungsdatum</td><td>${esc(fmtDate(re.leistungsdatum || re.datum))}</td></tr>${re.contactId ? `<tr><td>Kunden-Nr.</td><td>${esc(re.kundenNr || (re.contactId || '').slice(0, 8).toUpperCase())}</td></tr>` : ''}
     <tr><td>Fällig am</td><td>${esc(fmtDate(re.faellig))}</td></tr></table></div>
   <h1>${re.status === 'storniert' ? '<span class="storno">STORNIERT</span> ' : ''}Rechnung <span class="gold">${esc(re.nr)}</span></h1>
   ${re.betreff ? `<div>${esc(re.betreff)}</div>` : ''}
