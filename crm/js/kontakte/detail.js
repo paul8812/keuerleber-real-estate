@@ -8,7 +8,8 @@ import { avatar, empty, pLink, matchesForContact, statusBadge } from '../ui.js';
 import { taskRow, bindTasks, completeTask } from '../views/tasks.js';
 import { tempBadge, naechsterSchritt, whatsapp } from '../crmplus.js';
 import { exposeForm } from '../modellrechnung.js';
-import { frischeTag, kontaktSpeichern, WEGE } from '../kontakt.js';
+import { frischeTag } from '../kontakt.js';
+import { feld as satzFeld, binden } from '../satz.js';
 import { zeile, fehlende, oeffnen, sichern, editorOffen } from './felder.js';
 import * as V from './verlauf.js';
 import { aendern, beziehungen, beziehungLoesen, doppelZu, alsVerschiedenMerken, tags, alleTags, nummern, wahl } from './daten.js';
@@ -18,7 +19,7 @@ import { verschieben, inTabelle as karteInTabelle } from '../board/logik.js';
 import { reservierung, fristText } from '../objekte/vertrieb.js';
 import { terminVorschau } from '../termine/vorschau.js';
 
-const entwurf = new Map(), weg = new Map();   // angefangene Notiz + Art je Kontakt (übersteht das Neuzeichnen)
+const entwurf = new Map();   // angefangener Satz je Kontakt (übersteht das Neuzeichnen)
 let reiter = 'verlauf', reiterVon = '';
 const KAUF = /Interessent \(Kauf\)|Käufer|Investor/, INV = ['inv_netto', 'inv_brutto', 'inv_ek', 'inv_ziel', 'inv_horizont', 'inv_finanzierung'], SP = ['sp_vermarktung', 'sp_art', 'sp_budgetMax', 'sp_flaecheMin', 'sp_zimmerMin', 'sp_orte'];
 
@@ -53,7 +54,7 @@ export function detail(el, id) {
   const auf = db.all('tasks').filter(t => t.contactId === id && !t.done).sort((a, b) => (a.faellig || '9999').localeCompare(b.faellig || '9999')), deals = db.all('deals').filter(d => d.contactId === id);
   const t0 = today(), evs = db.all('events').filter(e => e.contactId === id && e.datum >= t0).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || ''))), props = db.all('properties').map(p => [p, rolle(p, id)]).filter(x => x[1].length), res = props.filter(([p]) => p.reserviertFuer === id && ['Reserviert', 'Notartermin'].includes(p.status)).map(([p]) => [p, reservierung(p)]);
   const interesse = [...new Set([...deals, ...evs].map(d => d.propertyId))].map(p => p && db.get('properties', p)).filter(p => p && !props.some(x => x[0].id === p.id));
-  const bez = beziehungen(id), dop = doppelZu(c).filter(t => t.sicher), tel = nummern(c)[0] || '', art = weg.get(id) || 'notiz';
+  const bez = beziehungen(id), dop = doppelZu(c).filter(t => t.sicher), tel = nummern(c)[0] || '';
   const kauf = KAUF.test(c.kategorie || '') || deals.some(d => d.board === 'vertrieb') || INV.some(k => c[k]), such = c.sp_aktiv || /Interessent|Käufer|Investor/.test(c.kategorie || ''), matches = c.sp_aktiv ? matchesForContact(c) : [];
   const stand = [c.inv_datum, c.inv_am].map(x => String(x || '').slice(0, 10)).filter(x => /^\d{4}-\d\d-\d\d$/.test(x)).sort().pop() || '';   // von Hand geändert oder aus dem Website-Formular
   const nMehr = auf.length + evs.length + props.length + interesse.length + bez.length;
@@ -63,7 +64,8 @@ export function detail(el, id) {
     <header class="kx-kopf"><div class="who">${avatar(c)}<div class="grow"><h1><button type="button" data-kx-f="name" title="Name ändern">${fullName(c)}</button> ${tempBadge(c)}</h1>
       <div class="kx-meta"><button type="button" class="kx-chip" data-kx-f="kategorie" title="Art ändern">${artName(c.kategorie) || 'Art wählen'}</button>${c.status && c.status !== 'Aktiv' ? html`<button type="button" class="kx-chip grau" data-kx-f="status">${c.status}</button>` : ''}${c.firma && (c.vorname || c.nachname) ? html`<span>${c.firma}</span>` : ''}${frischeTag(c)}</div></div></div>
       <button type="button" class="btn kx-mehrbtn" data-akt="contact:${id}" aria-label="Weitere Aktionen">⋯</button></header>
-    <div class="kx-akt">${tel ? kachel('📞', 'Anrufen', `href="tel:${wahl(tel)}"`, 'a') : kachel('📞', '＋ Nummer', 'data-kx-zu="mobil"')}${tel ? kachel('💬', 'WhatsApp', 'data-kx-wa') : ''}${c.email ? kachel('✉️', 'E-Mail', `href="mailto:${encodeURIComponent(c.email).replace('%40', '@')}" data-contact="${encodeURIComponent(id)}"`, 'a') : kachel('✉️', '＋ E-Mail', 'data-kx-zu="email"')}${kachel('▦', 'Termin', 'data-kx-termin')}${kachel('✓', 'Aufgabe', 'data-kx-aufgabe')}${kachel('📝', 'Notiz', 'data-kx-notiz')}</div>
+    <div class="kx-akt fuenf">${tel ? kachel('📞', 'Anrufen', `href="tel:${wahl(tel)}"`, 'a') : kachel('📞', '＋ Nummer', 'data-kx-zu="mobil"')}${tel ? kachel('💬', 'WhatsApp', 'data-kx-wa') : ''}${c.email ? kachel('✉️', 'E-Mail', `href="mailto:${encodeURIComponent(c.email).replace('%40', '@')}" data-contact="${encodeURIComponent(id)}"`, 'a') : kachel('✉️', '＋ E-Mail', 'data-kx-zu="email"')}${kachel('▦', 'Termin', 'data-kx-termin')}${kachel('✓', 'Aufgabe', 'data-kx-aufgabe')}</div>
+    <div class="kx-satz">${satzFeld({ kurz: true, platz: 'Was ist passiert? „will Samstag 14 Uhr besichtigen“', wert: entwurf.get(id) || '' })}</div>
     ${dop.length ? html`<div class="kx-warn"><span>Vermutlich doppelt: <a class="lnk" href="#/kontakte/${dop[0].c.id}">${fullName(dop[0].c)}</a> (gleiche ${dop[0].grund === 'Telefon' ? 'Nummer' : 'E-Mail'})</span><div class="kx-da"><button type="button" class="btn" data-kx-zus="${dop[0].c.id}">Zusammenführen</button><button type="button" class="btn ghost" data-kx-zwei="${dop[0].c.id}">Zwei Personen</button></div></div>` : ''}
     ${res.map(([p, r]) => { const f = fristText(r); return html`<div class="kx-warn kx-res ${r?.tage < 0 ? 'late' : ''}"><span>${p.status === 'Notartermin' ? 'Notartermin' : 'Reserviert'}: <a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></span><b>${p.status === 'Notartermin' ? [fmtDate(p.notarAm), p.notarZeit].filter(Boolean).join(', ') : p.reserviertBis ? f || 'bis ' + fmtDate(p.reserviertBis) : 'ohne Frist'}</b></div>`; })}
     ${schritt(c, auf, deals)}
@@ -71,8 +73,6 @@ export function detail(el, id) {
     <div class="kx-spalten"><div class="kx-links">
       ${karten(deals)}
       <section class="card" data-kx-t="verlauf"><h2>Verlauf</h2>
-        <form class="kx-notiz"><div class="kx-wege" role="group" aria-label="Art des Eintrags">${[...WEGE.slice(5), ...WEGE.slice(0, 3)].map(([k, l, ic]) => html`<button type="button" class="${k === art ? 'on' : ''}" data-kx-w="${k}" aria-pressed="${k === art ? 'true' : 'false'}">${ic} ${l}</button>`)}</div>
-          <div class="kx-nz"><textarea rows="1" data-kx-text enterkeyhint="send" aria-label="Notiz" placeholder="Schreiben und Enter drücken …">${entwurf.get(id) || ''}</textarea><button class="btn primary" aria-label="Festhalten">➤</button></div></form>
         <div data-kx-verlauf>${raw(V.zeichnen(id))}</div></section>
       ${props.length || interesse.length ? html`<section class="card" data-kx-t="mehr"><h2>Objekte <button type="button" class="mini" data-kx-expose>Exposé senden</button></h2><ul class="list">${[...props.map(([p, r]) => [p, r.join(', ')]), ...interesse.map(p => [p, 'interessiert sich'])].map(([p, w]) => html`<li><div class="grow"><div class="ttl">${pLink(p.id)}</div><div class="sub">${[w, p.ort, eur(p.preis)].filter(Boolean).join(' · ')}</div></div>${statusBadge(p.status)}</li>`)}</ul></section>` : ''}
       ${dokumente(id)}
@@ -105,13 +105,12 @@ export function detail(el, id) {
     if ('kxWa' in d) return whatsapp(db.get('contacts', id));
     if ('kxTermin' in d) return eventForm({ titel: 'Termin ' + fullName(c), contactId: id, propertyId: deals.find(boards.istOffen)?.propertyId || '' });
     if ('kxAufgabe' in d) return taskForm({ contactId: id, faellig: addDays(t0, 1) });
-    if ('kxNotiz' in d) { reiter = 'verlauf'; box.dataset.reiter = reiter; const t = box.querySelector('[data-kx-text]'); t.focus(); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
+    if ('kxNotiz' in d) { box.querySelector('[data-sz-t]').focus(); return; }
     if ('kxPlan' in d) return naechsterSchritt(c);
     if (d.kxDone) { await completeTask(db.get('tasks', d.kxDone), true, true); return toast('✓ Erledigt'); }
     if (d.kxMorgen) { const t = { ...db.get('tasks', d.kxMorgen) }; await db.save('tasks', { ...t, faellig: addDays(today(), 1) }); return toast('⏭ Auf morgen verschoben', '', { label: 'Rückgängig', fn: () => db.save('tasks', t) }); }
     if ('kxTab' in d) return inTabelle([id]);
     if (d.kxKarte) return dealForm(db.get('deals', d.kxKarte));
-    if (d.kxW) { weg.set(id, d.kxW); box.querySelectorAll('[data-kx-w]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); box.querySelector('[data-kx-text]').focus(); return; }
     if (d.kxTagweg) return void tagSetzen(tags(db.get('contacts', id)).filter(t => t !== d.kxTagweg));
     if ('kxAlle' in d) { const { contactForm } = await import('../forms.js'); return contactForm(db.get('contacts', id)); }
     if ('kxMit' in d) return zusammenMit(db.get('contacts', id));
@@ -132,19 +131,8 @@ export function detail(el, id) {
     const d = db.get('deals', li.dataset.kxDeal), bd = li.querySelector('[data-kx-board]').value; x.blur();
     await (bd !== d.board ? karteInTabelle(d, bd) : verschieben(d, li.querySelector('[data-kx-stufe]').value)); neu();
   });
-  // Direktnotiz
-  const f = box.querySelector('.kx-notiz'), ta = f.querySelector('textarea'), hoch = () => { ta.style.height = 'auto'; ta.style.height = Math.min(220, ta.scrollHeight + 2) + 'px'; }; if (ta.value) hoch();
-  ta.addEventListener('input', () => { entwurf.set(id, ta.value); hoch(); });
-  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); f.requestSubmit(); } });
-  f.onsubmit = async e => {
-    e.preventDefault(); const text = ta.value.trim(), a = weg.get(id) || 'notiz'; if (!text && a === 'notiz') { ta.focus(); return; }
-    ta.value = ''; entwurf.delete(id); weg.delete(id); hoch();
-    const vorC = { ...db.get('contacts', id) }, vorT = db.all('tasks').filter(t => t.contactId === id && !t.done).map(t => ({ ...t }));
-    const [n] = await kontaktSpeichern({ ids: [id], art: a, tag: today(), text, erledigen: a !== 'notiz' });
-    const erl = vorT.filter(t => db.get('tasks', t.id)?.done), wv = vorC.followup && !db.get('contacts', id).followup;
-    toast(`✓ Festgehalten${wv || erl.length ? ' · Wiedervorlage erledigt' : ''}`, '', { label: 'Rückgängig', fn: async () => { await db.del('activities', n.id); for (const t of erl) await db.save('tasks', t); if (wv) await db.save('contacts', { ...db.get('contacts', id), followup: vorC.followup }); } });
-    if (verlauf.isConnected) verlauf.innerHTML = V.zeichnen(id); box.querySelectorAll('[data-kx-w]').forEach(x => x.classList.toggle('on', x.dataset.kxW === 'notiz')); ta.focus();
-  };
+  // Ein Satz genügt
+  binden(box, { contactId: id, merken: v => v ? entwurf.set(id, v) : entwurf.delete(id), fertig: () => { reiter = 'verlauf'; if (box.isConnected) neu(); if (matchMedia('(hover:hover)').matches) el.querySelector('[data-sz-t]')?.focus(); } });
 }
 function expose(c, deals) {
   const ps = db.all('properties').filter(p => !['Archiv', 'Verkauft / Vermietet'].includes(p.status)); if (!ps.length) return toast('Noch keine aktiven Objekte', 'err');

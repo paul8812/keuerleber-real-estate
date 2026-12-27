@@ -5,6 +5,7 @@ import * as db from './db.js';
 import { html, raw, esc, modal, toast, today, addDays, daysBetween, fmtDate, fullName, iso } from './util.js';
 import { kontaktFeld } from './auswahl.js';
 import { telKern } from './abgleich.js';
+import { besichtigt } from './automation.js';
 
 // Kontaktwege (Schlüssel = Aktivitätsart, bleibt kompatibel mit Verlauf, Automationen und Mail-Abgleich)
 export const WEGE = [['anruf', 'Anruf', '📞'], ['meeting', 'Treffen', '🤝'], ['whatsapp', 'WhatsApp', '💬'], ['email', 'E-Mail', '✉️'], ['besichtigung', 'Besichtigung', '🏠'], ['notiz', 'Notiz', '📝']];
@@ -299,6 +300,7 @@ export function nachfassenListe() {
     if (c.status === 'Archiv') continue;
     if (c.followup && c.followup <= t0) { L.push({ c, w: 0, s: c.followup, sub: `Wiedervorlage ${c.followup === t0 ? 'heute' : 'seit ' + fmtDate(c.followup)}` }); continue; }
     if (c.status !== 'Aktiv' || !WICHTIG.includes(c.kategorie)) continue;
+    if (c.kategorie === 'Interessent (Kauf)' && !besichtigt(c.id)) continue;   // nachgefasst wird erst nach der Besichtigung
     const last = ix.get(c.id)?.last || (c.created || '');
     if (!last) continue;
     const tage = daysBetween(lokalTag(last), t0);

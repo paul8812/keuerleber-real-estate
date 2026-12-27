@@ -6,6 +6,7 @@ import { PIPELINES } from './consts.js';
 import * as google from './google.js';
 import { ausstehend } from './website.js';
 import * as KL from './kundenlinks.js';
+import { telKern, sicher } from './abgleich.js';
 
 // Aus einer Anfrage entsteht keine Aufgabe, und nachgefasst wird erst nach der Besichtigung (Pauls Vorgabe, 27.12.2026).
 // Was in jeder Pipeline-Phase als Nächstes zu tun ist
@@ -34,6 +35,11 @@ export function ueberholt(t) {
 }
 const KONTAKT_ARTEN = ['anruf', 'email', 'meeting', 'whatsapp', 'besichtigung'];
 
+/** Telefonnummern aus dem selbst geschriebenen Teil einer E-Mail (ohne zitierte Antwort, Fax und die eigene Nummer) */
+export function nummernIn(text) {
+  const t = String(text || '').split(/\n\s*(?:>|Am .{5,120}schrieb|Von:|From:|-{3,}\s*(?:Urspr|Weitergel|Original))/)[0];
+  return t.split('\n').filter(z => !/fax|iban|steuer|kunden-?nr|hrb/i.test(z)).flatMap(z => z.match(/(?:\+49|0049|0)[\d \t/().-]{7,}\d/g) || []).map(s => s.trim()).filter(s => { const k = telKern(s); return k.length >= 7 && k.length <= 13 && !k.endsWith('15167692176'); });
+}
 export const RULES = [
   { id: 'besichtigungFeedback', name: 'Nach Besichtigung → Feedback einholen', desc: 'Nach jedem vergangenen Besichtigungstermin entsteht eine Nachfass-Aufgabe.', days: 1, unit: 'Tage nach Termin' },
   { id: 'dealStillstand', name: 'Nach Besichtigung keine Bewegung → Nachfassen', desc: 'Nur wenn schon besichtigt wurde (oder der Vorgang in Finanzierung, Reservierung oder Notartermin steht) und sich lange nichts getan hat.', days: 5, unit: 'Tage Stillstand' },
@@ -48,6 +54,7 @@ export const RULES = [
   { id: 'rechnungStellen', name: 'Verkauf abgeschlossen → Vergütung abrechnen', desc: 'Jeder abgeschlossene Verkauf ohne Rechnung erzeugt „Vergütung beim Verkäufer abrechnen“ (Finanzen → Rechnung fällig).', days: null },
   { id: 'rechnungFaellig', name: 'Rechnung überfällig → Zahlung anmahnen', desc: 'Offene Rechnungen nach Fälligkeit erzeugen eine Aufgabe zur Zahlungserinnerung.', days: 3, unit: 'Tage nach Fälligkeit' },
   { id: 'phasenSchritte', name: 'Neue Pipeline-Phase → nächster Schritt', desc: 'Ab der Besichtigung erzeugt jede Phase die passende Aufgabe (z. B. Reservierung → Notartermin anfordern). Neue Anfragen erzeugen keine. Beim Weiterschieben erledigt sich die alte von selbst.', days: null },
+  { id: 'nummerAusMail', name: 'Telefonnummer aus E-Mails ergänzen', desc: 'Fehlt bei einem Kontakt die Nummer und steht in seinen E-Mails genau eine, wird sie eingetragen (mit Vermerk im Verlauf).' },
   { id: 'dubletten', name: 'Doppelter Kontakt → prüfen', desc: 'Gleiche E-Mail oder Telefonnummer bei zwei Kontakten erzeugt eine Prüf-Aufgabe.', days: null },
   { id: 'websiteFehlt', name: 'Aktives Objekt nicht online → veröffentlichen', desc: 'Aktive Objekte, die nicht auf keuerleber-immobilien.de stehen (oder ungespeicherte Änderungen haben), erzeugen eine Aufgabe.', days: 2, unit: 'Tage Wartezeit' },
   { id: 'autoErledigt', name: 'Kontakt aufgenommen → Aufgabe erledigt', desc: 'Sobald du einen Anruf, eine Mail oder ein Treffen beim Kontakt einträgst (oder eine Mail aus Outlook rausgeht), haken sich „Feedback“, „Nachfassen“ usw. selbst ab.', days: null },
@@ -76,6 +83,13 @@ export async function run({ manual = false } = {}) {
     const on = id => cfg[id].on, d = id => Number(cfg[id].days) || 0;
     const contacts = db.all('contacts'), props = db.all('properties'), deals = db.all('deals'), events = db.all('events');
     const isOpen = x => { const P = PIPELINES[x.board]; return P && x.stage !== P.won && x.stage !== P.lost; };
+
+    if (on('nummerAusMail')) for (const c of db.all('contacts')) if (!c.mobil && !c.tel && c.email && !c.nrGesucht && c.status !== 'Archiv') {
+      const T = new Map(), M = db.all('mails').filter(m => m.contactId === c.id && m.richtung === 'ein' && String(m.vonAdresse || '').toLowerCase() === c.email.toLowerCase());
+      for (const m of M) for (const x of nummernIn(m.text)) T.set(telKern(x), x);
+      if (T.size !== 1) continue; const [k, x] = [...T][0]; if (sicher({ tel: x })) continue;
+      await db.save('contacts', { ...db.get('contacts', c.id), [/^1[5-7]/.test(k) ? 'mobil' : 'tel']: x, nrGesucht: true }); await db.log('system', `Telefonnummer ${x} aus seiner E-Mail übernommen`, { contactId: c.id }); n++;
+    }
 
     // Überholte automatische Aufgaben abhaken (nicht löschen: so legt sie auch ein Gerät mit alter Fassung nicht neu an)
     for (const t of db.all('tasks')) if (!t.done && ueberholt(t)) { await db.save('tasks', { ...t, done: true, doneAt: new Date().toISOString(), entfallen: true }); n++; }

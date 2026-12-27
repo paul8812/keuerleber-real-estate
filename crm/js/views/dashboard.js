@@ -17,6 +17,7 @@ import { istUeberfaellig } from '../finanzen.js';
 import { offene as fahrtenOffen } from '../fahrtenbuch.js';
 import { assistent as ueberfaelligAssistent } from '../ueberfaellig.js';
 import { starten as morgenStarten } from '../morgen.js';
+import { schlange, durchgehen } from '../pflege.js';
 
 /** Was heute ansteht: vier große Kacheln (Anfragen, Termine, Aufgaben, Pipeline) + kleine Zähler für den Rest */
 export function tagesleiste() {
@@ -72,7 +73,7 @@ export function render(el) {
   const year = t0.slice(0, 4);
   const won = deals.filter(d => PIPELINES[d.board] && d.stage === PIPELINES[d.board].won && d.board === 'vertrieb' && (d.closedAt || '').startsWith(year));
   const umsatz = won.reduce((s, d) => s + dealProvision(d), 0);
-  const nachfassen = nachfassenListe();
+  const nachfassen = nachfassenListe(), dran = schlange().length;
   const expiring = [];
   props.filter(p => !['Archiv', 'Verkauft / Vermietet'].includes(p.status)).forEach(p => {
     if (p.auftragBis && p.auftragBis >= t0 && p.auftragBis <= addDays(t0, 60)) expiring.push({ p, txt: `Vertriebsvereinbarung endet ${fmtDate(p.auftragBis)}` });
@@ -122,7 +123,7 @@ export function render(el) {
         <h1>${gruss}${vorname ? html`, <em>${vorname}</em>` : ''}${hour < 5 ? '?' : ''}</h1>
         <p class="briefing">${satz}</p>
         <div class="hero-a"><button class="btn primary" data-q="anfrage">＋ Anfrage einfügen</button><button class="btn" data-q="task">Aufgabe</button><button class="btn" data-q="event">Termin</button><button class="btn" data-q="note">Notiz</button><button class="btn" data-q="contact">Kontakt</button></div>
-        <button type="button" class="btn morgen-btn" data-morgen>☀ Morgenroutine starten</button>
+        <button type="button" class="btn morgen-btn" data-morgen>☀ Morgenroutine starten</button>${dran ? html`<button type="button" class="btn pf-hero" data-pflege>☺ ${dran} ${dran === 1 ? 'Kunde' : 'Kunden'} durchgehen</button>` : ''}
       </div>
       <div class="hero-r" title="${gesamtHeute ? `${erledigtHeute} von ${gesamtHeute} Aufgaben für heute erledigt` : 'Heute sind keine Aufgaben fällig'}">
         <div class="dring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" class="rb"/><circle cx="60" cy="60" r="52" class="rf" style="stroke-dasharray:${U.toFixed(1)};stroke-dashoffset:${(U * (1 - anteil)).toFixed(1)}"/></svg>
@@ -169,6 +170,7 @@ export function render(el) {
   el.querySelectorAll('[data-ev]').forEach(li => li.onclick = e => { if (!e.target.closest('a')) terminVorschau(li.dataset.ev); });
   const q = { anfrage: () => schnellerfassung(), contact: () => contactForm({}, c => location.hash = '#/kontakte/' + c.id), property: () => propertyForm({}, p => location.hash = '#/objekte/' + p.id), task: () => taskForm(), event: () => eventForm(), note: () => activityForm() };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = q[b.dataset.q]);
+  el.querySelector('[data-pflege]')?.addEventListener('click', durchgehen);
   el.querySelector('[data-morgen]').onclick = () => morgenStarten();
   if (location.hash.startsWith('#/morgen')) { history.replaceState(null, '', '#/dashboard'); morgenStarten({ sofort: false }); }
 }

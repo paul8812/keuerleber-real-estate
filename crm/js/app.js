@@ -36,6 +36,7 @@ import * as push from './push.js';
 mail.einrichten();
 import { initCrmPlus } from './crmplus.js';
 import { initKontakt, kontaktErfassen } from './kontakt.js';
+import { feld, binden } from './satz.js';
 import { belegeHochladen } from './views/finanzen.js';
 function belegFoto() { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => { if (i.files.length) { location.hash = '#/finanzen'; setTimeout(() => belegeHochladen(i.files), 300); } }; i.click(); }
 
@@ -127,8 +128,11 @@ function shell() {
     ['property', '⌂ Objekt', () => propertyForm({}, p => location.hash = '#/objekte/' + p.id)], ['task', '✓ Aufgabe', () => taskForm()], ['event', '▦ Termin', () => eventForm()], ['note', '📝 Notiz', () => activityForm()],
     ['call', '📞 Anruf festhalten', () => activityForm({ art: 'anruf' })], ['beleg', '📷 Beleg fotografieren', belegFoto],
     ['fahrt', '🚗 Fahrt eintragen', () => { if (!location.hash.startsWith('#/fahrten')) location.hash = '#/fahrten/fahrten'; setTimeout(() => fahrten.fahrtEintragen(), 60); }]];
-  document.getElementById('quick').onclick = () => modal('Neu anlegen', html`<div class="full quickgrid">${NEU.map(([k, l]) => html`<button type="button" class="btn big" data-k="${k}">${l}</button>`)}</div>`, {
-    onMount: (el, close) => el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { close(); NEU.find(x => x[0] === b.dataset.k)[2](); }) });
+  const VORN = [['contact', '☺', 'Kontakt'], ['event', '▦', 'Termin'], ['task', '✓', 'Aufgabe'], ['anfrage', '📋', 'Anfrage einfügen'], ['fahrt', '🚗', 'Fahrt'], ['beleg', '📷', 'Beleg']];
+  document.getElementById('quick').onclick = () => modal('Was gibt’s Neues?', html`<div class="full"><p class="neu-l">Schreib oder diktiere einen Satz. Das CRM macht den Rest.</p>${feld({ platz: 'z. B. „Neumann will Samstag 14 Uhr besichtigen“' })}</div>
+    <div class="full neu-t">${VORN.map(([k, ic, l]) => html`<button type="button" class="btn" data-k="${k}"><i aria-hidden="true">${ic}</i>${l}</button>`)}</div>
+    <details class="full neu-m"><summary>Mehr</summary><div class="quickgrid">${NEU.filter(x => !VORN.some(v => v[0] === x[0])).map(([k, l]) => html`<button type="button" class="btn big" data-k="${k}">${l}</button>`)}</div></details>`, {
+    onSave: () => false, onMount: (el, close) => { el.querySelector('footer').hidden = true; binden(el, { fertig: () => close() }); el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { close(); NEU.find(x => x[0] === b.dataset.k)[2](); }); } });
   initBefehle({ neu: NEU, nav: NAV });
   db.onChange(rerender); db.onChange(debounce(navBadges, 80));   // Zähler gebündelt: bei vielen Änderungen am Stück (Automationen, Import) nicht jedes Mal neu rechnen
   window.addEventListener('hashchange', route);

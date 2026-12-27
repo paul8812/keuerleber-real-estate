@@ -79,6 +79,11 @@ Läuft seit 22.10.2026 auf dem Server: Supabase Edge Function `mailsync` (Quellt
 - Kapitalanleger-Leads: Sammlung `leads` (`js/anfragen/leads.js`), Mietanfragen weiter in `anfragen` (`js/portal.js`). Bewusst getrennt, damit Geräte mit älterer Version die Leads nicht als Mietanfragen behandeln.
 - Gleiche Person? Eine Stelle für alles: `js/abgleich.js` (E-Mail/Telefon = sicher, nur Name = Rückfrage). Zusammenführen: `zusammenfuehren()` in `js/kontakte/daten.js` – der Datensatz mit der ID aus der E-Mail-Adresse bleibt, sonst legt der Mail-Abgleich ihn neu an.
 
+## Ein Satz genügt, Kunden durchgehen (27.12.2026)
+- `js/satz.js`: `deute(text, kontakt)` macht aus einem Satz einen Plan (Eintrag, Termin, Aufgabe, Angaben, Stufe, neuer Kontakt), `ausfuehren()` speichert ihn mit gemeinsamem „Rückgängig“. Ohne KI, ohne Netz. Feld: `feld()` + `binden()` (＋-Menü, Kontaktseite, nach einem Anruf, Durchgehen).
+- `js/pflege.js`: `schlange()` = wer ist dran (Termin ohne Ergebnis, fällige Aufgabe, Wiedervorlage, lange kein Kontakt), `durchgehen()` = eine Karte pro Kunde.
+- Anrufe aus dem CRM stehen automatisch im Verlauf; Regel `nummerAusMail` trägt fehlende Telefonnummern aus E-Mails ein (nur bei genau einer Nummer).
+
 ## Objekte & Website
 - Das CRM ist die Quelle für die Objekte auf der Website. „Website aktualisieren“ (Objekte) bzw. „Auf Website veröffentlichen / Von Website entfernen“ (Objektansicht) schreibt über die GitHub-API: `index.html` (Block zwischen `/*IMMO_START*/` und `/*IMMO_END*/`), die Karten auf `eigentumswohnung-kaufen-hof/` (zwischen `<!--OBJEKTE_START-->`/`<!--OBJEKTE_END-->`) und die Bild-Einträge der `sitemap.xml` (`<!--OBJEKTBILDER_START-->`). Die Ausgabe entspricht exakt dem früheren `tools/publish.rb` des Immo-Managers (Teaser-Logik, Kurzkalkulation).
 - Einmalig: Einstellungen → Website → Fine-grained GitHub-Token (nur dieses Repo, Contents: Read and write). Der Token wird nicht in Backups geschrieben.
