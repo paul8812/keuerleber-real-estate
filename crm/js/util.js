@@ -72,6 +72,7 @@ export function toast(msg, kind = '', aktion = null) {
     el.appendChild(b);
   }
   if (kind === 'err') haptik('fehler');
+  if (aktion) [...root.querySelectorAll('.toast.mitaktion:not(.out)')].slice(0, -1).forEach(x => { x.classList.add('out'); setTimeout(() => x.remove(), 400); });   // höchstens zwei Hinweise mit „Rückgängig“ zugleich
   root.appendChild(el); t1 = setTimeout(() => el.classList.add('out'), dauer); t2 = setTimeout(() => el.remove(), dauer + 500);
   return { weg };
 }

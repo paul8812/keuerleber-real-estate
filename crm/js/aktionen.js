@@ -15,6 +15,7 @@ import { exposeForm } from './modellrechnung.js';
 import { adresse } from './ui.js';
 import { whatsapp, vcard, naechsterSchritt, offeneVorgaenge } from './crmplus.js';
 import { kontaktErfassen } from './kontakt.js';
+import { feld, binden } from './satz.js';
 
 const nummer = c => (c?.mobil || c?.tel || '').replace(/[^\d+]/g, '');
 const wa = n => 'https://wa.me/' + n.replace(/^00/, '').replace(/^\+/, '').replace(/^0/, '49');
@@ -35,12 +36,12 @@ function nachAnruf() {
   const { cid, t } = anruf; anruf = null;
   if (Date.now() - t < 3000) return;   // gleich abgebrochen
   const c = db.get('contacts', cid); if (!c) return;
-  sheet([
-    ['✅ Erreicht – Gespräch festhalten', () => kontaktErfassen({ contactIds: [c.id], art: 'anruf' })],
-    ['📵 Nicht erreicht – morgen erneut', async () => { await db.log('anruf', 'Anruf – nicht erreicht', { contactId: c.id }); await db.save('tasks', { titel: 'Erneut anrufen: ' + fullName(c), faellig: addDays(today(), 1), prio: 'normal', contactId: c.id, done: false }); toast('Aufgabe für morgen angelegt'); }],
-    ['📞 Rückruf vereinbart – Termin', () => eventForm({ titel: 'Rückruf ' + fullName(c), art: 'Sonstiges', contactId: c.id })],
-    ['💬 Nicht erreicht – WhatsApp schreiben', async () => { await db.log('anruf', 'Anruf – nicht erreicht', { contactId: c.id }); whatsapp(c); }],
-  ], `Gespräch mit ${fullName(c)}?`);
+  if (document.querySelector('.pf-modal')) return;   // „Kunden durchgehen“ hat das Feld schon offen
+  // Der Anruf steht sofort im Verlauf; wer etwas dazu sagt, ersetzt den Eintrag. Schließen genügt.
+  db.log('anruf', 'Angerufen', { contactId: c.id }).then(a => {
+    const { el, close } = modal(`Anruf mit ${fullName(c)}`, html`<div class="full"><p class="neu-l">Ist festgehalten. Kam etwas dabei raus?</p>${feld({ kurz: true, platz: 'z. B. „Montag zurückrufen“' })}</div>`, { onSave: () => false });
+    el.querySelector('footer').hidden = true; binden(el, { contactId: c.id, vorher: () => db.del('activities', a.id), fertig: () => close() });
+  });
 }
 
 // ---------- Aktionen je Datensatz ----------

@@ -1,4 +1,5 @@
 // Kontaktliste: Suche, Filter-Chips (feste + selbst gemerkte), Sammelaktionen, Import/Export.
+import { schlange, durchgehen } from '../pflege.js';
 import * as db from '../db.js';
 import { html, raw, fullName, fmtDate, download, toCSV, toast, today, modal, inp, debounce } from '../util.js';
 import { KONTAKT_ARTEN } from '../consts.js';
@@ -81,14 +82,15 @@ const exportieren = ids => download('kontakte.csv', toCSV(ids.map(id => db.get('
 
 export function overview(el) {
   const o = (L, v) => L.map(([k, l]) => html`<option value="${k}" ${k === v ? raw('selected') : ''}>${l}</option>`);
-  const chipX = el.querySelector('[data-kx-chips]')?.scrollLeft || 0;
+  const dran = schlange().length, chipX = el.querySelector('[data-kx-chips]')?.scrollLeft || 0;
   el.innerHTML = html`<div class="kx-liste"><div class="kx-lkopf"><h1>Kontakte <small id="ccount" class="muted"></small></h1><div class="kx-lakt2"><button type="button" class="btn" data-kx-menu aria-label="Weitere Aktionen">⋯</button><button type="button" class="btn kx-nurpc" data-kx-wahl>${waehlen ? 'Auswahl beenden' : 'Auswählen'}</button><button type="button" class="btn primary" data-kx-neu>＋ Kontakt</button></div></div>
-    <div class="kx-suche"><input type="search" id="cq" aria-label="Kontakte durchsuchen" placeholder="Name, Nummer, E-Mail, Ort oder Tag" value="${S.q}" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" data-kx-filter>Filter</button></div>
+    ${dran ? html`<button type="button" class="btn pf-knopf" data-pflege><span>☺ Kunden durchgehen</span><b>${dran}</b></button>` : ''}<div class="kx-suche"><input type="search" id="cq" aria-label="Kontakte durchsuchen" placeholder="Name, Nummer, E-Mail, Ort oder Tag" value="${S.q}" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" data-kx-filter>Filter</button></div>
     <div class="chips kx-chips" data-kx-chips></div>
     <div class="kx-fbox" data-kx-fbox hidden><select id="co" aria-label="Sortierung">${o([['name', 'Nach Nachname'], ['neu', 'Neueste zuerst'], ['kontakt', 'Zuletzt gesprochen'], ['kontaktAlt', 'Am längsten kein Kontakt'], ['follow', 'Nach Wiedervorlage'], ['heiss', 'Heißeste zuerst']], sort)}</select>
       <select data-kx-s1="art" aria-label="Art">${o([['', 'Jede Art'], ...KONTAKT_ARTEN.map(a => [a, artName(a)])], S.art)}</select><select data-kx-s1="tag" aria-label="Tag">${o([['', 'Jeder Tag'], ...alleTags().map(t => [t, t])], S.tag)}</select>
       <select data-kx-s1="fr" aria-label="Letzter Kontakt">${o([['', 'Letzter Kontakt egal'], ...FRISCHE], S.fr)}</select><select data-kx-s1="status" aria-label="Status">${o([['Aktiv', 'Aktive'], ['Ruhend', 'Ruhende'], ['Archiv', 'Archiv'], ['', 'Alle Status']], S.status)}</select><button type="button" class="btn ghost" data-kx-merken>☆ Als Chip merken</button></div>
     <div class="wahlbar card" id="wahlbar" hidden></div><div class="card flush" id="clist"></div></div>`.s;
+  el.querySelector('[data-pflege]')?.addEventListener('click', durchgehen);
   const box = el.firstElementChild, neu = () => { mehr = 0; chipsZeigen(el); zeichnen(el); }; neu(); if (chipX) box.querySelector('[data-kx-chips]').scrollLeft = chipX;
   const spaeter = debounce(() => { if (box.isConnected) neu(); }, 90), q = box.querySelector('#cq');
   q.oninput = () => { S.q = q.value; S.eigen = ''; spaeter(); };
