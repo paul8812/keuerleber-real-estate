@@ -12,7 +12,7 @@ export function render(el, arg) {
   el.innerHTML = html`<div class="head"><h1>Einstellungen</h1></div><div class="cols">
     <div id="pushbox"></div>
     <section class="card widgetcard"><h2>📱 Widget für den Home-Bildschirm</h2>
-      <p class="muted">Fällige Aufgaben, Termine, neue Anfragen und offene Vorgänge direkt auf dem iPhone-Home-Bildschirm (auch Sperrbildschirm). Antippen öffnet das CRM. Läuft über die kostenlose App <b>Scriptable</b>.</p>
+      <p class="muted">Nächster Termin mit Countdown, Aufgaben, neue Anfragen, Mails und Vorgänge direkt auf dem iPhone-Home-Bildschirm (auch Sperrbildschirm). Antippen öffnet das CRM. Läuft über die kostenlose App <b>Scriptable</b>.</p>
       <ol class="schritte">
         <li><a class="lnk" target="_blank" rel="noopener" href="https://apps.apple.com/de/app/scriptable/id1405459188">Scriptable im App Store laden</a></li>
         <li>Hier auf <b>„Skript kopieren“</b> tippen</li>
@@ -21,7 +21,7 @@ export function render(el, arg) {
         <li>Home-Bildschirm lange drücken → <b>＋</b> → Scriptable → Größe wählen → Widget antippen → bei „Script“ <b>Keuerleber CRM</b> wählen</li>
       </ol>
       <div class="actions"><button type="button" class="btn primary" data-widgetcopy>📋 Skript kopieren</button><a class="btn" target="_blank" rel="noopener" href="widget/keuerleber-widget.js">Skript ansehen</a></div>
-      <p class="muted small">Klein: 3 Zahlen · Mittel: Zahlen, nächster Termin, 2 Aufgaben · Groß: zusätzlich dein Fokus heute. Aktualisiert sich etwa alle 15 Minuten. „Auf allen Geräten abmelden“ sperrt auch das Widget.</p></section>
+      <p class="muted small"><b>Schon eingerichtet?</b> Skript kopieren, in Scriptable das alte Skript öffnen, alles markieren und ersetzen. Die Anmeldung bleibt. Spätere Verbesserungen holt es sich dann selbst. Inhalte aktualisieren sich etwa alle 15 Minuten. „Auf allen Geräten abmelden“ sperrt auch das Widget.</p></section>
     ${db.isCloud() ? html`<section class="card"><h2>🔐 Mein Zugang</h2>
       <p class="muted">Angemeldet als <b id="myemail">…</b></p>
       <form id="fpw" class="grid"><h4 class="full">Passwort ändern</h4>
