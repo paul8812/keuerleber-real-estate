@@ -170,6 +170,22 @@ end $$;
 drop trigger if exists records_push_mail on public.records;
 create trigger records_push_mail after insert on public.records for each row when (new.collection = 'mails') execute function public.push_mail();
 
+-- Kundenwunsch über einen Kundenlink (Reservierungsanfrage, Frage, Finanzierungsmappe) → sofort
+create or replace function public.push_wunsch() returns trigger language plpgsql security definer set search_path = public, privat as $$
+declare d jsonb := new.data; k text := coalesce(d->>'art', '');
+begin
+  if k not in ('reservierung', 'frage', 'mappe') or coalesce(d->>'status', '') <> 'neu' then return new; end if;
+  if new.user_id is distinct from privat.push_inhaber() or privat.push_opt(new.user_id, 'anfragen', 'true') <> 'true' or not exists (select 1 from privat.push_geraet where user_id = new.user_id) then return new; end if;
+  insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('wunsch:' || new.id, new.user_id, 'wunsch',
+    case k when 'reservierung' then case when d->>'warteliste' = 'true' then '⏳ Warteliste: ' else '🔑 Möchte reservieren: ' end when 'mappe' then '📁 Finanzierungsmappe da: ' else '💬 Frage von ' end || left(coalesce(nullif(d->>'name', ''), 'Kunde'), 60),
+    left(coalesce(nullif(d->>'text', ''), nullif(d->>'titel', ''), ''), 180), '#/wuensche/' || new.id, now() + interval '12 hours') on conflict (schluessel) do nothing;
+  if found then perform privat.push_anstossen(); end if;
+  return new;
+exception when others then return new;
+end $$;
+drop trigger if exists records_push_wunsch on public.records;
+create trigger records_push_wunsch after insert on public.records for each row when (new.collection = 'wuensche') execute function public.push_wunsch();
+
 -- Für das CRM (nur angemeldet, nur der Inhaber der Daten)
 create or replace function public.push_status() returns jsonb language plpgsql security definer set search_path = public, privat as $$
 begin
@@ -223,7 +239,7 @@ begin
 end $$;
 revoke all on function privat.push_inhaber(), privat.push_opt(uuid, text, text), privat.push_nach_ruhe(uuid, timestamptz), privat.push_anstossen(), privat.push_sammeln(timestamptz), privat.push_takt() from public, anon, authenticated;
 revoke all on function public.push_status(), public.push_anmelden(text, text, text, text), public.push_abmelden(uuid, text, boolean), public.push_test() from public, anon;
-revoke all on function public.push_anfrage(), public.push_mail() from public, anon, authenticated;
+revoke all on function public.push_anfrage(), public.push_mail(), public.push_wunsch() from public, anon, authenticated;
 revoke all on function public.push_holen(text, jsonb), public.push_ende(text, bigint[], bigint[], uuid[], uuid[]) from public, anon, authenticated;
 grant execute on function public.push_status(), public.push_anmelden(text, text, text, text), public.push_abmelden(uuid, text, boolean), public.push_test() to authenticated;
 grant execute on function public.push_holen(text, jsonb), public.push_ende(text, bigint[], bigint[], uuid[], uuid[]) to service_role;

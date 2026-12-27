@@ -2,106 +2,10 @@
 // Der Teil hinter dem # ist der persönliche Link (wird nicht an den Webserver übertragen).
 import { ABSCHNITTE, ERKLAERUNG, DATENSCHUTZ, sichtbar, fehlend, pdf, pdfName } from '/crm/js/selbstauskunft.js';
 
-const API = 'https://silkguwwkfwoqdfisfky.supabase.co/functions/v1/kunde';
-const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNpbGtndXd3a2Z3b3FkZmlzZmt5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE0ODQyNDQsImV4cCI6MjEwNzA2MDI0NH0.zetUJKtz6w4za2-M1yaEYPenE84ML0sPUXFS3DLaABA';
-const [token = '', gast = ''] = decodeURIComponent(location.hash.slice(1)).split('.');
-const vorschau = new URLSearchParams(location.search).has('v');
-const seite = document.getElementById('seite'), fuss = document.getElementById('fuss');
-
-/** h('div.klasse', {attr}, kind, …) – baut Elemente ohne innerHTML (Texte bleiben Texte) */
-function h(sel, attr, ...kinder) {
-  const [tag, ...kl] = sel.split('.'), e = document.createElement(tag || 'div');
-  if (kl.length) e.className = kl.join(' ');
-  if (attr && (typeof attr !== 'object' || attr instanceof Node || Array.isArray(attr))) { kinder.unshift(attr); attr = null; }
-  for (const [k, v] of Object.entries(attr || {})) { if (v == null || v === false) continue; if (k.startsWith('on')) e[k] = v; else if (k in e && k !== 'list' && k !== 'form') e[k] = v; else e.setAttribute(k, v === true ? '' : v); }
-  for (const k of kinder.flat()) if (k != null && k !== false) e.append(k instanceof Node ? k : String(k));
-  return e;
-}
-async function api(a, mehr = {}) {
-  let r;
-  try { r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + KEY, apikey: KEY }, body: JSON.stringify({ t: token, g: gast || undefined, a, v: vorschau || undefined, ...mehr }) }); }
-  catch { throw Object.assign(new Error('Keine Verbindung – bitte Internet prüfen und noch einmal versuchen.'), { netz: true }); }
-  const j = await r.json().catch(() => ({ ok: false, fehler: 'Das hat gerade nicht geklappt.' }));
-  if (!j.ok) throw Object.assign(new Error(j.fehler || 'Das hat gerade nicht geklappt.'), { status: r.status, daten: j });
-  return j;
-}
-const WT = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
-const tagText = d => WT.format(new Date(d + 'T12:00:00'));
-const groesse = b => !b ? '' : b > 1048576 ? (b / 1048576).toLocaleString('de-DE', { maximumFractionDigits: 1 }) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
-const setze = (...k) => { seite.replaceChildren(...k.flat().filter(Boolean)); window.scrollTo(0, 0); };
-const meldung = t => h('p.meldung', { role: 'alert' }, t);
-
-function fussZeile(a = {}) {
-  fuss.replaceChildren(
-    h('div', {}, [a.firma || 'Keuerleber Immobilien', a.name].filter(Boolean).join(' · ')),
-    h('div', {}, a.tel ? h('a', { href: 'tel:' + String(a.tel).replace(/[^\d+]/g, '') }, a.tel) : null, a.tel && a.email ? ' · ' : null, a.email ? h('a', { href: 'mailto:' + a.email }, a.email) : null),
-    h('div', {}, h('a', { href: '/#impressum' }, 'Impressum'), ' · ', h('a', { href: '/#datenschutz' }, 'Datenschutz')));
-}
-function kopf(D, ueber) {
-  const vor = String(D.name || '').trim();
-  return [h('p.ueber', {}, ueber), h('h1', {}, D.titel || 'Ihre Unterlagen'), D.adresse ? h('p.muted', {}, D.adresse) : null,
-    D.bild && /^data:image\//.test(D.bild) ? h('img.bild', { src: D.bild, alt: '' }) : null,
-    vor ? h('p', { style: null }, `Guten Tag ${vor},`) : null];
-}
-
-// ---------------------------------------------------------------- Alles auf einmal: ZIP im Browser bauen (unkomprimiert – PDFs und Fotos sind es schon)
-const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
-const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-function zip(dateien) {   // [{ name, bytes: Uint8Array }]
-  const enc = new TextEncoder(), teile = [], verz = []; let pos = 0;
-  const kopf = (sig, n, crc, len, extra) => { const b = new DataView(new ArrayBuffer(extra)); b.setUint32(0, sig, true); return b; };
-  for (const d of dateien) {
-    const n = enc.encode(d.name), crc = crc32(d.bytes), len = d.bytes.length;
-    const l = new DataView(new ArrayBuffer(30)); l.setUint32(0, 0x04034b50, true); l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint32(14, crc, true); l.setUint32(18, len, true); l.setUint32(22, len, true); l.setUint16(26, n.length, true);
-    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, len, true); c.setUint32(24, len, true); c.setUint16(28, n.length, true); c.setUint32(42, pos, true);
-    teile.push(l.buffer, n, d.bytes); verz.push(c.buffer, n); pos += 30 + n.length + len;
-  }
-  const vl = verz.reduce((s, x) => s + (x.byteLength ?? x.length), 0), e = new DataView(new ArrayBuffer(22));
-  e.setUint32(0, 0x06054b50, true); e.setUint16(8, dateien.length, true); e.setUint16(10, dateien.length, true); e.setUint32(12, vl, true); e.setUint32(16, pos, true);
-  void kopf; return new Blob([...teile, ...verz, e.buffer], { type: 'application/zip' });
-}
-async function allesLaden(D, knopf) {
-  const U = D.unterlagen || [], alt = knopf.textContent; knopf.disabled = true; knopf.parentNode.querySelectorAll('.meldung').forEach(x => x.remove());
-  try {
-    const dateien = [], namen = new Set();
-    for (let i = 0; i < U.length; i++) {
-      knopf.textContent = `Lädt ${i + 1} von ${U.length} …`;
-      const r = await api('datei', { id: U[i].id }), antw = await fetch(r.url); if (!antw.ok) throw new Error(`„${U[i].name}“ konnte nicht geladen werden.`);
-      let name = String(U[i].name || 'Datei').replace(/[\\/:*?"<>|]/g, ' ').trim() || 'Datei'; for (let k = 2; namen.has(name.toLowerCase()); k++) name = name.replace(/(\.[a-z0-9]+)?$/i, ` (${k})$1`);
-      namen.add(name.toLowerCase()); dateien.push({ name, bytes: new Uint8Array(await antw.arrayBuffer()) });
-    }
-    knopf.textContent = 'Wird zusammengestellt …';
-    const a = h('a', { href: URL.createObjectURL(zip(dateien)), download: `Unterlagen ${String(D.titel || 'Objekt').replace(/[\\/:*?"<>|]/g, ' ').slice(0, 60)}.zip` }); document.body.append(a); a.click(); a.remove();
-  } catch (e) { knopf.after(meldung(e.message + ' Sie können die Dateien auch einzeln öffnen.')); }
-  knopf.disabled = false; knopf.textContent = alt;
-}
-
-// ---------------------------------------------------------------- Unterlagen zum Objekt
-function objekt(D) {
-  const gruppen = new Map();
-  for (const u of D.unterlagen || []) { const k = u.kategorie || 'Unterlagen'; if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(u); }
-  const oeffnen = async (u, knopf) => {
-    const w = window.open('', '_blank');   // sofort öffnen, sonst blockt der Browser das neue Fenster
-    knopf.disabled = true;
-    try { const r = await api('datei', { id: u.id }); if (w) w.location = r.url; else location.href = r.url; }
-    catch (e) { if (w) w.close(); knopf.after(meldung(e.message)); }
-    knopf.disabled = false;
-  };
-  setze(kopf(D, 'Ihre Unterlagen'),
-    h('div.karte', {},
-      h('p.text', {}, D.text || 'hier finden Sie die Unterlagen zu diesem Objekt. Ein Tipp auf eine Datei öffnet sie.'),
-      (D.unterlagen || []).length > 1 ? (() => { const gr = (D.unterlagen || []).reduce((s, u) => s + (u.groesse || 0), 0), b = h('button.btn.haupt.breit', { type: 'button' }, `⬇ Alle ${D.unterlagen.length} Dateien herunterladen${gr ? ' (' + groesse(gr) + ')' : ''}`); b.onclick = () => allesLaden(D, b); return h('div.reihe', {}, b); })() : null,
-      [...gruppen].map(([k, L]) => h('div.gruppe', {}, h('h3', {}, k),
-        L.map(u => { const b = h('button.datei', { type: 'button' }, h('i', {}, (u.name.split('.').pop() || 'PDF').slice(0, 4).toUpperCase()), h('span', {}, u.name.replace(/\.[a-z0-9]{2,5}$/i, ''), h('small', {}, groesse(u.groesse))), h('b', {}, 'Öffnen')); b.onclick = () => oeffnen(u, b); return b; }))),
-      !(D.unterlagen || []).length ? h('p.muted', {}, 'Zu diesem Link sind derzeit keine Unterlagen freigegeben.') : null),
-    kontaktKarte(D));
-}
-function kontaktKarte(D) {
-  const a = D.absender || {};
-  if (!a.tel && !a.email) return null;
-  return h('div.karte', {}, h('h2', {}, 'Fragen?'), h('p.muted', {}, `${a.name || 'Wir'} ${a.name ? 'ist' : 'sind'} gerne für Sie da.`),
-    h('div.reihe', {}, a.tel ? h('a.btn', { href: 'tel:' + String(a.tel).replace(/[^\d+]/g, '') }, '📞 ' + a.tel) : null, a.email ? h('a.btn', { href: 'mailto:' + a.email }, '✉ E-Mail schreiben') : null));
-}
+import { h, api, token, gast, setze, meldung, tagText, fussZeile, kopf, kontaktKarte } from './basis.js';
+import { objekt } from './objekt.js';
+import { vergleich } from './vergleich.js';
+import { mappe } from './mappe.js';
 
 // ---------------------------------------------------------------- Besichtigungstermin
 function ics(D, t) {
@@ -237,8 +141,8 @@ function auskunft(D) {
   if (!/^[a-z0-9]{20,48}$/.test(token)) { setze(h('h1', {}, 'Link unvollständig'), h('div.karte', {}, h('p', {}, 'Bitte öffnen Sie den Link noch einmal direkt aus unserer Nachricht.'))); fussZeile(); return; }
   try {
     const D = await api('hole'); fussZeile(D.absender);
-    document.title = `${D.typ === 'termin' ? 'Besichtigung' : D.typ === 'auskunft' ? 'Selbstauskunft' : 'Unterlagen'} – ${D.absender?.firma || 'Keuerleber Immobilien'}`;
-    (D.typ === 'termin' ? termin : D.typ === 'auskunft' ? auskunft : objekt)(D);
+    document.title = `${D.typ === 'termin' ? 'Besichtigung' : D.typ === 'auskunft' ? 'Selbstauskunft' : D.typ === 'vergleich' ? 'Ihr Vergleich' : D.typ === 'finanzierung' ? 'Finanzierungsmappe' : 'Unterlagen'} – ${D.absender?.firma || 'Keuerleber Immobilien'}`;
+    (({ termin, auskunft, vergleich, finanzierung: mappe })[D.typ] || objekt)(D);
   } catch (e) {
     fussZeile(e.daten?.absender || {});
     const abg = e.status === 410;

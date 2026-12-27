@@ -7,7 +7,11 @@
 //   POST { t, a: "buche", g?, slot, name, tel, email, nachricht } → { ok, termin }   Besichtigungstermin buchen (legt den Termin im Kalender an)
 //   POST { t, a: "storno", g }                           → { ok }        eigenen Termin absagen
 //   POST { t, a: "auskunft", daten }                     → { ok }        ausgefüllte Selbstauskunft speichern
-// Geschrieben wird nur in „linkstatus“ (Aufrufe, Antworten) und „events“ (gebuchte Termine) – nie in den Link selbst.
+//   POST { t, a: "wunsch", art, p?, text?, tel?, email?, weg? } → { ok }  Reservierungsanfrage, Merken oder Frage (unverbindlich; landet in „wuensche“)
+//   POST { t, a: "hochladen", key, name, typ, groesse }  → { ok, id, url } Finanzierungsmappe: einmalige Adresse zum Hochladen (PUT)
+//   POST { t, a: "hochgeladen", id } · { a: "dateiweg", id } → { ok, dateien }  Datei bestätigen / wieder entfernen
+//   POST { t, a: "mappe", daten, fertig? }               → { ok }        Angaben der Finanzierungsmappe speichern
+// Geschrieben wird nur in „linkstatus“ (Aufrufe, Antworten), „wuensche“ (Anfragen des Kunden) und „events“ (gebuchte Termine) – nie in den Link selbst.
 // Keine Inhalte in Logs.
 
 const SB_URL = Deno.env.get("SUPABASE_URL") ?? "";
@@ -51,6 +55,31 @@ const frei = (L: J, gebucht: J[]) => {
     .sort((a: J, b: J) => (a.datum + a.start).localeCompare(b.datum + b.start)).map((s: J) => ({ id: s.id, datum: s.datum, start: s.start, ende: s.ende || "" }));
 };
 
+// ---------- Wünsche des Kunden (Reservierung anfragen, merken, Frage) ----------
+/** Objekte, zu denen dieser Link gehört */
+const objekteVon = (L: J): string[] => [...new Set([L.propertyId, ...(Array.isArray(L.objekte) ? L.objekte.map((o: J) => o?.propertyId) : [])].filter((x) => typeof x === "string" && /^[\w.:-]{1,80}$/.test(x)))] as string[];
+/** Verfügbarkeit heute: frei | reserviert | vergeben (mehr erfährt der Kunde nicht) */
+async function verfuegbar(ids: string[], uid: string): Promise<J> {
+  if (!ids.length) return {};
+  const r = await rest("GET", `/rest/v1/records?select=id,status:data->>status&user_id=eq.${uid}&collection=eq.properties&id=in.(${ids.map((x) => `"${x}"`).join(",")})`) ?? [];
+  const o: J = {}; for (const id of ids) { const x = r.find((y: J) => y.id === id); o[id] = !x || ["Verkauft / Vermietet", "Archiv"].includes(x.status) ? "vergeben" : ["Reserviert", "Notartermin"].includes(x.status) ? "reserviert" : "frei"; }
+  return o;
+}
+async function wuensche(token: string, uid: string): Promise<J[]> {
+  const r = await rest("GET", `/rest/v1/records?select=data&user_id=eq.${uid}&collection=eq.wuensche&data->>linkId=eq.${token}&limit=200`) ?? [];
+  return r.map((x: J) => x.data);
+}
+const meine = (W: J[]) => W.filter((w) => w.status !== "zurueck").map((w) => ({ art: w.art, p: w.propertyId, zeit: w.created, status: w.art === "reservierung" ? (w.status === "bestaetigt" || w.status === "abgelehnt" ? w.status : "neu") : undefined }));
+async function wunschAnlegen(L: J, token: string, uid: string, w: J) {
+  const jetzt = new Date().toISOString(), id = `w-${token.slice(0, 14)}-${w.art}-${w.art === "frage" ? jetzt.replace(/\D/g, "").slice(0, 14) : String(w.propertyId || "").replace(/[^\w]/g, "").slice(0, 24)}`;
+  const data = { id, linkId: token, contactId: L.contactId ?? "", name: L.name ?? "", tel: L.tel ?? "", email: L.email ?? "", titel: L.titel ?? "", status: "neu", ...w, created: jetzt, updated: jetzt };
+  await rest("POST", "/rest/v1/records?on_conflict=id", [{ id, collection: "wuensche", data, user_id: uid, updated_at: jetzt }], { Prefer: "resolution=merge-duplicates,return=minimal" });
+}
+// ---------- Finanzierungsmappe: Dateien ----------
+const TYPEN: Record<string, string> = { "application/pdf": "pdf", "image/jpeg": "jpg", "image/png": "png", "image/heic": "heic", "image/heif": "heic", "image/webp": "webp" };
+const MAX_DATEI = 20 * 1024 * 1024, MAX_ANZAHL = 40;
+const dateiListe = (S: J) => (Array.isArray(S.dateien) ? S.dateien : []).filter((d: J) => d.da).map((d: J) => ({ id: d.id, key: d.key, name: d.name, groesse: d.groesse, zeit: d.zeit }));
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
   if (req.method !== "POST") return antwort({ ok: false, fehler: "nur POST" }, 405);
@@ -77,8 +106,14 @@ Deno.serve(async (req) => {
       }
       if (L.typ === "objekt") {
         // deno-lint-ignore no-explicit-any
-        return antwort({ ok: true, ...kopf, unterlagen: (Array.isArray(L.unterlagen) ? L.unterlagen : []).map((u: any) => ({ id: u.id, name: u.name, kategorie: u.kategorie ?? "", groesse: u.groesse ?? 0 })) });
+        return antwort({ ok: true, ...kopf, unterlagen: (Array.isArray(L.unterlagen) ? L.unterlagen : []).map((u: any) => ({ id: u.id, name: u.name, kategorie: u.kategorie ?? "", groesse: u.groesse ?? 0 })),
+          p: L.propertyId ?? "", rechnung: L.rechnung ?? null, anfragbar: L.anfragbar === true, stand: (await verfuegbar(objekteVon(L), uid))[L.propertyId] ?? "", wuensche: meine(await wuensche(token, uid)) });
       }
+      if (L.typ === "vergleich") {
+        const ids = objekteVon(L);
+        return antwort({ ok: true, ...kopf, objekte: Array.isArray(L.objekte) ? L.objekte : [], annahmen: L.annahmen ?? {}, anfragbar: L.anfragbar === true, stand: await verfuegbar(ids, uid), wuensche: meine(await wuensche(token, uid)) });
+      }
+      if (L.typ === "finanzierung") return antwort({ ok: true, ...kopf, objekt: L.objekt ?? null, vorgabe: { name: L.name ?? "", email: L.email ?? "", tel: L.tel ?? "" }, liste: Array.isArray(L.liste) ? L.liste : [], eingereicht: S.eingereicht ?? "", antwort: S.antwort ?? null, dateien: dateiListe(S) });
       if (L.typ === "termin") {
         const E = await termine(token, uid), mein = g ? E.find(e => e.gast === g) : null;
         return antwort({ ok: true, ...kopf, ort: L.ort ?? "", hinweis: L.hinweis ?? "", slots: frei(L, E), gast: gast ? { name: gast.name ?? "", email: gast.email ?? "", tel: gast.tel ?? "" } : null,
@@ -137,6 +172,64 @@ Deno.serve(async (req) => {
       const S = await status(token, uid), jetzt = new Date().toISOString();
       S.antwort = sauber; S.erstEingereicht ||= jetzt; S.eingereicht = jetzt; S.letzter = jetzt;
       await statusSpeichern(token, uid, S);
+      return antwort({ ok: true, eingereicht: jetzt });
+    }
+
+    if (a === "wunsch" && (L.typ === "objekt" || L.typ === "vergleich")) {
+      const art = String(b.art ?? ""), ids = objekteVon(L), pid = String(b.p ?? L.propertyId ?? "");
+      if (!["reservierung", "merken", "frage"].includes(art)) return antwort({ ok: false, fehler: "unbekannte Aktion" }, 400);
+      if (art !== "frage" && !ids.includes(pid)) return antwort({ ok: false, fehler: "Dieses Objekt gehört nicht zu Ihrem Link." }, 400);
+      if (b.v) return antwort({ ok: true, wuensche: [], vorschau: true });
+      const W = await wuensche(token, uid);
+      if (W.length >= 40) return antwort({ ok: false, fehler: "Bitte melden Sie sich direkt bei uns." }, 429);
+      if (b.weg) {   // Anfrage zurückziehen / Merker entfernen
+        for (const w of W.filter((x) => x.art === art && x.propertyId === pid && x.status !== "zurueck")) await rest("POST", "/rest/v1/records?on_conflict=id", [{ id: w.id, collection: "wuensche", data: { ...w, status: "zurueck", zurueckAm: new Date().toISOString(), updated: new Date().toISOString() }, user_id: uid, updated_at: new Date().toISOString() }], { Prefer: "resolution=merge-duplicates,return=minimal" });
+        return antwort({ ok: true, wuensche: meine(await wuensche(token, uid)) });
+      }
+      const txt = text(b.text, 1000), tel = text(b.tel, 60) || L.tel || "", email = text(b.email, 160) || L.email || "", name = text(b.name, 120) || L.name || "";
+      if (art === "frage" && txt.length < 3) return antwort({ ok: false, fehler: "Bitte schreiben Sie kurz Ihre Frage." }, 400);
+      if (art === "reservierung") {
+        if (L.anfragbar !== true) return antwort({ ok: false, fehler: "unbekannte Aktion" }, 400);
+        if (!tel && !email) return antwort({ ok: false, fehler: "Bitte Telefon oder E-Mail angeben, damit wir Sie erreichen." }, 400);
+        const st = (await verfuegbar([pid], uid))[pid];
+        if (st === "vergeben") return antwort({ ok: false, fehler: "Diese Wohnung ist leider nicht mehr verfügbar." }, 409);
+        if (!W.some((w) => w.art === art && w.propertyId === pid && w.status !== "zurueck")) await wunschAnlegen(L, token, uid, { art, propertyId: pid, text: txt, tel, email, name, warteliste: st === "reserviert" });
+      } else if (art === "merken") { if (!W.some((w) => w.art === art && w.propertyId === pid && w.status !== "zurueck")) await wunschAnlegen(L, token, uid, { art, propertyId: pid }); }
+      else await wunschAnlegen(L, token, uid, { art, propertyId: ids.includes(pid) ? pid : "", text: txt, tel, email, name });
+      return antwort({ ok: true, wuensche: meine(await wuensche(token, uid)) });
+    }
+
+    if (L.typ === "finanzierung" && ["hochladen", "hochgeladen", "dateiweg", "mappe"].includes(a)) {
+      if (b.v) return antwort({ ok: false, fehler: "In der Vorschau wird nichts gespeichert." }, 400);
+      const S = await status(token, uid), jetzt = new Date().toISOString(); S.dateien = Array.isArray(S.dateien) ? S.dateien : [];
+      if (a === "hochladen") {
+        const typ = String(b.typ ?? ""), end = TYPEN[typ], groesse = Number(b.groesse) || 0, key = text(b.key, 40).replace(/[^\w-]/g, "");
+        if (!end) return antwort({ ok: false, fehler: "Bitte nur PDF oder Fotos hochladen." }, 400);
+        if (!groesse || groesse > MAX_DATEI) return antwort({ ok: false, fehler: "Die Datei ist zu groß (höchstens 20 MB)." }, 400);
+        S.dateien = S.dateien.filter((d: J) => d.da || Date.now() - Date.parse(d.zeit) < 3600_000);
+        if (S.dateien.length >= MAX_ANZAHL) return antwort({ ok: false, fehler: "Es sind schon sehr viele Dateien. Bitte entfernen Sie eine oder melden Sie sich bei uns." }, 400);
+        const id = crypto.randomUUID().replace(/-/g, "").slice(0, 16), pfad = `${uid}/mappen/${token.slice(0, 16)}/${id}.${end}`;
+        const j = await rest("POST", `/storage/v1/object/upload/sign/${BUCKET}/${pfad.split("/").map(encodeURIComponent).join("/")}`, {});
+        S.dateien.push({ id, key, name: text(b.name, 160) || `Datei.${end}`, typ, groesse, pfad, zeit: jetzt, da: false }); await statusSpeichern(token, uid, S);
+        return antwort({ ok: true, id, url: `${SB_URL}/storage/v1${j.url}` });
+      }
+      if (a === "hochgeladen") {
+        const d = S.dateien.find((x: J) => x.id === b.id); if (!d) return antwort({ ok: false, fehler: "Datei nicht gefunden." }, 404);
+        const ordner = d.pfad.slice(0, d.pfad.lastIndexOf("/")), f = (await rest("POST", `/storage/v1/object/list/${BUCKET}`, { prefix: ordner, limit: 200 }) ?? []).find((x: J) => ordner + "/" + x.name === d.pfad);
+        if (!f) return antwort({ ok: false, fehler: "Das Hochladen hat nicht geklappt. Bitte noch einmal versuchen." }, 400);
+        if (Number(f.metadata?.size) > MAX_DATEI) { await rest("DELETE", `/storage/v1/object/${BUCKET}`, { prefixes: [d.pfad] }).catch(() => {}); S.dateien = S.dateien.filter((x: J) => x !== d); await statusSpeichern(token, uid, S); return antwort({ ok: false, fehler: "Die Datei ist zu groß (höchstens 20 MB)." }, 400); }
+        d.da = true; d.groesse = Number(f.metadata?.size) || d.groesse; S.letzter = jetzt; await statusSpeichern(token, uid, S); return antwort({ ok: true, dateien: dateiListe(S) });
+      }
+      if (a === "dateiweg") {
+        const d = S.dateien.find((x: J) => x.id === b.id);
+        if (d) { await rest("DELETE", `/storage/v1/object/${BUCKET}`, { prefixes: [d.pfad] }).catch(() => {}); S.dateien = S.dateien.filter((x: J) => x !== d); await statusSpeichern(token, uid, S); }
+        return antwort({ ok: true, dateien: dateiListe(S) });
+      }
+      const d = b.daten; if (!d || typeof d !== "object" || Array.isArray(d)) return antwort({ ok: false, fehler: "keine Angaben" }, 400);
+      const sauber: J = {}; for (const [k, v] of Object.entries(d).slice(0, 160)) if (/^[\w.-]{1,40}$/.test(k) && (typeof v === "string" || typeof v === "number" || typeof v === "boolean")) sauber[k] = typeof v === "string" ? text(v, 1500) : v;
+      if (!text(sauber.nachname, 80) || sauber.richtig !== true || sauber.einwilligung !== true) return antwort({ ok: false, fehler: "Bitte Name angeben und beide Erklärungen bestätigen." }, 400);
+      const erst = !S.eingereicht; S.antwort = sauber; S.erstEingereicht ||= jetzt; S.eingereicht = jetzt; S.letzter = jetzt; await statusSpeichern(token, uid, S);
+      if (erst) await wunschAnlegen(L, token, uid, { art: "mappe", propertyId: L.propertyId ?? "" }).catch(() => {});
       return antwort({ ok: true, eingereicht: jetzt });
     }
     return antwort({ ok: false, fehler: "unbekannte Aktion" }, 400);

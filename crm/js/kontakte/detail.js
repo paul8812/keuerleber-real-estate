@@ -9,6 +9,7 @@ import { taskRow, bindTasks, completeTask } from '../views/tasks.js';
 import { tempBadge, naechsterSchritt, whatsapp } from '../crmplus.js';
 import { exposeForm } from '../modellrechnung.js';
 import { frischeTag } from '../kontakt.js';
+import { stecker, steckerBinden } from '../stecker.js';
 import { feld as satzFeld, binden } from '../satz.js';
 import { zeile, fehlende, oeffnen, sichern, editorOffen } from './felder.js';
 import * as V from './verlauf.js';
@@ -69,6 +70,7 @@ export function detail(el, id) {
     ${dop.length ? html`<div class="kx-warn"><span>Vermutlich doppelt: <a class="lnk" href="#/kontakte/${dop[0].c.id}">${fullName(dop[0].c)}</a> (gleiche ${dop[0].grund === 'Telefon' ? 'Nummer' : 'E-Mail'})</span><div class="kx-da"><button type="button" class="btn" data-kx-zus="${dop[0].c.id}">Zusammenführen</button><button type="button" class="btn ghost" data-kx-zwei="${dop[0].c.id}">Zwei Personen</button></div></div>` : ''}
     ${res.map(([p, r]) => { const f = fristText(r); return html`<div class="kx-warn kx-res ${r?.tage < 0 ? 'late' : ''}"><span>${p.status === 'Notartermin' ? 'Notartermin' : 'Reserviert'}: <a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></span><b>${p.status === 'Notartermin' ? [fmtDate(p.notarAm), p.notarZeit].filter(Boolean).join(', ') : p.reserviertBis ? f || 'bis ' + fmtDate(p.reserviertBis) : 'ohne Frist'}</b></div>`; })}
     ${schritt(c, auf, deals)}
+    ${raw(stecker('kontakt', c))}
     <nav class="kx-reiter" role="tablist">${[['verlauf', 'Verlauf'], ['angaben', 'Angaben'], ['mehr', `Verknüpft${nMehr ? ' · ' + nMehr : ''}`]].map(([k, l]) => html`<button type="button" role="tab" data-kx-r="${k}" aria-selected="${k === reiter ? 'true' : 'false'}">${l}</button>`)}</nav>
     <div class="kx-spalten"><div class="kx-links">
       ${karten(deals)}
@@ -92,7 +94,7 @@ export function detail(el, id) {
     </div></div></div>`.s;
 
   const box = el.firstElementChild, neu = () => { if (box.isConnected) detail(el, id); }, verlauf = box.querySelector('[data-kx-verlauf]');
-  bindTasks(el); V.binden(verlauf, id, terminVorschau);
+  steckerBinden('kontakt', el, c); bindTasks(el); V.binden(verlauf, id, terminVorschau);
   // offenes Eingabefeld: ein Klick daneben speichert erst und wirkt danach normal weiter (sonst ginge der Klick beim Neuzeichnen verloren)
   box.addEventListener('mousedown', e => { if (editorOffen() && !e.target.closest('.kx-edit') && !e.target.closest('input,textarea,select')) e.preventDefault(); });
   box.addEventListener('click', async e => {

@@ -1,3 +1,4 @@
+import { stecker, steckerBinden } from '../stecker.js';
 import * as db from '../db.js';
 import { exposeForm } from '../modellrechnung.js';
 import { html, raw, esc, fmtDate, fmtDT, eur, num, download, toCSV, today, daysBetween, toast, confirmDlg } from '../util.js';
@@ -208,14 +209,14 @@ function detail(el, id) {
     </div><div>
       <section class="card"><h2>Kontakte zum Objekt</h2>${['eigentuemerId', 'verwalterId', 'mieterId', ...(kauf ? ['notarId'] : [])].map(f => person(p, f))}</section>
       ${U.karte(p)}
-      ${KL.objektKarte(p)}
+      ${raw(stecker('objekt', p))}${KL.objektKarte(p)}
       ${exposeZeile(p)}
       <section class="card"><h2>Aufgaben <button class="mini" data-task>+</button></h2>${tasks.length ? html`<ul class="tasks">${tasks.map(taskRow)}</ul>` : html`<p class="muted">Keine Aufgaben</p>`}</section>
       <section class="card"><h2>Termine <button class="mini" data-event>+</button></h2>${evs.length ? html`<ul class="list">${evs.map(e => html`<li data-ev="${e.id}"><b class="when">${fmtDate(e.datum)}</b><div class="grow"><div class="ttl">${e.titel}</div><div class="sub">${[e.start, e.art].filter(Boolean).join(' · ')}${e.contactId ? html` · ${cLink(e.contactId)}` : ''}</div></div></li>`)}</ul>` : html`<p class="muted">Keine Termine</p>`}</section>
       <section class="card ob-daten"><h2>Vertrieb & Vergütung <small class="muted">nur intern</small></h2>${reihe(p, 'verguetung', { text: p.verguetung ? eur(p.verguetung) : kauf ? eur(verguetung(p)) + ' (Standard)' : '' })}${reihe(p, 'alleinauftrag')}${reihe(p, 'auftragVon')}${reihe(p, 'auftragBis')}${reihe(p, 'eingestelltAm')}${text('notiz', 'Interne Notiz')}</section>
       <section class="card"><h2>Verlauf <button class="mini" data-act>+ Eintrag</button></h2>${timeline(acts, { showRefs: true })}</section>
     </div></div>`.s;
-  bindTasks(el); U.binden(el, p); KL.objektBinden(el, p); statusBinden(el); fehltBinden(el);
+  bindTasks(el); U.binden(el, p); KL.objektBinden(el, p); steckerBinden('objekt', el, p); statusBinden(el); fehltBinden(el);
   const akt = () => db.get('properties', id), $ = (s, f) => el.querySelectorAll(s).forEach(b => b.addEventListener('click', e => f(b, e)));
   $('[data-edit]', () => propertyForm(akt())); $('[data-tab]', b => propertyForm(akt(), null, { reiter: b.dataset.tab }));
   $('[data-dup]', () => einheitenDlg({}, { vorlage: akt() })); $('[data-int]', () => V.interessentDlg(akt())); $('[data-res]', b => V.reservierenDlg(akt(), b.dataset.res));

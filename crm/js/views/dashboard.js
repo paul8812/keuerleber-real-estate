@@ -17,6 +17,7 @@ import { istUeberfaellig } from '../finanzen.js';
 import { offene as fahrtenOffen } from '../fahrtenbuch.js';
 import { assistent as ueberfaelligAssistent } from '../ueberfaellig.js';
 import { starten as morgenStarten } from '../morgen.js';
+import { stecker, steckerBinden } from '../stecker.js';
 import { schlange, durchgehen } from '../pflege.js';
 
 /** Was heute ansteht: vier große Kacheln (Anfragen, Termine, Aufgaben, Pipeline) + kleine Zähler für den Rest */
@@ -159,7 +160,7 @@ export function render(el) {
     </div>
     <h2 class="dsec">Im Blick</h2>
     <div class="cols dashcols">
-      ${heuteKarte()}${nachfassen.length ? nachfassenKarte(nachfassen) : ''}
+      ${raw(stecker('uebersicht'))}${heuteKarte()}${nachfassen.length ? nachfassenKarte(nachfassen) : ''}
       ${voll.map(([t, , f]) => html`<section class="card"><h2>${t}</h2>${f()}</section>`)}
       ${acts.length ? html`<section class="card dzuletzt"><h2>Zuletzt passiert</h2>${timeline(acts, { showRefs: true })}</section>` : ''}
     </div>
@@ -170,6 +171,7 @@ export function render(el) {
   el.querySelectorAll('[data-ev]').forEach(li => li.onclick = e => { if (!e.target.closest('a')) terminVorschau(li.dataset.ev); });
   const q = { anfrage: () => schnellerfassung(), contact: () => contactForm({}, c => location.hash = '#/kontakte/' + c.id), property: () => propertyForm({}, p => location.hash = '#/objekte/' + p.id), task: () => taskForm(), event: () => eventForm(), note: () => activityForm() };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = q[b.dataset.q]);
+  steckerBinden('uebersicht', el);
   el.querySelector('[data-pflege]')?.addEventListener('click', durchgehen);
   el.querySelector('[data-morgen]').onclick = () => morgenStarten();
   if (location.hash.startsWith('#/morgen')) { history.replaceState(null, '', '#/dashboard'); morgenStarten({ sofort: false }); }
