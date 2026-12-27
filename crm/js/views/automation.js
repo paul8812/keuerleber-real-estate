@@ -80,7 +80,7 @@ export function render(el) {
   el.querySelector('[data-notify]').onclick = async () => toast((await enableNotify()) ? 'Benachrichtigungen aktiv' : 'Nicht erlaubt – im Browser freigeben');
   el.querySelector('[data-websql]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(db.ANFRAGEN_SQL); toast('SQL kopiert'); });
   el.querySelector('[data-webcheck]')?.addEventListener('click', async () => { await anfragen.pull({ manual: true }); render(el); });
-  if (anfragen.status.ok === null) anfragen.pull().then(() => { if (el.isConnected) render(el); });
+  if (anfragen.status.ok === null) anfragen.pull().then(() => { if (anfragen.status.ok !== null && location.hash.startsWith('#/automation')) render(el); });   // ohne Netz bleibt der Status offen – dann nicht endlos neu zeichnen
   el.querySelector('[data-selbsttest]')?.addEventListener('click', async e => {
     const b = e.currentTarget, box = el.querySelector('#stres'); b.disabled = true; box.innerHTML = '<p class="muted">Teste …</p>';
     try { const r = await anfragen.selbsttest(); box.innerHTML = html`<ul class="steps">${r.map(x => html`<li>${x.ok === true ? '✓' : x.ok === false ? '✗' : 'ℹ️'} <b>${x.t}</b>${x.hint ? html`<br><span class="muted small">${x.hint}</span>` : ''}</li>`)}</ul>`.s; }

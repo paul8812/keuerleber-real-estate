@@ -1,0 +1,11 @@
+/* Suchfeld für Kontakte/Objekte in Formularen (auswahl.js) */
+.aw{position:relative}.aw-feld{position:relative;display:flex}.aw-feld .aw-q{flex:1;min-width:0;padding-right:74px}
+.aw.hat .aw-q{border-color:rgba(201,169,110,.45)}
+.aw-x,.aw-go{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;display:grid;place-items:center;border:0;background:none;color:var(--mut);font-size:18px;text-decoration:none;cursor:pointer;border-radius:8px}
+.aw-x{right:36px}.aw-go{right:4px;font-size:15px;color:var(--gold)}.aw-x[hidden],.aw-go[hidden]{display:none}.aw-x:hover,.aw-go:hover{background:var(--panel2)}
+.aw-sub{color:var(--mut);font-size:12px;min-height:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.aw-sub:empty{display:none}
+.aw-liste{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);background:var(--panel2);border:1px solid var(--line2);border-radius:10px;box-shadow:0 18px 40px rgba(0,0,0,.55);max-height:296px;overflow:auto;padding:4px}
+.aw.hat .aw-liste{top:calc(100% - 14px)}
+.aw-o{display:block;width:100%;text-align:left;background:none;border:0;border-radius:7px;color:var(--txt);font:inherit;padding:8px 10px;cursor:pointer}.aw-o b{display:block;font-weight:500;font-size:14px}.aw-o small{display:block;color:var(--mut);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aw-o.an,.aw-o:hover{background:var(--gold-soft)}.aw-o.neu{color:var(--gold);font-size:14px;border-top:1px solid var(--line);border-radius:0 0 7px 7px}.aw-leer{padding:10px;color:var(--mut);font-size:13px}
+@media(max-width:700px){.aw-o{min-height:48px}.aw-x,.aw-go{width:40px;height:40px}.aw-x{right:42px}.aw-feld .aw-q{padding-right:88px}}
