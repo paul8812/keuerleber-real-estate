@@ -32,6 +32,7 @@ import { initHaptik, uebergang } from './haptik.js';
 import { initAktionen } from './aktionen.js';
 import * as mail from './mail.js';
 import * as assistent from './assistent.js';
+import * as push from './push.js';
 mail.einrichten();
 import { initCrmPlus } from './crmplus.js';
 import { initKontakt, kontaktErfassen } from './kontakt.js';
@@ -132,6 +133,9 @@ function shell() {
   db.onChange(rerender); db.onChange(debounce(navBadges, 80));   // Zähler gebündelt: bei vielen Änderungen am Stück (Automationen, Import) nicht jedes Mal neu rechnen
   window.addEventListener('hashchange', route);
   window.addEventListener('focus', () => db.resume());
+  // Antippen einer Mitteilung öffnet genau den Eintrag; neue Mitteilung → Daten gleich nachladen
+  navigator.serviceWorker?.addEventListener('message', e => { if (/^#\//.test(e.data?.oeffne || '')) location.hash = e.data.oeffne; if (e.data?.push) db.resume(); });
+  setTimeout(push.auffrischen, 6000);
   syncAnzeige();
   route(); auto.start(); anfragen.start(); mailsort.start(); portal.start(); idleWatch(); initHaptik(); initMobil(); initAktionen(); initCrmPlus(); initKontakt();
 }

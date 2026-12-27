@@ -154,7 +154,7 @@ export async function run({ manual = false } = {}) {
 export const notifyEnabled = () => localStorage.getItem('kre-notify') === '1' && 'Notification' in window && Notification.permission === 'granted';
 export async function enableNotify() { if (!('Notification' in window)) return false; const p = await Notification.requestPermission(); localStorage.setItem('kre-notify', p === 'granted' ? '1' : '0'); return p === 'granted'; }
 export function notifyDue() {
-  if (!notifyEnabled()) return;
+  if (!notifyEnabled() || localStorage.getItem('kre-push')) return;   // echte Mitteilungen (push.js) sind an → nicht doppelt
   const seen = JSON.parse(sessionStorage.getItem('kre-seen') || '[]'), now = new Date(), t0 = today(), hhmm = now.toTimeString().slice(0, 5);
   const fire = (k, t, b) => { if (seen.includes(k)) return; seen.push(k); new Notification(t, { body: b, icon: '../icon-192.png' }); };
   db.all('events').filter(e => e.datum === t0 && e.start && e.start >= hhmm && (new Date(`${t0}T${e.start}`) - now) <= 3600000).forEach(e => fire('e' + e.id, `Termin um ${e.start}`, e.titel));
