@@ -29,17 +29,17 @@ async function vapidKopf(endpoint: string, oeffentlich: string, privat: string, 
   return `vapid t=${kopf}.${inhalt}.${b64u(sig)}, k=${oeffentlich}`;
 }
 async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number) {
-  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, bytes * 8));
+  const k = await crypto.subtle.importKey("raw", ikm as BufferSource, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: salt as BufferSource, info: info as BufferSource }, k, bytes * 8));
 }
 /** Inhalt für genau dieses Gerät verschlüsseln (aes128gcm, RFC 8188/8291) */
 export async function verschluesseln(text: string, p256dh: string, auth: string) {
-  const gerät = ub64(p256dh), geheim = ub64(auth), salt = crypto.getRandomValues(new Uint8Array(16));
+  const geraet = ub64(p256dh), geheim = ub64(auth), salt = crypto.getRandomValues(new Uint8Array(16));
   const eigen = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]) as CryptoKeyPair;
   const eigenRoh = new Uint8Array(await crypto.subtle.exportKey("raw", eigen.publicKey));
-  const gKey = await crypto.subtle.importKey("raw", gerät, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const gKey = await crypto.subtle.importKey("raw", geraet, { name: "ECDH", namedCurve: "P-256" }, false, []);
   const gemeinsam = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: gKey }, eigen.privateKey, 256));
-  const ikm = await hkdf(geheim, gemeinsam, zusammen(te.encode("WebPush: info\0"), gerät, eigenRoh), 32);
+  const ikm = await hkdf(geheim, gemeinsam, zusammen(te.encode("WebPush: info\0"), geraet, eigenRoh), 32);
   const cek = await hkdf(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16), nonce = await hkdf(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
   const aes = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
   const daten = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, aes, zusammen(te.encode(text), new Uint8Array([2]))));

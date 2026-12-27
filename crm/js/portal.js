@@ -30,7 +30,7 @@ export const VERSUCH = {
 const digits = s => String(s || '').replace(/\D/g, '').replace(/^49/, '0');
 const norm = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
-/** nur Mietanfragen – Kapitalanleger-Leads (typ:'lead') liegen in derselben Sammlung, gehören aber nicht in die Inserat-Ordner */
+/** nur Mietanfragen – Kapitalanleger-Leads haben ihre eigene Sammlung 'leads' (anfragen/leads.js) */
 export const alle = () => (db.all('anfragen') || []).filter(a => a.typ !== 'lead');
 // Ordner: je Inserat-Nummer einer. Eine Anfrage kann von Hand in einen anderen Ordner gelegt werden (a.ordner),
 // zwei Ordner lassen sich zusammenlegen (settings.inseratZiel), Namen stehen in settings.inseratNamen.

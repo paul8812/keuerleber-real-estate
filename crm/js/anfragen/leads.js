@@ -1,4 +1,5 @@
-// Kapitalanleger-Leads im Eingang „Anfragen“: Sammlung 'anfragen' mit typ:'lead' (Mietanfragen haben kein typ-Feld).
+// Kapitalanleger-Leads im Eingang „Anfragen“: eigene Sammlung 'leads' (Mietanfragen liegen in 'anfragen').
+// Bewusst getrennt: Geräte, auf denen noch eine ältere CRM-Version offen ist, kennen 'leads' nicht und fassen sie nicht an.
 // Jeder Lead ist mit Kontakt (contactId) und Karte im Board (dealId) verbunden. Der angezeigte Stand denkt mit:
 // Wer anruft, schreibt oder die Karte weiterschiebt, muss hier nichts mehr abhaken.
 import * as db from '../db.js';
@@ -22,7 +23,7 @@ export const ERGEBNIS = {
   absage: { name: 'Kein Interesse', icon: '✕', status: 'absage' },
 };
 export const istLead = a => a?.typ === 'lead';
-export const alle = () => (db.all('anfragen') || []).filter(istLead);
+export const alle = () => db.all('leads') || [];
 const zeit = l => l.eingang || l.importiert || l.created || '';
 /** Karte im Board zu diesem Lead (nach Löschen: eine andere offene Karte des Kontakts) */
 export const karte = l => (l.dealId && db.get('deals', l.dealId)) || (l.contactId && offeneKarte(l.contactId)) || null;
@@ -81,14 +82,14 @@ export const rueckrufAufgaben = cid => db.all('tasks').filter(t => !t.done && t.
 
 /** Ergebnis festhalten. tage = Wiedervorlage bei „nicht erreicht“. Liefert { zurueck, wann } */
 export async function ergebnis(g, art, { tage = 1 } = {}) {
-  const E = ERGEBNIS[art], s = schritt(), jetzt = new Date().toISOString(), l = db.get('anfragen', g.l.id) || g.l, cid = l.contactId || '', wann = art === 'nichtErreicht' ? addDays(today(), tage) : '';
+  const E = ERGEBNIS[art], s = schritt(), jetzt = new Date().toISOString(), l = db.get('leads', g.l.id) || g.l, cid = l.contactId || '', wann = art === 'nichtErreicht' ? addDays(today(), tage) : '';
   const n = (cid && db.get('contacts', cid) && fullName(db.get('contacts', cid))) || l.name || l.email;
   if (cid) await s.save('activities', { id: idFor('lead-versuch', uid()), art: art === 'absage' ? 'notiz' : 'anruf', text: art === 'erreicht' ? '✅ Erreicht' : art === 'absage' ? '✕ Kein Interesse' : '📵 Nicht erreicht', datum: jetzt, contactId: cid, dealId: l.dealId || '' });
   for (const t of cid ? rueckrufAufgaben(cid) : []) await s.save('tasks', { ...t, done: true, doneAt: jetzt });
   if (wann) await s.save('tasks', { id: idFor('lead-wv', l.id + jetzt), titel: `📞 Erneut anrufen: ${n}${l.tel ? ' · ' + l.tel : ''}`, faellig: wann, prio: 'hoch', done: false, auto: 'lead-wv:' + l.id, contactId: cid, dealId: l.dealId || '' });
-  for (const x of [l, ...g.frueher.filter(f => OFFEN.includes(f.status || 'neu')).map(f => db.get('anfragen', f.id) || f)]) {
+  for (const x of [l, ...g.frueher.filter(f => OFFEN.includes(f.status || 'neu')).map(f => db.get('leads', f.id) || f)]) {
     const st = art === 'nichtErreicht' && stand(x) === 'kontaktiert' ? 'kontaktiert' : E.status;
-    await s.save('anfragen', { ...x, status: st, statusAm: jetzt, ...(x === l ? { versuche: [...(l.versuche || []), { zeit: jetzt, art }] } : {}) });
+    await s.save('leads', { ...x, status: st, statusAm: jetzt, ...(x === l ? { versuche: [...(l.versuche || []), { zeit: jetzt, art }] } : {}) });
   }
   const d = karte(l), P = d && PIPELINES[d.board];
   if (art === 'absage' && d && P?.lost && P.stages.indexOf(d.stage) <= 1) await s.save('deals', { ...d, stage: P.lost, stageAt: jetzt, closedAt: today() });   // weiter fortgeschrittene Karten bleiben, die verschiebst du selbst
@@ -97,7 +98,7 @@ export async function ergebnis(g, art, { tage = 1 } = {}) {
 /** Status direkt setzen (Ablegen, wieder öffnen, Termin geplant) */
 export async function setzen(g, status) {
   const s = schritt(), jetzt = new Date().toISOString();
-  for (const x of [g.l, ...g.frueher.filter(f => OFFEN.includes(f.status || 'neu'))]) await s.save('anfragen', { ...(db.get('anfragen', x.id) || x), status, statusAm: jetzt });
+  for (const x of [g.l, ...g.frueher.filter(f => OFFEN.includes(f.status || 'neu'))]) await s.save('leads', { ...(db.get('leads', x.id) || x), status, statusAm: jetzt });
   if (!OFFEN.includes(status) && g.l.contactId) for (const t of rueckrufAufgaben(g.l.contactId)) await s.save('tasks', { ...t, done: true, doneAt: jetzt });
   const d = karte(g.l); if (status === 'termin' && d?.board === 'vertrieb' && d.stage === 'Anfrage' && PIPELINES.vertrieb.stages.includes('Beratungsgespräch')) await s.save('deals', { ...d, stage: 'Beratungsgespräch', stageAt: jetzt });
   return () => s.zurueck();

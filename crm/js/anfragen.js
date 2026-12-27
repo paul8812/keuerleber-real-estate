@@ -1,5 +1,5 @@
 // Website-Anfragen → CRM: Formulare der Website legen eine Zeile in `website_anfragen` ab (lead-sync.js).
-// Hier wird sie abgeholt, mit den Kontakten abgeglichen und als Eintrag unter „Anfragen“ (typ:'lead') angelegt –
+// Hier wird sie abgeholt, mit den Kontakten abgeglichen und als Lead unter „Anfragen“ (Sammlung 'leads') angelegt –
 // verbunden mit Kontakt, Karte im Board, Verlauf und bei Checks/Rückrufen einer Rückruf-Aufgabe für heute.
 import * as db from './db.js';
 import { toast, today, idFor, contactIdFor, fullName } from './util.js';
@@ -17,10 +17,10 @@ const digits = s => String(s || '').replace(/\D/g, '').replace(/^(0049|49)/, '0'
 /** Eine Zeile aus website_anfragen übernehmen. Alle IDs hängen an row.id: zweimal aufgerufen entsteht nichts doppelt. */
 export async function verarbeite(row) {
   const a = lesen(row), eingang = isNaN(Date.parse(row.created_at)) ? new Date().toISOString() : new Date(row.created_at).toISOString(), id = idFor(a.miete ? 'anf-web' : 'lead', row.id);
-  if (db.get('anfragen', id)) return db.get('anfragen', id);                 // schon übernommen
+  const da = db.get('leads', id) || db.get('anfragen', id); if (da) return da;  // schon übernommen
   if (!a.name && !a.email && !a.tel) {                                       // ohne Kontaktdaten: trotzdem zeigen, nichts verschwindet
     if (!a.text && !a.betreff) return null;
-    return db.save('anfragen', { id: idFor('lead', row.id), typ: 'lead', status: 'neu', eingang, importiert: new Date().toISOString(), name: '', email: '', tel: '', formular: a.formular, betreff: a.betreff, nachricht: a.nachricht || a.text, seite: a.seite, kanal: a.kanal, quelle: a.kanal || 'Website', inv: a.inv, extra: a.extra, contactId: '', dealId: '' });
+    return db.save('leads', { id: idFor('lead', row.id), typ: 'lead', status: 'neu', eingang, importiert: new Date().toISOString(), name: '', email: '', tel: '', formular: a.formular, betreff: a.betreff, nachricht: a.nachricht || a.text, seite: a.seite, kanal: a.kanal, quelle: a.kanal || 'Website', inv: a.inv, extra: a.extra, contactId: '', dealId: '' });
   }
   const quelle = a.kanal || 'Website', objekt = a.objekt ? findeObjekt(a.objekt, { eindeutig: true }) : null;
   const notiz = [`Website-Anfrage (${a.betreff || a.formular})`, a.wunsch && `Wunschzeit: ${a.wunsch}`, a.seite && `Seite: ${a.seite}`, a.kanal && `Kam über: ${a.kanal}`, a.text].filter(Boolean).join('\n');
@@ -51,7 +51,7 @@ export async function verarbeite(row) {
     const offen = rueckrufAufgaben(c.id)[0];
     await db.save('tasks', { ...(offen || { id: idFor('wa-task', row.id), auto: p.neu ? 'ni:' + c.id : 'mail:wa:' + row.id }), created: new Date().toISOString(), titel, faellig: today(), prio: 'hoch', done: false, contactId: c.id, ...(dealId ? { dealId } : {}), notiz: [INV.filter(([k]) => a.inv[k]).map(([k, l]) => `${l}: ${a.inv[k]}`).join(' · '), a.nachricht].filter(Boolean).join('\n') || a.text });
   }
-  return db.save('anfragen', { id, typ: 'lead', status: 'neu', eingang, importiert: new Date().toISOString(), name: a.name, email: a.email, tel: a.tel, formular: a.formular, art: a.art, betreff: a.betreff, ergebnis: a.ergebnis, stufe: a.stufe, inv: a.inv, extra: a.extra, wunsch: a.wunsch, objekt: a.objekt, propertyId: objekt?.id || '', nachricht: a.nachricht, seite: a.seite, kanal: a.kanal, quelle, contactId: c.id, dealId, bekannt: !p.neu, abweichend: p.abweichend, doppelt: p.doppelt });
+  return db.save('leads', { id, typ: 'lead', status: 'neu', eingang, importiert: new Date().toISOString(), name: a.name, email: a.email, tel: a.tel, formular: a.formular, art: a.art, betreff: a.betreff, ergebnis: a.ergebnis, stufe: a.stufe, inv: a.inv, extra: a.extra, wunsch: a.wunsch, objekt: a.objekt, propertyId: objekt?.id || '', nachricht: a.nachricht, seite: a.seite, kanal: a.kanal, quelle, contactId: c.id, dealId, bekannt: !p.neu, abweichend: p.abweichend, doppelt: p.doppelt });
 }
 
 // Sicherheitsnetz: Bevor eine Zeile auf dem Server gelöscht wird, liegt sie hier auf dem Gerät – und bleibt es, bis sie
@@ -99,10 +99,10 @@ export async function nachtragen() {
   const ab = new Date(Date.now() - 60 * 864e5).toISOString(), frisch = new Date(Date.now() - 10 * 864e5).toISOString(); let n = 0;
   for (const x of db.all('activities').filter(x => /^wa-notiz-/.test(x.id || '') && (x.datum || '') > ab)) {
     const hash = x.id.slice(9), id = 'lead-' + hash, c = db.get('contacts', x.contactId);
-    if (!c || db.get('anfragen', id) || db.get('anfragen', 'anf-web-' + hash)) continue;
+    if (!c || db.get('leads', id) || db.get('anfragen', 'anf-web-' + hash)) continue;
     const z = String(x.text || '').split('\n'), betreff = (/\((.*)\)\s*$/.exec(z[0]) || [])[1] || '', kopf = /^(🌐 )?Website-Anfrage \(|^(Wunschzeit|Seite|Kam über): /, feld = k => (z.find(l => l.startsWith(k + ': ')) || '').slice(k.length + 2);
     const a = lesen({ betreff, quelle: feld('Seite'), daten: { message: z.filter(l => !kopf.test(l)).join('\n') } }), kanal = kanalAus(feld('Kam über'));
-    await db.save('anfragen', { id, typ: 'lead', status: x.datum > frisch ? 'neu' : 'archiv', eingang: x.datum, importiert: new Date().toISOString(), name: a.name || fullName(c), email: a.email || c.email || '', tel: a.tel || c.mobil || c.tel || '', formular: a.formular, art: a.art, betreff, ergebnis: a.ergebnis, stufe: a.stufe, inv: a.inv, extra: a.extra, wunsch: feld('Wunschzeit'), objekt: a.objekt, nachricht: a.nachricht, seite: feld('Seite'), kanal, quelle: kanal || 'Website', contactId: c.id, dealId: db.get('deals', 'wa-deal-' + hash)?.id || '', bekannt: !db.get('activities', 'wa-neu-' + hash) });
+    await db.save('leads', { id, typ: 'lead', status: x.datum > frisch ? 'neu' : 'archiv', eingang: x.datum, importiert: new Date().toISOString(), name: a.name || fullName(c), email: a.email || c.email || '', tel: a.tel || c.mobil || c.tel || '', formular: a.formular, art: a.art, betreff, ergebnis: a.ergebnis, stufe: a.stufe, inv: a.inv, extra: a.extra, wunsch: feld('Wunschzeit'), objekt: a.objekt, nachricht: a.nachricht, seite: feld('Seite'), kanal, quelle: kanal || 'Website', contactId: c.id, dealId: db.get('deals', 'wa-deal-' + hash)?.id || '', bekannt: !db.get('activities', 'wa-neu-' + hash) });
     n++;
   }
   return n;

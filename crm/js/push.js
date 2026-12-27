@@ -1,8 +1,7 @@
 // Mitteilungen aufs Handy (Web Push): Anmeldung dieses Geräts, Einstellungen und Test.
-// Verschickt wird vom Server (supabase/functions/push, SQL in push-sql.js) – auch wenn das CRM geschlossen ist.
+// Verschickt wird vom Server (supabase/functions/push, Datenbank-Teil in supabase/push.sql) – auch wenn das CRM geschlossen ist.
 import * as db from './db.js';
 import { html, raw, toast, esc, fmtDT } from './util.js';
-import { pushSQL } from './push-sql.js';
 
 export const STANDARD = { termine: true, anfragen: true, mails: true, aufgaben: true, morgens: true, morgensUm: '07:30', ruhe: true, ruheVon: '21:30', ruheBis: '07:00' };
 export const optionen = () => ({ ...STANDARD, ...(db.settings().push || {}) });
@@ -46,7 +45,7 @@ export function karte() {
   const o = optionen(), std = db.settings().erinnerungStandard ?? 30;
   const oben = !db.isCloud() ? html`<p class="muted">Mitteilungen gibt es nur mit der Cloud-Anmeldung.</p>`
     : !st.geladen ? html`<p class="muted">Lade …</p>`
-    : st.fehlt ? html`<p><b>Einmal einrichten:</b> Der Server-Teil fehlt noch.</p><ol class="steps"><li><a class="lnk" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor öffnen</a>, <button type="button" class="btn small" data-psql>SQL kopieren</button>, einfügen, „Run“.</li><li>Edge Function „push“ bereitstellen (Quelltext: supabase/functions/push/index.ts).</li></ol>`
+    : st.fehlt ? html`<p><b>Einmal einrichten:</b> Der Server-Teil fehlt noch.</p><ol class="steps"><li>Edge Function „push“ in Supabase bereitstellen (Quelltext: supabase/functions/push/index.ts).</li><li><a class="lnk" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor öffnen</a>, <button type="button" class="btn small" data-psql>SQL kopieren</button>, einfügen, „Run“.</li></ol>`
     : st.fehler ? html`<p class="bad">${st.fehler}</p>`
     : iOS && !alsApp() ? html`<div class="push-ios"><b>Am iPhone zuerst zum Home-Bildschirm hinzufügen</b><ol class="steps"><li>In Safari unten auf <b>Teilen</b> tippen (Quadrat mit Pfeil)</li><li><b>„Zum Home-Bildschirm“</b> wählen</li><li>Das CRM über das neue Symbol öffnen und hier <b>„Einschalten“</b> tippen</li></ol><small class="muted">Apple erlaubt Mitteilungen nur für Web-Apps auf dem Home-Bildschirm (ab iOS 16.4).</small></div>`
     : !kann() ? html`<p class="muted">Dieser Browser unterstützt keine Mitteilungen. Am iPhone geht es ab iOS 16.4, am Mac mit Safari oder Chrome.</p>`
@@ -69,7 +68,7 @@ export async function einbauen(box, neu = true) {
     q('[data-pan]')?.addEventListener('click', e => tun(e.currentTarget, anmelden, '✓ Eingeschaltet – gleich kommt eine Test-Mitteilung'));
     q('[data-paus]')?.addEventListener('click', e => tun(e.currentTarget, abmelden, 'Auf diesem Gerät ausgeschaltet'));
     q('[data-ptest]')?.addEventListener('click', e => tun(e.currentTarget, () => rpc('push_test'), 'Test ist unterwegs'));
-    q('[data-psql]')?.addEventListener('click', async () => { await navigator.clipboard.writeText(pushSQL()); toast('SQL kopiert'); });
+    q('[data-psql]')?.addEventListener('click', async () => { try { const c = db.cfg(), sql = await (await fetch('../supabase/push.sql')).text(); await navigator.clipboard.writeText(sql.replace('null /*ANON*/', `'${c.key}'`).replaceAll('https://silkguwwkfwoqdfisfky.supabase.co', c.url)); toast('SQL kopiert'); } catch { toast('Konnte nicht kopiert werden', 'err'); } });
     box.querySelectorAll('[data-pweg]').forEach(b => b.onclick = () => tun(b, () => rpc('push_abmelden', { p_id: b.dataset.pweg }), 'Gerät entfernt'));
     const sp = async p => { await db.saveSettings({ ...db.settings(), push: { ...optionen(), ...p } }); toast('Gespeichert'); };
     box.querySelectorAll('[data-po]').forEach(i => i.onchange = () => sp({ [i.dataset.po]: i.checked }));

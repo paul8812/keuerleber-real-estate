@@ -150,7 +150,7 @@ export async function speichern(v) {
       const a = await s.save('anfragen', { id: 'anf-hand-' + key, ...kopf, inseratNr: '', inseratTitel: p?.titel || 'Ohne Inserat', ...(o ? { ordner: o.k } : {}) });
       if (!d.anfrageId) d = await s.save('deals', { ...d, anfrageId: a.id });
       await portal.ausVorgang(d);
-    } else await s.save('anfragen', { id: 'lead-hand-' + key, typ: 'lead', ...kopf, formular: 'Von Hand', kanal: v.quelle || '', inv: v.inv || {}, extra: {}, bekannt: !e.neu });
+    } else await s.save('leads', { id: 'lead-hand-' + key, typ: 'lead', ...kopf, formular: 'Von Hand', kanal: v.quelle || '', inv: v.inv || {}, extra: {}, bekannt: !e.neu });
   }
   toast(e.neu ? `✓ ${fullName(c)} angelegt` : `✓ Anfrage bei ${fullName(c)} gespeichert`, '', { label: 'Öffnen', fn: () => { location.hash = '#/kontakte/' + c.id; } });
   import('./automation.js').then(m => m.run());

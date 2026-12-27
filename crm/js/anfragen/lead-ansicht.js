@@ -24,13 +24,13 @@ export function personHinweis(a) {
     ${a.abweichend?.length ? html`<p class="le-abw">Andere Angaben als beim Kontakt: ${a.abweichend.map(([l, v], i) => html`${i ? ' · ' : ''}${l} <b>${v}</b>`)}</p>` : ''}`;
 }
 export function hinweisBinden(el, neu) {
-  const holen = b => db.get('anfragen', b.closest('[data-doppelt]').dataset.doppelt);
+  const col = id => db.get('leads', id) ? 'leads' : 'anfragen', holen = b => { const id = b.closest('[data-doppelt]').dataset.doppelt; return db.get(col(id), id); };
   el.querySelectorAll('[data-zus]').forEach(b => b.onclick = async () => {
     const a = holen(b); b.disabled = true;
     try { const n = fullName(db.get('contacts', a.doppelt)), zurueck = await zusammenlegen(a.doppelt, a.contactId); haptik('erfolg'); toast(`${n} zusammengelegt`, 'ok', { label: 'Rückgängig', fn: zurueck }); } catch (e) { toast(e.message, 'err'); }
     neu();
   });
-  el.querySelectorAll('[data-getrennt]').forEach(b => b.onclick = async () => { const a = holen(b); await db.save('anfragen', { ...a, doppelt: '' }); toast('Bleibt getrennt', '', { label: 'Rückgängig', fn: () => db.save('anfragen', { ...db.get('anfragen', a.id), doppelt: a.doppelt }) }); neu(); });
+  el.querySelectorAll('[data-getrennt]').forEach(b => b.onclick = async () => { const a = holen(b); const k = col(a.id); await db.save(k, { ...a, doppelt: '' }); toast('Bleibt getrennt', '', { label: 'Rückgängig', fn: () => db.save(k, { ...db.get(k, a.id), doppelt: a.doppelt }) }); neu(); });
 }
 
 function schritt(l, s) {
@@ -88,6 +88,6 @@ export function leadsBinden(el, neu, zeig) {
   an('[data-plan]', g => { const d = L.karte(g.l); naechsterSchritt(kontakt(g.l), d ? { deal: d } : {}); });
   an('[data-next]', (g, b) => { const [art, id] = b.dataset.next.split(/:(.*)/s); art === 'termin' ? eventForm(db.get('events', id)) : taskForm(db.get('tasks', id)); });
   an('[data-lkarte]', (g, b) => dealForm(db.get('deals', b.dataset.lkarte)));
-  an('[data-lkontakt]', g => contactForm(L.kontaktVorlage(g.l), async c => { if (!c) return; const { d } = await L.karteSichern(c.id, { titel: `Anfrage: ${fullName(c)}`, quelle: g.l.quelle }); await db.save('anfragen', { ...db.get('anfragen', g.l.id), contactId: c.id, dealId: d.id }); neu(); }));
+  an('[data-lkontakt]', g => contactForm(L.kontaktVorlage(g.l), async c => { if (!c) return; const { d } = await L.karteSichern(c.id, { titel: `Anfrage: ${fullName(c)}`, quelle: g.l.quelle }); await db.save('leads', { ...db.get('leads', g.l.id), contactId: c.id, dealId: d.id }); neu(); }));
   if (zeig) setTimeout(() => document.querySelector('.le-karte.zeig')?.scrollIntoView({ block: 'center' }), 60);
 }

@@ -106,7 +106,7 @@ export function alleVerweise(cid) {
   for (const [col, g] of TIEF) for (const r of db.all(col) || []) for (const p of g(r)) if (lies(r, p) === cid) out.push({ col, id: r.id, pfad: p });
   return out;
 }
-const NAMEN = { deals: ['Karte', 'Karten'], tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], activities: ['Verlaufseintrag', 'Verlaufseinträge'], mails: ['E-Mail', 'E-Mails'], anfragen: ['Anfrage', 'Anfragen'], properties: ['Objekt', 'Objekte'], rechnungen: ['Rechnung', 'Rechnungen'], links: ['Kundenlink', 'Kundenlinks'], angebote: ['Angebot', 'Angebote'], fahrten: ['Fahrt', 'Fahrten'], exposes: ['Exposé', 'Exposés'], buchungen: ['Buchung', 'Buchungen'], contacts: ['Beziehung', 'Beziehungen'] };
+const NAMEN = { deals: ['Karte', 'Karten'], tasks: ['Aufgabe', 'Aufgaben'], events: ['Termin', 'Termine'], activities: ['Verlaufseintrag', 'Verlaufseinträge'], mails: ['E-Mail', 'E-Mails'], anfragen: ['Anfrage', 'Anfragen'], leads: ['Anfrage', 'Anfragen'], properties: ['Objekt', 'Objekte'], rechnungen: ['Rechnung', 'Rechnungen'], links: ['Kundenlink', 'Kundenlinks'], angebote: ['Angebot', 'Angebote'], fahrten: ['Fahrt', 'Fahrten'], exposes: ['Exposé', 'Exposés'], buchungen: ['Buchung', 'Buchungen'], contacts: ['Beziehung', 'Beziehungen'] };
 export function zaehle(vw) {
   const m = new Map(); for (const v of vw) { if (!m.has(v.col)) m.set(v.col, new Set()); m.get(v.col).add(v.id); }
   return [...m].map(([k, s]) => `${s.size} ${(NAMEN[k] || [k, k])[s.size === 1 ? 0 : 1]}`);
@@ -150,7 +150,7 @@ export async function zusammenfuehren(a, b, felder = {}) {
   const karten = [], umzug = [];
   for (const d of db.all('deals').filter(d => d.contactId === b.id && d.stage === 'Anfrage' && /^wa-deal-/.test(d.id))) {
     const da = db.all('deals').find(x => x.contactId === a.id && x.board === d.board && istOffen(x)); if (!da) continue;
-    for (const col of ['anfragen', 'tasks', 'activities']) for (const r of db.all(col).filter(x => x.dealId === d.id)) { umzug.push({ col, id: r.id, alt: d.id, neu: da.id }); await db.save(col, { ...r, dealId: da.id }); }
+    for (const col of ['anfragen', 'leads', 'tasks', 'activities']) for (const r of db.all(col).filter(x => x.dealId === d.id)) { umzug.push({ col, id: r.id, alt: d.id, neu: da.id }); await db.save(col, { ...r, dealId: da.id }); }
     karten.push(kopie(d)); await db.del('deals', d.id);
   }
   const refs = alleVerweise(b.id), alteB = kopie(b), alteA = kopie(a);
@@ -171,8 +171,8 @@ export async function zusammenfuehren(a, b, felder = {}) {
   for (const v of refs) { if (v.id === b.id || v.id === a.id) continue; const r = db.get(v.col, v.id); if (r) await db.save(v.col, setze(r, v.pfad, a.id)); }
   const pruef = db.all('tasks').filter(t => !t.done && /^du:/.test(t.auto || '') && t.auto.includes(a.id) && t.auto.includes(b.id));
   for (const t of pruef) await db.save('tasks', { ...t, done: true, doneAt: new Date().toISOString() });
-  const frage = db.all('anfragen').filter(x => x.doppelt && [a.id, b.id].includes(x.contactId === b.id ? a.id : x.contactId) && [a.id, b.id].includes(x.doppelt)).map(x => [x.id, x.doppelt]);   // „Gleiche Person?“ ist damit beantwortet
-  for (const [id] of frage) await db.save('anfragen', { ...db.get('anfragen', id), doppelt: '' });
+  const wo = id => db.get('leads', id) ? 'leads' : 'anfragen', frage = [...db.all('leads'), ...db.all('anfragen')].filter(x => x.doppelt && [a.id, b.id].includes(x.contactId === b.id ? a.id : x.contactId) && [a.id, b.id].includes(x.doppelt)).map(x => [x.id, x.doppelt]);   // „Gleiche Person?“ ist damit beantwortet
+  for (const [id] of frage) await db.save(wo(id), { ...db.get(wo(id), id), doppelt: '' });
   const diff = {}; for (const k of new Set([...Object.keys(alteA), ...Object.keys(neu)])) if (k !== 'updated' && !gleich(alteA[k], neu[k])) diff[k] = [alteA[k] ?? null, neu[k] ?? null];
   const weg = Object.entries(alteB).filter(([k, v]) => v && ['string', 'number'].includes(typeof v) && !['id', 'created', 'updated', 'status', 'tags', 'kategorie', 'notiz', 'email2'].includes(k) && v !== neu[k] && ![...(neu.telefone || []), ...(neu.emails || [])].includes(v)).map(([, v]) => v);
   const log = await db.log('system', `Zusammengeführt mit „${fullName(alteB)}“ (${zaehle(refs).join(', ') || 'keine Verknüpfungen'} übernommen)${weg.length ? ' · nicht übernommen: ' + weg.join(' · ') : ''}`, { contactId: a.id, zusammen: { alt: alteB, felder: diff, refs, erledigt: pruef.map(t => t.id), karten, umzug, frage } });
@@ -187,7 +187,7 @@ export async function trennen(logId) {
   for (const v of z.refs) { const r = db.get(v.col, v.id); if (r && v.id !== z.alt.id && lies(r, v.pfad) === l.contactId) await db.save(v.col, setze(r, v.pfad, z.alt.id)); }
   for (const d of z.karten || []) await db.save('deals', kopie(d));
   for (const u of z.umzug || []) { const r = db.get(u.col, u.id); if (r?.dealId === u.neu) await db.save(u.col, { ...r, dealId: u.alt }); }
-  for (const [id, x] of z.frage || []) { const r = db.get('anfragen', id); if (r) await db.save('anfragen', { ...r, doppelt: x }); }
+  for (const [id, x] of z.frage || []) { const k = db.get('leads', id) ? 'leads' : 'anfragen', r = db.get(k, id); if (r) await db.save(k, { ...r, doppelt: x }); }
   for (const id of z.erledigt || []) { const t = db.get('tasks', id); if (t) await db.save('tasks', { ...t, done: false, doneAt: '' }); }
   await db.del('activities', logId);
 }

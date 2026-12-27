@@ -26,7 +26,9 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const alt = await c.match(r) || (r.mode === 'navigate' ? (await c.match('./index.html')) || (await c.match('./')) : null);
-    const netz = fetch(r).then(res => { if (res.ok && res.type === 'basic') c.put(r, res.clone()).catch(() => {}); return res; });
+    // Programmdateien immer beim Server nachfragen (304, wenn unverändert): sonst mischen sich nach einem Update alte und neue Dateien
+    const frisch = r.mode !== 'navigate' && /\.(js|mjs|css)(\?|$)/.test(r.url);
+    const netz = (frisch ? fetch(r, { cache: 'no-cache' }) : fetch(r)).then(res => { if (res.ok && res.type === 'basic') c.put(r, res.clone()).catch(() => {}); return res; });
     if (!alt) return netz;
     // Mit gespeicherter Fassung als Rückfall: Netz bevorzugen, bei Ausfall oder Hängen die gespeicherte nehmen
     e.waitUntil(netz.catch(() => {}));

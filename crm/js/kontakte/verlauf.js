@@ -5,6 +5,7 @@ import { html, toast, today, eur2, iso, idFor } from '../util.js';
 import { wegIcon, wegLabel, vorWann, eintragBearbeiten } from '../kontakt.js';
 import { summen } from '../finanzen.js';
 import { trennen } from './daten.js';
+import { INV } from '../anfragen/person.js';
 
 export const FILTER = [['alles', 'Alles'], ['gespraech', 'Gespräche'], ['notiz', 'Notizen'], ['mail', 'E-Mails'], ['anfrage', 'Anfragen'], ['termin', 'Termine'], ['aufgabe', 'Aufgaben'], ['rechnung', 'Rechnungen'], ['auto', 'Automatisch']];
 const FM = new Intl.DateTimeFormat('de-DE', { month: 'long', year: 'numeric' }), FT = new Intl.DateTimeFormat('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' }), FZ = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
@@ -13,7 +14,9 @@ const sauber = s => String(s || '').replace(/^(⚡|✉️|🏠|🌐)\s*/u, '').t
 export function eintraege(id) {
   const L = [], weg = new Set(), t0 = today();
   for (const m of db.all('mails')) if (m.contactId === id) { const k = String(m.id).replace(/^mail-/, ''); weg.add('mail-act-' + k); L.push({ g: 'mail', ts: m.datum || m.created, ic: '✉️', kopf: m.richtung === 'aus' ? 'E-Mail gesendet' : 'E-Mail erhalten', titel: m.betreff || '(ohne Betreff)', text: m.text, link: ['#/posteingang/' + m.id, 'Im Posteingang'], mail: m }); }
-  for (const a of db.all('anfragen')) if (a.contactId === id) { weg.add(idFor('anf-notiz', a.id)); L.push({ g: 'anfrage', ts: a.eingang || a.created, ic: '✆', kopf: 'Anfrage' + (a.quelle ? ' über ' + a.quelle : ''), titel: a.inseratTitel || a.inseratNr || '', text: a.nachricht, link: ['#/anfragen', 'Zu den Anfragen'] }); }
+  for (const a of db.all('anfragen')) if (a.contactId === id) { weg.add(idFor('anf-notiz', a.id)); L.push({ g: 'anfrage', ts: a.eingang || a.created, ic: '✆', kopf: 'Anfrage' + (a.quelle ? ' über ' + a.quelle : ''), titel: a.inseratTitel || a.inseratNr || '', text: a.nachricht, link: ['#/anfragen/miete', 'Zu den Anfragen'] }); }
+  // Kapitalanleger-Anfrage: zeigt alles, was die Person angegeben hat – die gleichlautende Notiz (wa-notiz-…) entfällt dafür
+  for (const a of db.all('leads')) if (a.contactId === id) { weg.add('wa-notiz-' + a.id.replace(/^lead-/, '')); L.push({ g: 'anfrage', ts: a.eingang || a.created, ic: '✆', kopf: 'Anfrage' + (a.quelle && a.quelle !== 'Manuell' ? ' über ' + a.quelle : ''), titel: [a.formular, a.ergebnis].filter(Boolean).join(' · '), text: [INV.filter(([k]) => a.inv?.[k]).map(([k, l]) => `${l}: ${a.inv[k]}`).join(' · '), a.wunsch && 'Wunschtermin: ' + a.wunsch, a.objekt && 'Objekt: ' + a.objekt, a.nachricht].filter(Boolean).join('\n'), link: ['#/anfragen/' + a.id, 'Zur Anfrage'] }); }
   for (const a of db.all('activities')) if (a.contactId === id && !weg.has(a.id)) {
     const auto = a.art === 'system' || / geplant am \d{4}-\d\d/.test(a.text || '');
     L.push({ g: auto ? 'auto' : a.art === 'email' ? 'mail' : a.art === 'notiz' || !['anruf', 'meeting', 'whatsapp', 'besichtigung'].includes(a.art) ? 'notiz' : 'gespraech', ts: a.datum || a.created, ic: auto ? '⚙️' : wegIcon(a.art), kopf: auto ? 'Automatisch' : wegLabel(a.art), text: sauber(a.text), akt: auto ? '' : a.id, trennen: a.zusammen ? a.id : '' });

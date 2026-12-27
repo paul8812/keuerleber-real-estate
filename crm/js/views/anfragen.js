@@ -132,7 +132,7 @@ const BEREICHE = ['alle', 'lead', 'miete'];
 const b = { bereich: 'alle', filter: 'offen', arg: null, zeig: '' };
 window.addEventListener('hashchange', () => { b.arg = null; });
 function bereichWahl(arg) {
-  if (arg && arg !== b.arg) { b.arg = arg; if (BEREICHE.includes(arg)) b.bereich = arg; else if (L.istLead(db.get('anfragen', arg))) { b.bereich = 'lead'; b.zeig = arg; } }   // Links wie #/anfragen/miete oder #/anfragen/lead-…
+  if (arg && arg !== b.arg) { b.arg = arg; if (BEREICHE.includes(arg)) b.bereich = arg; else if (db.get('leads', arg)) { b.bereich = 'lead'; b.zeig = arg; } }   // Links wie #/anfragen/miete oder #/anfragen/lead-…
 }
 function kopf() {
   const l = L.neuAnzahl(), m = P.mietNeu(), S = [['alle', 'Alle', l + m], ['lead', 'Kapitalanleger', l], ['miete', 'Mietanfragen', m]];
