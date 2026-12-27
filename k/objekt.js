@@ -1,5 +1,6 @@
-// Kundenseite: Unterlagen und Rechnung zu einem Objekt
-import { h, api, setze, meldung, groesse, kopf, kontaktKarte } from './basis.js';
+// Kundenseite: Unterlagen, Beispielrechnung und Reservierungsanfrage zu einem Objekt
+import { h, api, seite, setze, meldung, groesse, kopf, kontaktKarte } from './basis.js';
+import * as R from './rechner.js';
 
 // ---------------------------------------------------------------- Alles auf einmal: ZIP im Browser bauen (unkomprimiert – PDFs und Fotos sind es schon)
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -34,9 +35,9 @@ async function allesLaden(D, knopf) {
 }
 
 // ---------------------------------------------------------------- Unterlagen zum Objekt
-export function objekt(D) {
-  const gruppen = new Map();
-  for (const u of D.unterlagen || []) { const k = u.kategorie || 'Unterlagen'; if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(u); }
+function unterlagenKarte(D, neu) {
+  const gruppen = new Map(), U = D.unterlagen || [];
+  for (const u of U) { const k = u.kategorie || 'Unterlagen'; if (!gruppen.has(k)) gruppen.set(k, []); gruppen.get(k).push(u); }
   const oeffnen = async (u, knopf) => {
     const w = window.open('', '_blank');   // sofort öffnen, sonst blockt der Browser das neue Fenster
     knopf.disabled = true;
@@ -44,12 +45,59 @@ export function objekt(D) {
     catch (e) { if (w) w.close(); knopf.after(meldung(e.message)); }
     knopf.disabled = false;
   };
-  setze(kopf(D, 'Ihre Unterlagen'),
-    h('div.karte', {},
-      h('p.text', {}, D.text || 'hier finden Sie die Unterlagen zu diesem Objekt. Ein Tipp auf eine Datei öffnet sie.'),
-      (D.unterlagen || []).length > 1 ? (() => { const gr = (D.unterlagen || []).reduce((s, u) => s + (u.groesse || 0), 0), b = h('button.btn.haupt.breit', { type: 'button' }, `⬇ Alle ${D.unterlagen.length} Dateien herunterladen${gr ? ' (' + groesse(gr) + ')' : ''}`); b.onclick = () => allesLaden(D, b); return h('div.reihe', {}, b); })() : null,
-      [...gruppen].map(([k, L]) => h('div.gruppe', {}, h('h3', {}, k),
-        L.map(u => { const b = h('button.datei', { type: 'button' }, h('i', {}, (u.name.split('.').pop() || 'PDF').slice(0, 4).toUpperCase()), h('span', {}, u.name.replace(/\.[a-z0-9]{2,5}$/i, ''), h('small', {}, groesse(u.groesse))), h('b', {}, 'Öffnen')); b.onclick = () => oeffnen(u, b); return b; }))),
-      !(D.unterlagen || []).length ? h('p.muted', {}, 'Zu diesem Link sind derzeit keine Unterlagen freigegeben.') : null),
-    kontaktKarte(D));
+  if (neu && !U.length) return null;
+  return h(neu ? 'section.karte' : 'div.karte', { id: 'unterlagen' }, neu ? h('h2', {}, 'Unterlagen') : null,
+    neu ? h('p.muted', {}, 'Ein Tipp auf eine Datei öffnet sie.') : h('p.text', {}, D.text || 'hier finden Sie die Unterlagen zu diesem Objekt. Ein Tipp auf eine Datei öffnet sie.'),
+    U.length > 1 ? (() => { const gr = U.reduce((s, u) => s + (u.groesse || 0), 0), b = h('button.btn.breit' + (neu ? '' : '.haupt'), { type: 'button' }, `⬇ Alle ${U.length} Dateien herunterladen${gr ? ' (' + groesse(gr).replace(' ', '\u00A0') + ')' : ''}`); b.onclick = () => allesLaden(D, b); return h('div.reihe', {}, b); })() : null,
+    [...gruppen].map(([k, L]) => h('div.gruppe', {}, h('h3', {}, k),
+      L.map(u => { const b = h('button.datei', { type: 'button' }, h('i', {}, (u.name.split('.').pop() || 'PDF').slice(0, 4).toUpperCase()), h('span', {}, u.name.replace(/\.[a-z0-9]{2,5}$/i, ''), h('small', {}, groesse(u.groesse))), h('b', {}, 'Öffnen')); b.onclick = () => oeffnen(u, b); return b; }))),
+    !U.length ? h('p.muted', {}, 'Zu diesem Link sind derzeit keine Unterlagen freigegeben.') : null);
+}
+
+// ---------------------------------------------------------------- Beispielrechnung
+function rechnungTeil(o) {
+  const A = R.annahmenVon(o), mitMiete = o.miete > 0;
+  let r = R.rechne(o, A);
+  const gross = h('p.zahl'), was = h('p.was'), kl = h('dl.neben'), wegBox = h('div'), warn = mitMiete ? null : h('p.muted', {}, 'Für diese Wohnung ist noch keine Miete angegeben. Deshalb zeigen wir nur Rate und Eigenkapital.');
+  const D = R.vermoegensteil(() => r);
+  const zeichne = () => {
+    r = R.rechne(o, A); G.zeig(r);
+    if (mitMiete) { gross.textContent = R.eurV(r.nach); gross.dataset.v = r.nach < -.5 ? 'minus' : 'plus'; was.textContent = r.nach < -.5 ? 'So viel zahlen Sie im ersten Jahr jeden Monat dazu.' : 'So viel bleibt im ersten Jahr jeden Monat übrig.'; }
+    else { gross.textContent = R.eur(r.rate); was.textContent = 'Rate im Monat, ohne Miete und Hausgeld.'; }
+    const paar = (l, w, z) => h('div', {}, h('dt', {}, h('span', { 'data-zeile': '' }, l), z ? h('small', {}, z) : null), h('dd', {}, w));
+    kl.replaceChildren(...[paar(R.wort('eigenkapital', 'Benötigtes Eigenkapital'), R.eur(r.ek), `davon ${R.eur(r.nk)} Kaufnebenkosten`), mitMiete ? paar(R.wort('cashflow', 'Monatlich vor Steuern'), R.eurV(r.vor), 'Miete minus Rate und Hausgeld') : null, mitMiete ? paar(r.tax >= 0 ? 'Steuerersparnis' : 'Steuer auf die Miete', R.eur(Math.abs(r.tax)), 'im ersten Jahr') : null, paar(R.wort('annuitaet', 'Rate im Monat'), R.eur(r.rate), 'Beispielannahme')].filter(Boolean));
+    wegBox.replaceChildren(R.rechenweg(r, A, o));
+    D.zeichne();
+  };
+  const G = R.regler(A, () => zeichne(), mitMiete ? [] : ['st']);
+  zeichne();
+  return [h('section.karte.rechnung', { id: 'rechnung' }, h('h2', {}, 'Beispielrechnung'), h('p.muted', {}, 'Stellen Sie die Regler auf Ihre Situation ein.'),
+    h('div.re-g', {}, h('div.ergebnis', {}, h('p.ueber', {}, mitMiete ? 'Monatlich nach Steuern' : 'Rate im Monat'), gross, was, warn), G.el, kl),
+    h('details.auf', {}, h('summary', {}, 'So wird gerechnet'), wegBox), R.hinweis()),
+  h('section.karte', {}, h('h2', {}, 'Wie sich Vermögen aufbauen kann'), h('p', {}, 'Mit jeder Rate wird das Darlehen kleiner. Wie sich der Wert der Wohnung entwickelt, weiß niemand. Darum drei Annahmen zum Vergleichen.'), D.el, h('p.recht', {}, 'Annahmen, keine Prognose. Gerechnet vom Kaufpreis, bei gleicher Miete und gleichem Zins, ohne Verkaufskosten.'))];
+}
+
+// ---------------------------------------------------------------- Seite
+export function objekt(D) {
+  if (!D.rechnung && !D.anfragbar) return setze(kopf(D, 'Ihre Unterlagen'), unterlagenKarte(D, false), kontaktKarte(D));   // reiner Unterlagen-Link wie bisher
+  const o = D.rechnung || {}, p = D.p, M = R.wunschModell(D), name = D.titel || 'Wohnung', mi = R.istMiete(D);
+  document.title = `${name} – ${D.absender?.firma || 'Keuerleber Immobilien'}`; seite.classList.add('weit');
+  const bild = /^data:image\//.test(D.bild || '') ? h('img', { src: D.bild, alt: `Foto: ${name}` }) : null;
+  const fakten = [o.kp ? [mi ? 'Kaltmiete' : 'Kaufpreis', R.eur(o.kp), 'preis'] : null, o.qm ? ['Wohnfläche', R.qm(o.qm)] : null, o.zi ? ['Zimmer', String(o.zi).replace('.', ',')] : null, o.miete ? [o.verm === false ? 'Kaltmiete, angesetzt' : 'Kaltmiete', R.eur(o.miete)] : null, o.e ? ['Etage', o.e] : null, o.bj ? ['Baujahr', o.bj] : null, o.en ? ['Energieklasse', o.en] : null].filter(Boolean);
+  const frage = () => R.frageBlatt(M, [{ propertyId: p, titel: name }]), nU = (D.unterlagen || []).length;
+  const zuUnt = nU ? h('button.leise', { type: 'button', onclick: () => document.getElementById('unterlagen').scrollIntoView({ behavior: 'smooth' }) }, nU === 1 ? 'Zur Unterlage ↓' : `Zu den ${nU} Unterlagen ↓`) : null;
+  const sicher = h('p.klein.muted.nurweit', {}, 'Unverbindlich und kostenlos.');
+  const leiste = D.anfragbar ? h('div.leiste', {}, R.reservierKnopf(M, p, name, '.breit')) : null;
+  if (leiste) { const z = () => { const aus = !!M.hat('reservierung', p) || M.stand(p) === 'vergeben'; leiste.hidden = aus; document.body.classList.toggle('mit-leiste', !aus); }; z(); M.horch(z); }
+  setze(R.vorschauLeiste(),
+    h('section.held' + (bild ? '' : '.ohne'), {}, bild ? h('div.held-b', {}, bild, R.schild(M, p)) : null,
+      h('div.held-t', {}, bild ? null : R.schild(M, p), h('div.held-n', {}, h('div', {}, h('h1', {}, name), D.adresse ? h('p.muted', {}, D.adresse) : null), R.herz(M, p, name)),
+        fakten.length ? h('dl.fakten', {}, fakten.map(([l, w, k]) => h('div' + (k ? '.' + k : ''), {}, h('dt', {}, l), h('dd', {}, w)))) : null,
+        D.anfragbar ? h('div.held-a.nurweit', {}, R.reservierKnopf(M, p, name, '.breit'), sicher) : null, zuUnt)),
+    D.anfragbar ? R.anfrageStand(M, p, name) : null,
+    h('section.gruss', {}, D.name ? h('p', {}, `Guten Tag ${D.name},`) : null, h('p.text', {}, D.text || (o.kp && !mi && o.zeigen !== false ? 'hier finden Sie die Wohnung mit einer Beispielrechnung' + (nU ? ' und allen Unterlagen' : '') + '.' : 'hier finden Sie alles zu dieser Wohnung.')), o.d ? h('p.text.muted', {}, o.d) : null),
+    o.kp > 0 && !mi && o.zeigen !== false ? rechnungTeil(o) : null,
+    unterlagenKarte(D, true),
+    h('section.karte.fragen', {}, h('div', {}, h('h2', {}, 'Noch eine Frage?'), h('p.muted', {}, `${D.absender?.name || 'Wir'} ${D.absender?.name ? 'antwortet' : 'antworten'} Ihnen persönlich.`)), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: frage }, 'Frage stellen'), D.absender?.tel ? h('a.btn', { href: 'tel:' + String(D.absender.tel).replace(/[^\d+]/g, '') }, D.absender.tel) : null)));
+  if (leiste) document.body.append(leiste);
 }

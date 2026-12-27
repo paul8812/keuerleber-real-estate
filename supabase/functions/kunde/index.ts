@@ -69,7 +69,9 @@ async function wuensche(token: string, uid: string): Promise<J[]> {
   const r = await rest("GET", `/rest/v1/records?select=data&user_id=eq.${uid}&collection=eq.wuensche&data->>linkId=eq.${token}&limit=200`) ?? [];
   return r.map((x: J) => x.data);
 }
-const meine = (W: J[]) => W.filter((w) => w.status !== "zurueck").map((w) => ({ art: w.art, p: w.propertyId, zeit: w.created, status: w.art === "reservierung" ? (w.status === "bestaetigt" || w.status === "abgelehnt" ? w.status : "neu") : undefined }));
+/** Bekannte Kontaktdaten nur angedeutet: Der Link kann weitergeleitet werden */
+const bekannt = (L: J) => ({ tel: L.tel ? "•••• " + String(L.tel).replace(/\D/g, "").slice(-3) : "", email: /@/.test(L.email ?? "") ? String(L.email).slice(0, 1) + "•••@" + String(L.email).split("@")[1] : "" });
+const meine = (W: J[]) => W.filter((w) => w.status !== "zurueck").map((w) => ({ art: w.art, p: w.propertyId, zeit: w.created, status: w.art === "reservierung" ? (w.status === "bestaetigt" || w.status === "abgelehnt" ? w.status : "neu") : undefined, warteliste: w.art === "reservierung" ? !!w.warteliste : undefined }));
 async function wunschAnlegen(L: J, token: string, uid: string, w: J) {
   const jetzt = new Date().toISOString(), id = `w-${token.slice(0, 14)}-${w.art}-${w.art === "frage" ? jetzt.replace(/\D/g, "").slice(0, 14) : String(w.propertyId || "").replace(/[^\w]/g, "").slice(0, 24)}`;
   const data = { id, linkId: token, contactId: L.contactId ?? "", name: L.name ?? "", tel: L.tel ?? "", email: L.email ?? "", titel: L.titel ?? "", status: "neu", ...w, created: jetzt, updated: jetzt };
@@ -92,6 +94,10 @@ Deno.serve(async (req) => {
     if (!rows.length) return antwort({ ok: false, fehler: "unbekannt" }, 404);
     const L: J = rows[0].data ?? {}, uid: string = rows[0].user_id;
     if (L.aktiv === false || (L.gueltigBis && String(L.gueltigBis) < heute())) return antwort({ ok: false, fehler: "abgelaufen", absender: L.absender ?? null }, 410);
+    if (L.typ === "finanzierung") {   // nur mit Freigabe im CRM (§ 34i GewO)
+      const s = await rest("GET", `/rest/v1/records?select=an:data->>mappe34i&id=eq.main&collection=eq.settings&user_id=eq.${uid}&limit=1`) ?? [];
+      if (s[0]?.an !== "true") return antwort({ ok: false, fehler: "abgelaufen", absender: L.absender ?? null }, 410);
+    }
     const a = String(b.a ?? "hole"), g = /^[a-z0-9]{4,16}$/.test(String(b.g ?? "")) ? String(b.g) : "";
     const gast: J | null = g && L.gaeste && typeof L.gaeste === "object" ? L.gaeste[g] ?? null : null;
     const kopf = { typ: L.typ, titel: L.titel ?? "", adresse: L.adresse ?? "", bild: L.bild ?? "", absender: L.absender ?? {}, name: gast?.name ?? L.name ?? "", text: L.text ?? "" };
@@ -107,11 +113,11 @@ Deno.serve(async (req) => {
       if (L.typ === "objekt") {
         // deno-lint-ignore no-explicit-any
         return antwort({ ok: true, ...kopf, unterlagen: (Array.isArray(L.unterlagen) ? L.unterlagen : []).map((u: any) => ({ id: u.id, name: u.name, kategorie: u.kategorie ?? "", groesse: u.groesse ?? 0 })),
-          p: L.propertyId ?? "", rechnung: L.rechnung ?? null, anfragbar: L.anfragbar === true, stand: (await verfuegbar(objekteVon(L), uid))[L.propertyId] ?? "", wuensche: meine(await wuensche(token, uid)) });
+          p: L.propertyId ?? "", rechnung: L.rechnung ?? null, anfragbar: L.anfragbar === true, bekannt: bekannt(L), stand: (await verfuegbar(objekteVon(L), uid))[L.propertyId] ?? "", wuensche: meine(await wuensche(token, uid)) });
       }
       if (L.typ === "vergleich") {
         const ids = objekteVon(L);
-        return antwort({ ok: true, ...kopf, objekte: Array.isArray(L.objekte) ? L.objekte : [], annahmen: L.annahmen ?? {}, anfragbar: L.anfragbar === true, stand: await verfuegbar(ids, uid), wuensche: meine(await wuensche(token, uid)) });
+        return antwort({ ok: true, ...kopf, objekte: Array.isArray(L.objekte) ? L.objekte : [], annahmen: L.annahmen ?? {}, anfragbar: L.anfragbar === true, bekannt: bekannt(L), stand: await verfuegbar(ids, uid), wuensche: meine(await wuensche(token, uid)) });
       }
       if (L.typ === "finanzierung") return antwort({ ok: true, ...kopf, objekt: L.objekt ?? null, vorgabe: { name: L.name ?? "", email: L.email ?? "", tel: L.tel ?? "" }, liste: Array.isArray(L.liste) ? L.liste : [], eingereicht: S.eingereicht ?? "", antwort: S.antwort ?? null, dateien: dateiListe(S) });
       if (L.typ === "termin") {
