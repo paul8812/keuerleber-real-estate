@@ -266,6 +266,62 @@ begin
 end $$;
 revoke all on function public.social_push(text, jsonb) from public;
 grant execute on function public.social_push(text, jsonb) to anon, authenticated;`;
+// Social-Media-Planer: Der Helfer auf dem Mac (Reel-Planer) schickt seinen Stand und holt Aufträge ab – geschützt durch einen Zufallswert,
+// der nur diese eine Funktion öffnet. Zugänge zu den Plattformen liegen nur auf dem Mac. Dieses SQL enthält keine Geheimnisse.
+export const PLANER_SQL = `create schema if not exists privat;
+create table if not exists privat.planer (
+  id int primary key default 1 check (id = 1),
+  geheim text not null default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
+  zuletzt timestamptz
+);
+alter table privat.planer enable row level security;
+revoke all on privat.planer from public, anon, authenticated;
+insert into privat.planer (id) values (1) on conflict (id) do nothing;
+
+create or replace function public.planer_abgleich(p_geheim text, p_stand jsonb default null, p_bilder jsonb default null, p_erledigt text[] default '{}')
+returns jsonb language plpgsql security definer set search_path = public, privat as $$
+declare u uuid; g text; erg jsonb;
+begin
+  select geheim into g from privat.planer where id = 1;
+  if g is null or coalesce(p_geheim, '') <> g then raise exception 'nicht erlaubt'; end if;
+  if coalesce(octet_length(p_stand::text), 0) > 2000000 or coalesce(octet_length(p_bilder::text), 0) > 5000000 then raise exception 'Daten zu groß'; end if;
+  select user_id into u from public.records where id = 'main' and collection = 'settings' limit 1;
+  if u is null then raise exception 'CRM nicht eingerichtet'; end if;
+  update privat.planer set zuletzt = now() where id = 1 and (zuletzt is null or zuletzt < now() - interval '30 seconds');
+  if jsonb_typeof(p_stand) = 'object' then
+    insert into public.records (id, collection, data, user_id) values ('social-planer', 'social', p_stand || jsonb_build_object('id', 'social-planer'), u)
+    on conflict (id) do update set data = excluded.data where public.records.user_id = excluded.user_id;
+  end if;
+  if jsonb_typeof(p_bilder) = 'object' then
+    insert into public.records (id, collection, data, user_id) values ('social-planer-bilder', 'social', jsonb_build_object('id', 'social-planer-bilder', 'bilder', p_bilder), u)
+    on conflict (id) do update set data = excluded.data where public.records.user_id = excluded.user_id;
+  end if;
+  delete from public.records where user_id = u and collection = 'social' and id like 'planer-a-%' and id = any(coalesce(p_erledigt, '{}'));
+  select coalesce(jsonb_agg(q.data order by q.data->>'zeit', q.id), '[]'::jsonb) into erg from (
+    select r.id, r.data from public.records r where r.user_id = u and r.collection = 'social' and r.id like 'planer-a-%' and r.data->>'typ' = 'planer-auftrag'
+    order by r.data->>'zeit', r.id limit 50) q;
+  return erg;
+end $$;
+
+create or replace function public.planer_geheim(p_neu boolean default false) returns text language plpgsql security definer set search_path = public, privat as $$
+declare g text;
+begin
+  if auth.uid() is null or not public.mfa_ok() or not exists (select 1 from public.records r where r.user_id = auth.uid() and r.id = 'main') then raise exception 'nicht berechtigt'; end if;
+  if p_neu then update privat.planer set geheim = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '') where id = 1; end if;
+  select geheim into g from privat.planer where id = 1;
+  return g;
+end $$;
+
+create or replace function public.planer_puls() returns timestamptz language plpgsql stable security definer set search_path = public, privat as $$
+begin
+  if auth.uid() is null or not exists (select 1 from public.records r where r.user_id = auth.uid() and r.id = 'main') then raise exception 'nicht berechtigt'; end if;
+  return (select zuletzt from privat.planer where id = 1);
+end $$;
+revoke all on function public.planer_abgleich(text, jsonb, jsonb, text[]), public.planer_geheim(boolean), public.planer_puls() from public, anon;
+grant execute on function public.planer_abgleich(text, jsonb, jsonb, text[]) to anon, authenticated;
+grant execute on function public.planer_geheim(boolean), public.planer_puls() to authenticated;`;
+export async function planerGeheim(neu = false) { if (!sb) throw new Error('Keine Cloud-Datenbank verbunden'); const { data, error } = await sb.rpc('planer_geheim', { p_neu: neu }); if (error) throw error; return data; }
+export async function planerPuls() { const { data, error } = await sb.rpc('planer_puls'); if (error) throw error; return data; }
 // Portal-Anfragen (ohne-makler.net u. a.): Ein geplanter Abruf liest die Anfrage-Mails aus dem Gmail-Postfach und legt sie hier ab.
 // anfragen_push() nimmt nur bekannte Felder an und überschreibt nie eine vorhandene Anfrage (Status/Notizen bleiben erhalten).
 export const PORTAL_SQL = `create schema if not exists privat;

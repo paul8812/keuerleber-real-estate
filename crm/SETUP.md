@@ -117,3 +117,9 @@ Alle Regeln sind unter „Automationen“ einzeln abschaltbar.
 - Server-Teil: `SOCIAL_SQL` in `js/db.js` (bereits eingerichtet). Der Zufallswert in `privat.social` öffnet nur diese eine Funktion.
 - Neue Kanäle (Instagram, Facebook, LinkedIn) einfach in Metricool verbinden – ab dem nächsten Morgen erscheinen sie im Dashboard.
 - Website-Anfragen merken sich die Herkunft (Bio-Link `?utm_source=tiktok` bzw. verweisende Seite, `lead-sync.js`); das CRM setzt daraus die Quelle (TikTok, Instagram …). So zählt der Trichter „Vom Aufruf zur Anfrage“.
+
+### Social-Media-Planer (Menü „Social Media“ → Reiter „Planer“)
+- Die Videos liegen auf dem Mac. Der Helfer **Reel-Planer** (`~/Applications/Reel-Planer`, startet mit dem Mac) liest den Ordner, lädt hoch und schickt seinen Stand über `planer_abgleich()` (Datensätze `social/social-planer`, `social-planer-bilder`). Änderungen aus dem CRM sind Aufträge (`planer-a-…`), die er abholt und löscht.
+- Einmalig: Planer → **Einrichtung**: `PLANER_SQL` ausführen, Helfer starten, Verbindungscode am Mac einfügen, dort die Konten verbinden.
+- Wege: TikTok und Instagram über Zernio (2 Konten gratis), YouTube, Facebook-Seite und LinkedIn-Profil direkt. Alle Zugänge liegen nur auf dem Mac, nie im CRM oder im Repository.
+- LinkedIn kann nicht vorplanen: Der Mac muss zur Uhrzeit an sein. Facebook-Posts übergibt der Helfer frühestens 25 Tage vorher.
