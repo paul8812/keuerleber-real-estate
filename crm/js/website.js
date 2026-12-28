@@ -117,7 +117,7 @@ export function toImmo(p) {
   const bilder = teaser && alle.length > sichtbar ? alle.slice(0, sichtbar) : alle;
   const roh = String(p.ausstattung || ''), trenner = /[;\n]/.test(roh) ? /[;\n]+/ : /,+/;
   const ortZeile = [p.plz, p.ort].filter(Boolean).join(' ');
-  const energie = p.eWert !== '' && p.eWert != null ? { art: p.eArt || '', wert: deNum(p.eWert, 1), klasse: p.eKlasse || '', traeger: p.eTraeger || p.heizung || '', baujahr: String(p.eBaujahr || p.baujahr || ''), gueltig: deDate(p.eGueltig) } : null;
+  const energie = p.eWert !== '' && p.eWert != null ? { art: p.eArt || '', wert: deNum(p.eWert, 1), klasse: p.eKlasse || '', traeger: p.eTraeger || p.heizung || '', baujahr: String(p.eBaujahr || p.baujahr || ''), gueltig: deDate(p.eGueltig), ...(p.energieAusgestellt ? { ausgestellt: deDate(p.energieAusgestellt) } : {}), ...(p.energiePrimaer ? { primaer: deNum(p.energiePrimaer, 1) } : {}) } : null;
   let kalk = null; const kw = kalkWerte(p);
   if (kw) kalk = teaser ? { ...kw, teaser: true } : { kp: String(p.preis), mieteM: deNum(p.kalkMiete), hgNichtUml: deNum(p.kalkHg), afaProz: deNum(p.kalkAfa), gebAnteilProz: deNum(p.kalkGeb), ...kw };
   return {
@@ -190,3 +190,6 @@ export async function publish(onStep = () => {}) {
   const s = db.settings(); await db.saveSettings({ ...s, webLastPublish: ts });
   return { anzahl: list.length };
 }
+
+/** Interne Angaben am Objekt ändern (Warteliste, Mappe …), ohne dass es als „Website geändert“ gilt */
+export const ohneWeb = (p, neu) => ({ ...p, ...neu, ...(p.webLive && !ausstehend(p) ? { webPublished: new Date(Date.now() + 1500).toISOString() } : {}) });

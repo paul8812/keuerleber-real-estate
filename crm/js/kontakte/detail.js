@@ -9,6 +9,8 @@ import { taskRow, bindTasks, completeTask } from '../views/tasks.js';
 import { tempBadge, naechsterSchritt, whatsapp } from '../crmplus.js';
 import { exposeForm } from '../modellrechnung.js';
 import { frischeTag } from '../kontakt.js';
+import { stecker, steckerBinden } from '../stecker.js';
+import { zeigtKontakt } from '../ablauf/karten.js';
 import { feld as satzFeld, binden } from '../satz.js';
 import { zeile, fehlende, oeffnen, sichern, editorOffen } from './felder.js';
 import * as V from './verlauf.js';
@@ -24,7 +26,9 @@ let reiter = 'verlauf', reiterVon = '';
 const KAUF = /Interessent \(Kauf\)|Käufer|Investor/, INV = ['inv_netto', 'inv_brutto', 'inv_ek', 'inv_ziel', 'inv_horizont', 'inv_finanzierung'], SP = ['sp_vermarktung', 'sp_art', 'sp_budgetMax', 'sp_flaecheMin', 'sp_zimmerMin', 'sp_orte'];
 
 function schritt(c, offen, deals) {
+  if (zeigtKontakt(c)) offen = offen.filter(t => !/^Reservierung endet/.test(t.titel || ''));   // steht schon im Ablauf
   const t = offen[0], laeuft = deals.some(boards.istOffen);
+  if (!t && zeigtKontakt(c)) return '';   // der Ablauf darunter zeigt den nächsten Schritt
   if (!t) return laeuft ? html`<div class="kschritt fehlt"><div><span class="kl">Nächster Schritt</span><b>Noch nichts geplant</b></div><div class="kakt"><button type="button" class="btn primary" data-kx-plan>＋ Planen</button></div></div>` : '';
   const late = t.faellig && t.faellig < today();
   return html`<div class="kschritt ${late ? 'late' : ''}"><div class="grow"><span class="kl">Nächster Schritt${offen.length > 1 ? ` · ${offen.length - 1} weitere` : ''}</span><b>${(t.titel || '').replace(/^⚡ /, '')}</b> <span class="${late ? 'warn' : 'muted'}">${t.faellig ? (late ? '· überfällig seit ' : '· ') + fmtDate(t.faellig) : '· ohne Datum'}</span></div>
@@ -41,7 +45,7 @@ function karten(deals) {
 function dokumente(id) {
   const L = [];
   for (const a of db.all('angebote')) if (a.contactId === id) L.push(['◆', 'Angebot' + (a.name ? ' für ' + a.name : ''), `${(a.objs || []).length} Objekte · ${fmtDT(a.updated || a.created)}`, '#/angebote/' + a.id]);
-  for (const l of db.all('links')) if (l.contactId === id || Object.values(l.gaeste || {}).some(g => g.contactId === id)) { const S = db.get('linkstatus', l.id + ':s') || {}; L.push(['🔗', { objekt: 'Unterlagen', termin: 'Terminlink', auskunft: 'Selbstauskunft' }[l.typ] + ': ' + (l.titel || ''), [l.gesendet && 'gesendet ' + fmtDT(l.gesendet), S.aufrufe ? `${S.aufrufe}× geöffnet` : l.typ === 'termin' ? '' : 'noch nicht geöffnet'].filter(Boolean).join(' · '), l.propertyId ? '#/objekte/' + l.propertyId : '#/anfragen']); }
+  for (const l of db.all('links')) if (l.contactId === id || Object.values(l.gaeste || {}).some(g => g.contactId === id)) { const S = db.get('linkstatus', l.id + ':s') || {}; L.push(['🔗', ({ objekt: 'Unterlagen', termin: 'Terminlink', auskunft: 'Selbstauskunft', vergleich: 'Vergleich', finanzierung: 'Finanzierungsmappe' }[l.typ] || 'Link') + ': ' + (l.titel || ''), [l.gesendet && 'gesendet ' + fmtDT(l.gesendet), S.aufrufe ? `${S.aufrufe}× geöffnet` : l.typ === 'termin' ? '' : 'noch nicht geöffnet'].filter(Boolean).join(' · '), l.propertyId ? '#/objekte/' + l.propertyId : '#/anfragen']); }
   for (const r of db.all('rechnungen')) if (r.contactId === id || r.eingabe?.kaeuferId === id) L.push(['€', 'Rechnung ' + (r.nr || ''), [fmtDate(r.datum), r.status].filter(Boolean).join(' · '), '#/finanzen']);
   for (const e of db.all('exposes')) if (e.contactId === id) L.push(['❏', 'Exposé ' + (e.objekt?.ort || ''), fmtDT(e.updated), '#/exposes/' + e.id]);
   return L.length ? html`<section class="card" data-kx-t="mehr"><h2>Unterlagen und Rechnungen</h2><ul class="list">${L.map(([i, t, s, h]) => html`<li><span class="kx-di" aria-hidden="true">${i}</span><div class="grow"><a class="ttl lnk" href="${h}">${t}</a><div class="sub">${s}</div></div></li>`)}</ul></section>` : '';
@@ -69,6 +73,7 @@ export function detail(el, id) {
     ${dop.length ? html`<div class="kx-warn"><span>Vermutlich doppelt: <a class="lnk" href="#/kontakte/${dop[0].c.id}">${fullName(dop[0].c)}</a> (gleiche ${dop[0].grund === 'Telefon' ? 'Nummer' : 'E-Mail'})</span><div class="kx-da"><button type="button" class="btn" data-kx-zus="${dop[0].c.id}">Zusammenführen</button><button type="button" class="btn ghost" data-kx-zwei="${dop[0].c.id}">Zwei Personen</button></div></div>` : ''}
     ${res.map(([p, r]) => { const f = fristText(r); return html`<div class="kx-warn kx-res ${r?.tage < 0 ? 'late' : ''}"><span>${p.status === 'Notartermin' ? 'Notartermin' : 'Reserviert'}: <a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></span><b>${p.status === 'Notartermin' ? [fmtDate(p.notarAm), p.notarZeit].filter(Boolean).join(', ') : p.reserviertBis ? f || 'bis ' + fmtDate(p.reserviertBis) : 'ohne Frist'}</b></div>`; })}
     ${schritt(c, auf, deals)}
+    ${raw(stecker('kontakt', c))}
     <nav class="kx-reiter" role="tablist">${[['verlauf', 'Verlauf'], ['angaben', 'Angaben'], ['mehr', `Verknüpft${nMehr ? ' · ' + nMehr : ''}`]].map(([k, l]) => html`<button type="button" role="tab" data-kx-r="${k}" aria-selected="${k === reiter ? 'true' : 'false'}">${l}</button>`)}</nav>
     <div class="kx-spalten"><div class="kx-links">
       ${karten(deals)}
@@ -92,7 +97,7 @@ export function detail(el, id) {
     </div></div></div>`.s;
 
   const box = el.firstElementChild, neu = () => { if (box.isConnected) detail(el, id); }, verlauf = box.querySelector('[data-kx-verlauf]');
-  bindTasks(el); V.binden(verlauf, id, terminVorschau);
+  steckerBinden('kontakt', el, c); bindTasks(el); V.binden(verlauf, id, terminVorschau);
   // offenes Eingabefeld: ein Klick daneben speichert erst und wirkt danach normal weiter (sonst ginge der Klick beim Neuzeichnen verloren)
   box.addEventListener('mousedown', e => { if (editorOffen() && !e.target.closest('.kx-edit') && !e.target.closest('input,textarea,select')) e.preventDefault(); });
   box.addEventListener('click', async e => {

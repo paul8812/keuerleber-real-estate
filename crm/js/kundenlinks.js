@@ -31,6 +31,7 @@ const gruss = () => { const S = db.settings(); return `\n\nMit freundlichen Grü
 const telNr = t => String(t || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^0/, '49');
 
 export async function anlegen(typ, daten) {
+  if (typ === 'finanzierung' && db.settings().mappe34i !== true) throw new Error('Die Finanzierungsmappe für Kunden ist ausgeschaltet.');   // § 34i GewO
   return db.save('links', { id: neuerSchluessel(), typ, aktiv: true, gesendet: new Date().toISOString(), absender: absender(), gueltigBis: addDays(today(), 60), ...daten });
 }
 export async function deaktivieren(l) { await db.save('links', { ...l, aktiv: false }); }
@@ -87,31 +88,38 @@ export function teilen(l, { gast = '', an = {}, betreff, text, protokoll = {} })
 }
 
 // ---------------------------------------------------------------- Objekt: Exposé + Unterlagen als Link
-export function objektLinkDlg(p) {
+export async function objektLinkDlg(p) {
+  const V = await import('./vergleich.js'), miete = (p.vermarktung || 'Kauf') !== 'Kauf', d = V.kaufDaten(p), kannRechnen = !miete && d.kp > 0;
   const L = U.liste(p.id).filter(u => !u.intern), G = new Map();
   for (const u of L) { const k = u.kategorie || 'Sonstiges'; if (!G.has(k)) G.set(k, []); G.get(k).push(u); }
-  if (!L.length) { toast('Lade zuerst Unterlagen (z. B. dein Exposé) zum Objekt hoch', 'err'); return; }
+  if (!L.length && !kannRechnen) { toast(miete ? 'Lade zuerst Unterlagen (z. B. dein Exposé) zum Objekt hoch' : 'Trag zuerst einen Kaufpreis ein oder lade Unterlagen hoch', 'err'); return; }
   modal('Kundenlink erstellen', html`
     <label class="f full"><span>Für wen?</span><select name="contactId"><option value="">– Kontakt wählen (oder Name unten eintragen) –</option>${contactOpts().map(([id, n]) => html`<option value="${id}">${n}</option>`)}</select></label>
     <label class="f"><span>Name (falls kein Kontakt)</span><input name="name" placeholder="z. B. Herr Weber"></label>
     <label class="f"><span>E-Mail (falls kein Kontakt)</span><input name="email" type="email" placeholder="name@beispiel.de"></label>
-    <div class="f full"><span>Was soll auf der Seite stehen? <small class="muted">(vorausgewählt: dein Exposé)</small> <label class="kl-alle"><input type="checkbox" data-alles> alle ${L.length} Unterlagen</label></span><div class="unt-wahl">${[...G].map(([k, D]) => html`<div class="unt-wk"><label class="unt-wkk"><input type="checkbox" data-alle="${k}"> <b>${k}</b><small>${D.length}</small></label>
-      ${D.map(u => html`<label data-k="${k}"><input type="checkbox" name="u_${u.id}" ${k === 'Exposé' ? raw('checked') : ''}> <span>${u.name}</span></label>`)}</div>`)}</div></div>
-    <label class="f"><span>Link gültig</span><select name="tage"><option value="14">14 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option></select></label>
-    <p class="muted small full">Der Interessent bekommt <b>einen Link</b> zu seiner eigenen Seite mit Bild, Exposé und den gewählten Unterlagen. Dort kann er jede Datei ansehen oder alles auf einmal herunterladen. Du siehst, ob und wann er die Seite geöffnet hat.</p>`, {
+    <div class="full kl-schalter">
+      ${miete ? '' : html`<label><input type="checkbox" name="rechnung" ${kannRechnen ? raw('checked') : raw('disabled')}><span>Beispielrechnung zeigen<small>${!kannRechnen ? 'Erst möglich, wenn ein Kaufpreis eingetragen ist' : d.miete ? 'Mit Reglern für Eigenkapital, Zins, Tilgung und Steuersatz' : 'Ohne Miete zeigt sie nur Rate und Eigenkapital'}</small></span></label>`}
+      <label><input type="checkbox" name="anfragbar" ${miete ? '' : raw('checked')}><span>${miete ? 'Kunde kann sein Interesse anmelden' : 'Kunde kann Reservierung anfragen'}<small>Unverbindlich. Du bestätigst selbst.</small></span></label>
+    </div>
+    ${L.length ? html`<div class="f full"><span>Welche Unterlagen? <small class="muted">(bitte prüfen, was der Kunde sehen soll)</small> <label class="kl-alle"><input type="checkbox" data-alles> alle ${L.length} Unterlagen</label></span><div class="unt-wahl">${[...G].map(([k, D]) => html`<div class="unt-wk"><label class="unt-wkk"><input type="checkbox" data-alle="${k}"> <b>${k}</b><small>${D.length}</small></label>
+      ${D.map(u => html`<label data-k="${k}"><input type="checkbox" name="u_${u.id}" ${k === 'Exposé' ? raw('checked') : ''}> <span>${u.name}</span></label>`)}</div>`)}</div></div>` : html`<p class="muted small full">Noch keine Unterlagen am Objekt. Der Link zeigt dann nur die Wohnung mit der Rechnung.</p>`}
+    <label class="f"><span>Link gültig</span><select name="tage"><option value="14">14 Tage</option><option value="30" selected>30 Tage</option><option value="90">90 Tage</option></select></label>`, {
     wide: true, saveLabel: 'Link erstellen',
     onMount: m => {
       m.querySelectorAll('[data-alle]').forEach(a => a.onchange = () => m.querySelectorAll(`label[data-k="${a.dataset.alle}"] input`).forEach(i => { i.checked = a.checked; }));
-      m.querySelector('[data-alles]').onchange = e => m.querySelectorAll('.unt-wahl input[type=checkbox]').forEach(i => { i.checked = e.target.checked; });
+      m.querySelector('[data-alles]')?.addEventListener('change', e => m.querySelectorAll('.unt-wahl input[type=checkbox]').forEach(i => { i.checked = e.target.checked; }));
     },
     onSave: async v => {
-      const wahl = L.filter(u => v['u_' + u.id]); if (!wahl.length) { toast('Bitte mindestens eine Datei auswählen', 'err'); return false; }
-      const c = v.contactId && db.get('contacts', v.contactId), name = c ? ([c.anrede, c.nachname].filter(Boolean).join(' ') || fullName(c)) : (v.name || '').trim(), email = (c?.email || v.email || '').trim(), tage = Number(v.tage) || 30;
-      const l = await anlegen('objekt', { propertyId: p.id, contactId: c?.id || '', name, email, tel: c?.mobil || c?.tel || '', titel: p.titel || 'Objekt', adresse: objAdresse(p), bild: await bildKlein(p.bildIntern || ''),
+      const wahl = L.filter(u => v['u_' + u.id]); if (wahl.some(u => /mietvertr/i.test(u.kategorie + ' ' + u.name) && !u.geschwaerzt) && !await confirmDlg('Der Mietvertrag ist nicht als geschwärzt markiert. Sind Name und Daten des Mieters unkenntlich?')) return false;
+      const rechnen = kannRechnen && !!v.rechnung; if (!wahl.length && !rechnen) { toast(kannRechnen ? 'Bitte eine Datei auswählen oder die Beispielrechnung einschalten' : 'Bitte mindestens eine Datei auswählen', 'err'); return false; }
+      const c = v.contactId && db.get('contacts', v.contactId), name = c ? ([c.anrede, c.nachname].filter(Boolean).join(' ') || fullName(c)) : (v.name || '').trim(), email = (c?.email || v.email || '').trim(), tel = c?.mobil || c?.tel || '', tage = Number(v.tage) || 30, anfragbar = !!v.anfragbar;
+      const l = await anlegen('objekt', { propertyId: p.id, contactId: c?.id || '', name, email, tel, titel: p.titel || 'Objekt', adresse: objAdresse(p), bild: await V.bildFuerLink(p),
+        ...(rechnen || anfragbar ? { anfragbar, rechnung: V.rechnungFuerLink(p, { rechnen, contact: c || null, tel, email }) } : {}),
         gueltigBis: addDays(today(), tage), unterlagen: wahl.map(u => ({ id: u.id, name: u.name, kategorie: u.kategorie || '', groesse: u.groesse || 0, pfad: u.pfad })) });
-      setTimeout(() => teilen(l, { an: { name, email, tel: l.tel }, betreff: 'Unterlagen: ' + (p.titel || 'Objekt'),
-        text: `Guten Tag${name ? ' ' + name : ''},\n\nwie besprochen finden Sie das Exposé und die Unterlagen zu „${p.titel}“ auf Ihrer persönlichen Seite:\n\n{link}\n\nDer Link ist bis ${fmtDate(l.gueltigBis)} gültig. Bei Fragen melden Sie sich gerne.${gruss()}`,
-        protokoll: { text: `Kundenlink verschickt${email ? ' an ' + email : name ? ' an ' + name : ''}: ${wahl.map(u => u.name).join(', ')}`, contactId: c?.id, propertyId: p.id } }), 250);
+      const was = wahl.length ? (rechnen ? 'die Unterlagen und eine Beispielrechnung' : miete ? 'die Unterlagen' : 'das Exposé und die Unterlagen') : 'eine Beispielrechnung';
+      setTimeout(() => teilen(l, { an: { name, email, tel: l.tel }, betreff: (wahl.length ? 'Unterlagen: ' : 'Beispielrechnung: ') + (p.titel || 'Objekt'),
+        text: `Guten Tag${name ? ' ' + name : ''},\n\nwie besprochen finden Sie ${was} zu „${p.titel}“ auf Ihrer persönlichen Seite:\n\n{link}\n\n${anfragbar ? (miete ? 'Wenn Ihnen die Wohnung gefällt, können Sie dort Ihr Interesse anmelden. Das ist unverbindlich.\n\n' : 'Wenn Ihnen die Wohnung gefällt, können Sie dort eine Reservierung anfragen. Das ist unverbindlich und kostenlos.\n\n') : ''}Der Link ist bis ${fmtDate(l.gueltigBis)} gültig. Bei Fragen melden Sie sich gerne.${gruss()}`,
+        protokoll: { text: `Kundenlink verschickt${email ? ' an ' + email : name ? ' an ' + name : ''}: ${[rechnen ? 'Beispielrechnung' : '', ...wahl.map(u => u.name)].filter(Boolean).join(', ')}`, contactId: c?.id, propertyId: p.id } }), 250);
     },
   });
 }
@@ -121,7 +129,7 @@ export function objektKarte(p) {
   return html`<section class="card kl" id="kl"><h2>Kundenlinks <span class="unt-akt"><button type="button" class="mini" data-kl-neu>🔗 Link erstellen</button></span></h2>
     ${L.length ? html`<ul class="kl-liste">${L.map(l => { const S = stand(l), aus = abgelaufen(l), dl = (S.downloads || []).length; return html`<li class="${aus ? 'aus' : S.aufrufe ? 'offen' : ''}" data-kl="${l.id}">
       <span class="kl-pkt" aria-hidden="true"></span>
-      <div><b>${l.name || l.email || 'ohne Namen'}</b><small class="muted">${fmtDate((l.gesendet || '').slice(0, 10))} · ${(l.unterlagen || []).length} Datei${(l.unterlagen || []).length === 1 ? '' : 'en'}${aus ? ' · abgelaufen' : ` · gültig bis ${fmtDate(l.gueltigBis)}`}</small>
+      <div><b>${l.name || l.email || 'ohne Namen'}</b><small class="muted">${fmtDate((l.gesendet || '').slice(0, 10))} · ${(l.unterlagen || []).length ? `${l.unterlagen.length} Datei${l.unterlagen.length === 1 ? '' : 'en'}` : l.rechnung?.zeigen ? 'Beispielrechnung' : 'ohne Dateien'}${aus ? ' · abgelaufen' : ` · gültig bis ${fmtDate(l.gueltigBis)}`}</small>
         <small class="${S.aufrufe ? 'kl-auf' : 'muted'}">${oeffnungen(l)}${dl ? ` · ${dl} Download${dl === 1 ? '' : 's'}` : ''}</small></div>
       <span class="kl-akt">${aus ? '' : html`<button type="button" class="mini" data-kl-kopie title="Link kopieren">Kopieren</button>`}<button type="button" class="mini" data-kl-weg title="Link entfernen" aria-label="Link entfernen">×</button></span></li>`; })}</ul>`
       : html`<p class="muted small">Schick Interessenten statt Anhängen einen Link zu ihrer eigenen Seite mit Exposé und Unterlagen – du siehst, ob und wann sie geöffnet wurde.</p>`}

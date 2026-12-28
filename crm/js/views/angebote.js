@@ -5,6 +5,7 @@ import * as db from '../db.js';
 import { html, raw, modal, toast, confirmDlg, fmtDate, fullName, uid } from '../util.js';
 import { haptik } from '../haptik.js';
 import * as U from '../unterlagen.js';
+import { BEGRIFFE } from '../begriffe.js';
 
 const z = { id: '', a: null, el: null, bilder: new Map(), sendeT: 0 };
 const num = v => { const n = typeof v === 'number' ? v : parseFloat(String(v ?? '').replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : null; };
@@ -21,9 +22,9 @@ export const vertriebsObjekte = () => db.all('properties').filter(p => (p.vermar
 /** Konditionen eines Objekts: zuerst die fürs Angebot gespeicherten (property.angebot), sonst Kalkulation / Exposé */
 export function objektWerte(p) {
   const ex = p.exposeId ? db.get('exposes', p.exposeId) : null, o = ex?.objekt || {}, A = p.angebot || {};
-  const verm = A.verm ?? (/vermietet/i.test(o.vermietung_status || o.vermietung || '') && !/unvermietet/i.test(o.vermietung_status || o.vermietung || ''));
+  const verm = A.verm ?? (!!p.mieterId || /vermietet/i.test(o.vermietung_status || o.vermietung || '') && !/unvermietet/i.test(o.vermietung_status || o.vermietung || ''));
   const afa = erste(A.afa, p.kalkAfa, o.afa_satz, o.restnutzungsdauer ? 100 / o.restnutzungsdauer : 0) || 2;
-  const text = String(p.beschreibung || '').split(/\n/)[0].trim();
+  const roh = String(p.beschreibung || '').split(/\n/)[0].trim(), text = /provision|courtage|abgabepreis|einkaufspreis|aufschlag|vergütung/i.test(roh) ? '' : roh;   // Internes nie in Angebot oder Link
   return {
     id: p.id, n: p.strasse || p.titel || 'Wohnung', e: etageKurz(A.e || p.etage || o.etage), plzOrt: [p.plz, p.ort].filter(Boolean).join(' '),
     t: A.t || p.titel || '', d: A.d || (text.length > 260 ? text.slice(0, text.lastIndexOf('.', 260) + 1) || text.slice(0, 260) : text) || o.tagline || '',
@@ -71,7 +72,7 @@ async function daten(a, mitBildern = true) {
     objs.push({ ...objektWerte(p), ...Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== 'bilder' && v !== '' && v != null)), im });
   }
   return { id: a.id, stand: a.updated || '', name: a.name || 'Interessent', termin: terminText(a.termin), st: a.st, ek: a.ek, tilg: a.tilg, nk: a.nk, start: a.ansicht === 'paket' && objs.length > 1 ? 'paket' : 0, ort: objs[0]?.plzOrt?.replace(/^\d+\s*/, '') || 'Hof',
-    hinweis: a.hinweis || '', logo: new URL('../../../logo/Wappen_gold.svg', import.meta.url).href, absender: absender(), objs, angepasst: a.aus && Object.keys(a.aus).length ? { aus: a.aus } : null };
+    hinweis: a.hinweis || '', logo: new URL('../../../logo/Wappen_gold.svg', import.meta.url).href, absender: absender(), szen: a.szen, wst: a.wst, jz: a.jz, begriffe: BEGRIFFE, objs, angepasst: a.aus && Object.keys(a.aus).length ? { aus: a.aus } : null };
 }
 let spT = 0, offen = false;
 async function jetztSpeichern() { clearTimeout(spT); if (offen && z.a) { offen = false; z.a = await db.save('angebote', z.a); } }
@@ -90,7 +91,7 @@ async function sende() {
 function ausVorschau(s) {
   if (!z.a || !s) return; const a = z.a;
   if (s.name) a.name = s.name; for (const k of ['st', 'ek', 'tilg', 'nk']) if (Number.isFinite(s[k])) a[k] = s[k];
-  a.aus = s.aus || {};
+  a.aus = s.aus || {}; if (s.szen) { a.szen = s.szen; a.wst = s.wst; a.jz = s.jz; }
   for (const x of s.objs || []) { const o = a.objs.find(y => y.id === x.id); if (o) for (const k of ['kp', 'miete', 'nu', 'zins', 'afa', 'geb']) if (Number.isFinite(x[k])) o[k] = x[k]; }
   speichern(); felderFuellen();
 }

@@ -77,7 +77,7 @@ function drucken(p, o, r) {
   const ort = [p.plz, p.ort].filter(Boolean).join(' '), adr = o.ohneAdresse ? ort : adresse(p);
   const fakten = [['Objektart', p.art], ['Wohnfläche', p.flaeche && num(p.flaeche, 1) + ' m²'], ['Zimmer', p.zimmer], ['Etage', p.etage], ['Baujahr', p.baujahr], ['Badezimmer', p.bad], ['Stellplätze', p.stellplaetze],
     ['Heizung', p.heizung], ['Hausgeld', p.hausgeld && eur(p.hausgeld) + ' / Monat'], ['Kaltmiete (Ist/Soll)', p.kalkMiete && eur2(Number(p.kalkMiete)) + ' / Monat'],
-    ['Energieausweis', [p.eArt, p.eWert && p.eWert + ' kWh/(m²·a)', p.eKlasse && 'Klasse ' + p.eKlasse, p.eTraeger, p.eBaujahr && 'Bj. ' + p.eBaujahr].filter(Boolean).join(', ')]].filter(x => x[1]);
+    ['Energieausweis', [p.eArt, p.eWert && p.eWert + ' kWh/(m²·a)', p.eKlasse && 'Klasse ' + p.eKlasse, p.eTraeger, p.eBaujahr && 'Bj. ' + p.eBaujahr, p.energiePrimaer && 'Primärenergie ' + p.energiePrimaer + ' kWh/(m²·a)', p.energieAusgestellt && 'ausgestellt am ' + p.energieAusgestellt.split('-').reverse().join('.')].filter(Boolean).join(', ')]].filter(x => x[1]);
   const ausst = String(p.ausstattung || '').split(/\n|;/).map(x => x.replace(/^[-•·\s]+/, '').trim()).filter(Boolean);
   const k = r?.kennzahlen, a = r?.annahmen, nk = r?.nebenkosten;
   const w = window.open('', '_blank'); if (!w) { toast('Pop-up blockiert – bitte erlauben', 'err'); return; }

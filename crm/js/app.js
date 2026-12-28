@@ -23,6 +23,10 @@ import * as exposes from './views/expose.js';
 import * as angebote from './views/angebote.js';
 import * as anfragenView from './views/anfragen.js';
 import * as portal from './portal.js';
+import * as wuensche from './views/wuensche.js';
+import { offene as wunschOffen } from './wuensche.js';
+import * as ablaeufe from './views/ablaeufe.js';
+import * as mappen from './views/mappen.js';
 import * as auto from './automation.js';
 import * as anfragen from './anfragen.js';
 import * as mailsort from './mailsort.js';
@@ -40,7 +44,7 @@ import { feld, binden } from './satz.js';
 import { belegeHochladen } from './views/finanzen.js';
 function belegFoto() { const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*,application/pdf'; i.multiple = true; i.onchange = () => { if (i.files.length) { location.hash = '#/finanzen'; setTimeout(() => belegeHochladen(i.files), 300); } }; i.click(); }
 
-const VIEWS = { dashboard, posteingang: inbox, kontakte: contacts, objekte: properties, pipeline, aufgaben: tasks, kalender: calendar, finanzen, vorlagen: templates, automation, rechner: calc, statistik: stats, social, fahrten, exposes, angebote, anfragen: anfragenView, einstellungen: settings };
+const VIEWS = { dashboard, posteingang: inbox, kontakte: contacts, objekte: properties, pipeline, aufgaben: tasks, kalender: calendar, finanzen, vorlagen: templates, automation, rechner: calc, statistik: stats, social, fahrten, exposes, angebote, anfragen: anfragenView, einstellungen: settings, wuensche, ablaeufe, mappen };
 const main = document.getElementById('main');
 
 function route() {
@@ -61,7 +65,7 @@ function route() {
 function navBadges() {
   const t0 = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const faellig = db.all('tasks').filter(t => !t.done && t.faellig && t.faellig <= t0).length;
-  for (const [k, n] of [['posteingang', inbox.newCount()], ['fahrten', fahrten.offenAnzahl()], ['anfragen', anfragenView.neuAnzahl()], ['aufgaben', faellig]]) {
+  for (const [k, n] of [['posteingang', inbox.newCount()], ['fahrten', fahrten.offenAnzahl()], ['anfragen', anfragenView.neuAnzahl()], ['wuensche', wunschOffen().length], ['aufgaben', faellig]]) {
     for (const a of document.querySelectorAll(`#nav a[data-k="${k}"], #tabbar a[data-k="${k}"]`)) {
       let b = a.querySelector('b.nb');
       if (!n) { b && b.remove(); continue; }

@@ -6,6 +6,7 @@ import { PIPELINES, sl } from '../consts.js';
 import * as F from '../finanzen.js';
 import * as KI from '../ki.js';
 import { esc } from '../util.js';
+import { kontaktFeld } from '../auswahl.js';
 
 let tab = 'uebersicht', jahrSel = today().slice(0, 4), artSel = '';
 const MN = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
@@ -101,6 +102,7 @@ export function rechnungDetail(re) {
       ${re.propertyId ? html`<div class="kv"><span>Objekt</span><b>${pLink(re.propertyId)}</b></div>` : ''}
       <div class="kv"><span>Datum / fällig</span><b>${fmtDate(re.datum)} · ${fmtDate(re.faellig)}</b></div>
       <div class="kv"><span>Status</span><b>${reStatus(re)}${re.bezahltAm ? ' am ' + fmtDate(re.bezahltAm) : ''}</b></div>
+      ${re.typ === 'vertrieb' && re.dealId && db.get('deals', re.dealId) ? anteilZeile(db.get('deals', re.dealId)) : ''}
       <div class="kv"><span>Netto / USt</span><b>${eur2(s.netto)} / ${eur2(s.ust)}</b></div><div class="kv strong"><span>Rechnungsbetrag</span><b>${eur2(s.brutto)}</b></div>
       <p class="note">${(re.positionen || []).map(p => p.text).join('\n\n')}</p></div>
     <div class="full actions wrap"><button type="button" class="btn primary" data-a="pdf">⎙ PDF / Drucken</button>
@@ -118,6 +120,7 @@ export function rechnungDetail(re) {
     unpaid: async () => { if (await confirmDlg('Zahlung zurücknehmen und Einnahme löschen?')) { await db.save('rechnungen', { ...re, status: 'offen', bezahltAm: '' }); if (db.get('buchungen', 'b-' + re.id)) await db.del('buchungen', 'b-' + re.id); close(); } },
   };
   el.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => act[b.dataset.a]()));
+  el.querySelector('[data-anteil]')?.addEventListener('click', e => { close(); anteilForm(db.get('deals', e.currentTarget.dataset.anteil)); });
 }
 
 // ---------- Einnahme / Ausgabe ----------
@@ -206,6 +209,37 @@ export function belegeHochladen(files) {
   (async () => { const q = [...rows]; await Promise.all([0, 1, 2].map(async () => { while (q.length) await one(q.shift()); })); })();
 }
 
+// ---------- Anteil für Partner / Tippgeber (nur intern) ----------
+const anteilPlus = d => html`<button type="button" class="pa-plus" data-anteil="${d.id}">＋ Anteil</button>`;
+const anteilWer = d => fullName(db.get('contacts', d.anteil?.contactId)) || 'Partner';
+const anteilZeile = d => { const x = F.anteil(d); return x ? html`<div class="kv"><span>Anteil ${anteilWer(d)}</span><b>${eur2(x.betrag)} ${x.bezahlt ? 'bezahlt' : 'offen'}, bleibt dir ${eur2(x.bleibt)} <button type="button" class="mini" data-anteil="${d.id}">Ändern</button></b></div>` : html`<div class="right">${anteilPlus(d)}</div>`; };
+/** Karte nur, wenn es Anteile gibt: offene zuerst, bezahlte des gewählten Jahres */
+function anteilKarte() {
+  const L = db.all('deals').map(d => ({ d, x: F.anteil(d) })).filter(({ d, x }) => x && (!x.bezahlt || (d.anteil.bezahltAm || '').startsWith(jahrSel))).sort((a, b) => a.x.bezahlt - b.x.bezahlt || (b.d.closedAt || '').localeCompare(a.d.closedAt || '')); if (!L.length) return '';
+  const offen = L.filter(o => !o.x.bezahlt).reduce((s, o) => s + o.x.betrag, 0);
+  return html`<section class="card"><h2>Partner-Anteile <span class="muted small">${offen ? eur(offen) + ' offen' : 'alles bezahlt'}</span></h2><ul class="pa-l">${L.map(({ d, x }) => html`<li><div class="grow"><button type="button" data-anteil="${d.id}"><b>${anteilWer(d)}</b><small>${d.titel}</small></button></div>
+    <div class="z"><b>${eur2(x.betrag)}</b><small>bleibt dir ${eur2(x.bleibt)}</small></div><button type="button" class="pa-st ${x.bezahlt ? 'an' : ''}" data-anteil-st="${d.id}">${x.bezahlt ? '✓ bezahlt' : 'Als bezahlt'}</button></li>`)}</ul></section>`;
+}
+async function anteilStatus(d) {
+  const alt = d.anteil, zu = alt.status !== 'bezahlt'; await db.save('deals', { ...d, anteil: { ...alt, status: zu ? 'bezahlt' : 'offen', bezahltAm: zu ? today() : '' } });
+  toast(zu ? `Anteil für ${anteilWer(d)} bezahlt` : 'Anteil wieder offen', '', { label: 'Rückgängig', fn: () => db.save('deals', { ...db.get('deals', d.id), anteil: alt }) });
+}
+export function anteilForm(d) {
+  const a = d.anteil || { art: 'prozent', wert: '', status: 'offen' }, basis = F.verkaufsBasis(d), lies = v => { const t = String(v || '').replace(/[€%\s]/g, ''); return Number(t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t); };
+  modal('Anteil für Partner oder Tippgeber', html`<p class="full muted">${d.titel}</p>${kontaktFeld('contactId', 'Anteil für', a.contactId, { cls: 'full', kategorie: 'Partner / Dienstleister' })}
+    <label class="f"><span>Anteil</span><input name="wert" inputmode="decimal" autocomplete="off" value="${a.wert ? String(a.wert).replace('.', ',') : ''}" placeholder="z. B. 10"></label>${sel('art', 'in', [['prozent', '% deiner Vergütung'], ['betrag', '€ netto']], a.art)}
+    <div class="full pa-er"><span>bleibt dir von ${eur2(basis)}</span><b data-bleibt></b></div>${sel('status', 'Status', [['offen', 'offen'], ['bezahlt', 'bezahlt']], a.status, { cls: 'full' })}
+    <p class="full muted small">Nur für dich sichtbar. Für die Buchhaltung erfasst du die Rechnung des Partners als Ausgabe.</p>`, {
+    onMount: el => { const f = el.querySelector('form'), upd = () => { const x = F.anteil(d, { art: f.elements.art.value, wert: lies(f.elements.wert.value) }); el.querySelector('[data-bleibt]').textContent = eur2(x ? x.bleibt : basis); }; f.addEventListener('input', upd); f.addEventListener('change', upd); upd(); },
+    onSave: async v => {
+      const wert = lies(v.wert); if (!v.contactId) { toast('Bitte wählen, wer den Anteil bekommt', 'err'); return false; }
+      const x = wert > 0 && F.anteil(d, { art: v.art, wert }); if (!x || x.bleibt < 0) { toast(x ? 'Der Anteil ist höher als deine Vergütung' : 'Bitte den Anteil als Zahl eintragen', 'err'); return false; }
+      await db.save('deals', { ...db.get('deals', d.id), anteil: { contactId: v.contactId, art: v.art, wert, status: v.status, bezahltAm: v.status === 'bezahlt' ? a.bezahltAm || today() : '' } }); toast(`Anteil gespeichert, dir bleiben ${eur2(x.bleibt)}`);
+    },
+    danger: d.anteil ? { label: 'Entfernen', confirm: 'Anteil entfernen?', fn: async () => { await db.save('deals', { ...db.get('deals', d.id), anteil: null }); } } : null,
+  });
+}
+
 // ---------- Ansicht ----------
 function jahre() {
   const ys = new Set([today().slice(0, 4)]);
@@ -232,8 +266,9 @@ function uebersicht() {
       <section class="card" style="grid-column:1/-1"><h2>Monate ${jahrSel} <span class="muted small">netto · <i class="lg ein"></i> Einnahmen <i class="lg aus"></i> Ausgaben</span></h2>
         <div class="months">${J.monate.map((m, i) => html`<div class="mo" title="${MN[i]}: Einnahmen ${eur(m.ein)}, Ausgaben ${eur(m.aus)}"><div class="mb"><i class="ein" style="height:${m.ein / max * 100}%"></i><i class="aus" style="height:${m.aus / max * 100}%"></i></div><span>${MN[i]}</span><b class="${m.ein - m.aus < 0 ? 'bad' : ''}">${m.ein || m.aus ? eur(m.ein - m.aus) : ''}</b></div>`)}</div></section>
       <section class="card"><h2>Ausgaben nach Kategorie</h2>${J.fahrtenbuch ? html`<p class="muted small">🚗 Privatauto: Statt der Kfz-Belege (${eur(J.fahrtenbuch.kfzBelege)}) zählen die Fahrtkosten lt. <a class="lnk" href="#/fahrten/kosten">Fahrtenbuch</a> (${eur(J.fahrtenbuch.absetzbar)}).</p>` : ''}${kat.length ? html`<div class="bars">${kat.map(([k, v]) => html`<div class="bar"><span class="bl">${k}</span><div class="bt"><i style="width:${v / kmax * 100}%;background:var(--gold)"></i></div><b>${eur(v)}</b></div>`)}</div>` : empty('Noch keine Ausgaben', '„+ Ausgabe“ oben rechts')}</section>
-      <section class="card"><h2>Rechnung fällig</h2>${zuSchreiben.length ? html`<ul class="list">${zuSchreiben.map(d => html`<li data-redeal="${d.id}"><span class="ic">€</span><div class="grow"><div class="ttl">${d.titel}</div><div class="sub">${sl(d.stage, d.board)}${d.contactId ? html` · ${cLink(d.contactId)}` : ''}</div></div><button class="mini">Rechnung</button></li>`)}</ul>` : html`<p class="muted">Alle abgeschlossenen Vorgänge sind abgerechnet.</p>`}
+      <section class="card"><h2>Rechnung fällig</h2>${zuSchreiben.length ? html`<ul class="list">${zuSchreiben.map(d => html`<li data-redeal="${d.id}"><span class="ic">€</span><div class="grow"><div class="ttl">${d.titel}</div><div class="sub">${sl(d.stage, d.board)}${d.contactId ? html` · ${cLink(d.contactId)}` : ''}</div></div>${d.anteil ? '' : anteilPlus(d)}<button class="mini">Rechnung</button></li>`)}</ul>` : html`<p class="muted">Alle abgeschlossenen Vorgänge sind abgerechnet.</p>`}
         ${ueber.length ? html`<h3>Überfällig</h3><ul class="list">${ueber.map(r => html`<li data-re="${r.id}"><b class="when">${fmtDate(r.faellig)}</b><div class="grow"><div class="ttl">${r.nr} · ${(r.empfaenger || '').split('\n')[0]}</div><div class="sub">${eur2(F.summen(r).brutto)}</div></div></li>`)}</ul>` : ''}</section>
+      ${anteilKarte()}
     </div>`;
 }
 
@@ -271,6 +306,8 @@ export function render(el) {
   el.querySelector('[data-jahr]').onchange = e => { jahrSel = e.target.value; render(el); };
   el.querySelectorAll('[data-neu]').forEach(b => b.onclick = () => b.dataset.neu === 'rechnung' ? rechnungForm() : buchungForm({ art: b.dataset.neu }));
   el.querySelectorAll('[data-re]').forEach(r => r.onclick = e => { if (!e.target.closest('a')) rechnungDetail(db.get('rechnungen', r.dataset.re)); });
+  el.querySelectorAll('[data-anteil]').forEach(b => b.onclick = e => { e.stopPropagation(); anteilForm(db.get('deals', b.dataset.anteil)); });
+  el.querySelectorAll('[data-anteil-st]').forEach(b => b.onclick = () => anteilStatus(db.get('deals', b.dataset.anteilSt)));
   el.querySelectorAll('[data-redeal]').forEach(r => r.onclick = e => { if (!e.target.closest('a')) { const d = db.get('deals', r.dataset.redeal), p = db.get('properties', d.propertyId); rechnungForm({ dealId: d.id, typ: 'vertrieb', leistungsdatum: d.closedAt || today(), contactId: p?.eigentuemerId, kaeuferId: d.contactId, propertyId: d.propertyId, betrag: Number(d.verguetung) || Number(p?.verguetung) || F.standardVerguetung() }); } });
   el.querySelectorAll('[data-b]').forEach(r => r.onclick = e => { if (!e.target.closest('a')) { const b = db.get('buchungen', r.dataset.b); b.rechnungId ? rechnungDetail(db.get('rechnungen', b.rechnungId)) : buchungForm(b); } });
   el.querySelectorAll('[data-art]').forEach(b => b.onclick = () => { artSel = b.dataset.art; render(el); });

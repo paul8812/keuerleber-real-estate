@@ -1,0 +1,20 @@
+/* Vergleich senden + Schalter im Kundenlink-Dialog */
+.vgl-t{color:var(--mut);margin-bottom:8px}
+.vgl-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.vgl-o{position:relative;display:flex;flex-direction:column;gap:2px;padding:0 0 10px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer;overflow:hidden;min-width:0}
+.vgl-o>b,.vgl-o>small,.vgl-o>em{padding:0 11px}.vgl-o>b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.vgl-o>small{font-size:13px;color:var(--mut)}
+.vgl-o>em{font-style:normal;font-size:12.5px;color:var(--ok)}.vgl-o>em.warn{color:var(--warn)}.vgl-o>em.grau{color:var(--mut)}
+.vgl-b{display:grid;place-items:center;aspect-ratio:16/10;margin-bottom:7px;background:#0e0e0f;color:var(--gold);overflow:hidden}.vgl-b img{width:100%;height:100%;object-fit:cover}.vgl-b i{font-style:normal;font-size:26px;opacity:.6}
+.vgl-o[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.vgl-o[aria-pressed=true]::after{content:'✓';position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--gold);color:#16120a;display:grid;place-items:center;font-weight:700}
+.vgl-o:disabled{opacity:.45;cursor:default}
+.vgl-ann summary{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;cursor:pointer;color:var(--gold);font-weight:500}.vgl-ann summary span{color:var(--mut);font-size:13px;font-weight:400}
+.vgl-felder{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 8px}
+.vgl-karte{padding:12px 16px}.vgl-k{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500}.vgl-k .btn{min-height:44px}
+.vgl-karte .kl-liste{margin-top:6px}.vgl-karte .mini{min-height:36px;min-width:36px}
+.vgl-w{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.vgl-w em{font-style:normal;font-size:12.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--txt)}.vgl-w em.an{background:var(--gold);border-color:var(--gold);color:#16120a;font-weight:600}
+.kl-schalter{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kl-schalter label{display:flex;gap:11px;align-items:flex-start;min-height:44px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);cursor:pointer}
+.kl-schalter input{flex:none;margin-top:1px}.kl-schalter small{display:block;font-size:12.5px;margin-top:1px}
+.kl-schalter label:has(input:disabled){opacity:.55;cursor:default}
+@media (max-width:700px){.vgl-wahl{grid-template-columns:1fr 1fr}.vgl-felder{grid-template-columns:1fr 1fr}.kl-schalter{grid-template-columns:1fr}.vgl-karte .mini{min-height:44px;min-width:44px}}

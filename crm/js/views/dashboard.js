@@ -1,7 +1,7 @@
 import * as db from '../db.js';
 import { html, today, addDays, fmtDate, fmtDateShort, eur, daysBetween, fullName } from '../util.js';
 import { PIPELINES, DEFAULT_PROB, sl } from '../consts.js';
-import { cLink, pLink, empty, timeline, matchesForProperty, lastContact, dealProvision, avatar } from '../ui.js';
+import { cLink, pLink, empty, timeline, lastContact, dealProvision, avatar } from '../ui.js';
 import { taskRow, bindTasks } from './tasks.js';
 import { schnellerfassung } from '../schnellerfassung.js';
 import { fokusKarte, bindFokus } from '../crmplus.js';
@@ -17,6 +17,7 @@ import { istUeberfaellig } from '../finanzen.js';
 import { offene as fahrtenOffen } from '../fahrtenbuch.js';
 import { assistent as ueberfaelligAssistent } from '../ueberfaellig.js';
 import { starten as morgenStarten } from '../morgen.js';
+import { stecker, steckerBinden } from '../stecker.js';
 import { schlange, durchgehen } from '../pflege.js';
 
 /** Was heute ansteht: vier große Kacheln (Anfragen, Termine, Aufgaben, Pipeline) + kleine Zähler für den Rest */
@@ -82,7 +83,6 @@ export function render(el) {
     if (p.status === 'Aktiv' && !p.preis) expiring.push({ p, txt: 'Aktiv ohne Preis' });
   });
   const bdays = contacts.filter(c => c.geburtstag).map(c => { const [, m, d] = c.geburtstag.split('-'); let n = `${year}-${m}-${d}`; if (n < t0) n = `${+year + 1}-${m}-${d}`; return { c, n }; }).filter(x => x.n <= addDays(t0, 14)).sort((a, b) => a.n.localeCompare(b.n));
-  const matches = props.filter(p => p.status === 'Aktiv').flatMap(p => matchesForProperty(p).slice(0, 2).map(x => ({ p, ...x }))).slice(0, 6);
   const hour = new Date().getHours(), greet = hour < 11 ? 'Guten Morgen' : hour < 18 ? 'Guten Tag' : 'Guten Abend';
   const kpi = (v, l, href, cls = '') => html`<a class="kpi ${cls}" href="${href}"><b>${v}</b><span>${l}</span></a>`;
   const ueber = tasks.filter(t => t.faellig < t0).length, neu = db.all('tasks').filter(t => !t.done && /^ni:/.test(t.auto || '')).length, termHeute = events.filter(e => e.datum === t0).length;
@@ -90,7 +90,6 @@ export function render(el) {
     termHeute ? `${termHeute} ${termHeute === 1 ? 'Termin' : 'Termine'} heute` : events.length ? `nächster Termin ${fmtDateShort(events[0].datum)}${events[0].start ? ' um ' + events[0].start : ''}` : 'keine Termine diese Woche',
     neu ? `${neu} neue ${neu === 1 ? 'Anfrage wartet' : 'Anfragen warten'}` : ''].filter(Boolean).join(', ') + '.';
   const SEK = [
-    ['Neue Objekt-Treffer', matches.length, () => html`<ul class="list">${matches.map(x => html`<li><b class="when">${x.m.score}%</b><div class="grow"><div class="ttl">${cLink(x.c.id)} ↔ ${pLink(x.p.id)}</div><div class="sub">passt: ${x.m.hits.join(', ')}</div></div></li>`)}</ul>`],
     ['Achtung bei Objekten', expiring.length, () => html`<ul class="list">${expiring.slice(0, 8).map(x => html`<li><span class="ic">⚠️</span><div class="grow"><div class="ttl">${pLink(x.p.id)}</div><div class="sub">${x.txt}</div></div></li>`)}</ul>`],
     ['Geburtstage (14 Tage)', bdays.length, () => html`<ul class="list">${bdays.map(x => html`<li><span class="ic">🎂</span><div class="grow"><div class="ttl">${cLink(x.c.id)}</div><div class="sub">${fmtDate(x.n)}</div></div></li>`)}</ul>`],
   ];
@@ -159,7 +158,7 @@ export function render(el) {
     </div>
     <h2 class="dsec">Im Blick</h2>
     <div class="cols dashcols">
-      ${heuteKarte()}${nachfassen.length ? nachfassenKarte(nachfassen) : ''}
+      ${raw(stecker('uebersicht'))}${heuteKarte()}${nachfassen.length ? nachfassenKarte(nachfassen) : ''}
       ${voll.map(([t, , f]) => html`<section class="card"><h2>${t}</h2>${f()}</section>`)}
       ${acts.length ? html`<section class="card dzuletzt"><h2>Zuletzt passiert</h2>${timeline(acts, { showRefs: true })}</section>` : ''}
     </div>
@@ -170,6 +169,8 @@ export function render(el) {
   el.querySelectorAll('[data-ev]').forEach(li => li.onclick = e => { if (!e.target.closest('a')) terminVorschau(li.dataset.ev); });
   const q = { anfrage: () => schnellerfassung(), contact: () => contactForm({}, c => location.hash = '#/kontakte/' + c.id), property: () => propertyForm({}, p => location.hash = '#/objekte/' + p.id), task: () => taskForm(), event: () => eventForm(), note: () => activityForm() };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = q[b.dataset.q]);
+  steckerBinden('uebersicht', el);
+  const haengt = el.querySelector('.ab-ueb'), ziel = [...el.querySelectorAll('.wu-oben')].pop() || el.querySelector('.hero'); if (haengt && ziel) ziel.after(haengt);   // Dringendes nach oben
   el.querySelector('[data-pflege]')?.addEventListener('click', durchgehen);
   el.querySelector('[data-morgen]').onclick = () => morgenStarten();
   if (location.hash.startsWith('#/morgen')) { history.replaceState(null, '', '#/dashboard'); morgenStarten({ sofort: false }); }

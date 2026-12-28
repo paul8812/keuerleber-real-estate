@@ -185,7 +185,7 @@ export function renderExpose(p, s, basis) {
 
   // Energie & Lage + Kontakt
   const en = [['Art des Ausweises', e.art], ['Endenergie' + (/verbrauch/i.test(e.art || '') ? 'verbrauch' : 'bedarf'), e.kennwert],
-    ['Energieeffizienzklasse', e.klasse], ['Wesentlicher Energieträger', e.traeger], ['Baujahr laut Ausweis', e.baujahr], ['Gültig bis', e.gueltig_bis]]
+    ['Energieeffizienzklasse', e.klasse], ['Wesentlicher Energieträger', e.traeger], ['Baujahr laut Ausweis', e.baujahr], ['Primärenergiebedarf', e.primaer], ['Ausgestellt am', e.ausgestellt], ['Gültig bis', e.gueltig_bis]]
     .filter(r => r[1]);
   const anhang = !!imgs[b.energieausweis_bild];
   if (anhang) en.push(['Vollständiger Ausweis', 'siehe Anhang']);
