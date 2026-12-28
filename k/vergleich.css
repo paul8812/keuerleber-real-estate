@@ -12,8 +12,8 @@ main.weit{max-width:1060px}
 .held h1{margin:0 0 4px;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
 .schild{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 10px;border-radius:99px;font-size:14px;font-weight:500;background:rgba(10,10,10,.82);color:#fff}
 .schild::before{content:'';width:9px;height:9px;border-radius:50%;background:var(--ok)}
-.schild[data-s=reserviert]::before{background:#e0a84a}.schild[data-s=vergeben]::before{background:#8d887f}.schild[data-s=mein]{background:var(--gold);color:#16120a}.schild[data-s=mein]::before{background:#16120a}
-.held-b .schild{position:absolute;left:16px;bottom:14px}.held.ohne .schild{background:var(--panel2);margin-bottom:12px}
+.schild[data-s=reserviert]::before{background:#e0a84a}.schild[data-s=vergeben]::before,.schild[data-s=gekauft]::before{background:#8d887f}.schild[data-s=mein]{background:var(--gold);color:#16120a}.schild[data-s=mein]::before{background:#16120a}
+.held-b .schild{position:absolute;left:16px;bottom:14px}.held.ohne .schild{background:var(--panel2);margin-bottom:12px}.held.ohne .schild[data-s=mein]{background:var(--gold)}
 .herz{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--line);background:var(--panel2);cursor:pointer;transition:border-color .15s,transform .1s}
 .herz:hover{border-color:var(--gold)}.herz:active{transform:scale(.92)}
 .herz svg{width:24px;height:24px;fill:none;stroke:var(--gl);stroke-width:1.8;stroke-linejoin:round}.herz[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
@@ -23,7 +23,7 @@ main.weit{max-width:1060px}
 .gruss{margin-top:20px}.gruss .text{margin-top:4px;max-width:66ch}
 /* Fachwort + Erklärung */
 .wort{display:inline;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:help;text-decoration:underline dotted rgba(226,200,143,.75);text-underline-offset:4px;position:relative}
-.wort::after{content:'';position:absolute;inset:-11px -6px}
+.wort::after{content:'';position:absolute;inset:-4px -6px}
 .wort[aria-expanded=true]{color:var(--gl)}
 .erkl{margin:4px 0 10px!important;padding:11px 14px!important;border-radius:10px;background:rgba(201,169,110,.12);font-size:15px;line-height:1.5;display:block!important;border:0!important;color:var(--tx)}.erkl b{font-weight:600;color:var(--gl)}
 /* Rechnung */

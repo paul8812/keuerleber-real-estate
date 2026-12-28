@@ -1,5 +1,6 @@
 // Kundenwünsche: Reservierungsanfragen, Fragen, Mappen und Merker von der Kundenseite – dazu Fristen, Warteliste und Suchkunden.
 // Hier wird nur angezeigt und auf Tipp gehandelt: keine Aufgaben, kein Versand von selbst.
+import { ohneWeb } from './website.js';
 import * as db from './db.js';
 import { html, raw, modal, toast, today, addDays, fmtDate, fullName, eur } from './util.js';
 import { cLink, empty } from './ui.js';
@@ -160,6 +161,7 @@ const AKT = {
     if (!await aktuell(w)) return; const p = P(w.propertyId); if (!p || vorbei(p) || V.reservierung(p)) return toast('Die Wohnung ist nicht mehr frei', 'err');
     const M = V.merker(), contactId = await WL.kontaktFuer(M, w, p); if (w.contactId !== contactId) await M.save('wuensche', { ...W(w.id), contactId });
     await V.reservieren(P(p.id), { contactId, bis: addDays(today(), WL.FRIST), M }); haptik('erfolg');
+    if (db.get('links', w.linkId)) setTimeout(() => { const neu = W(w.id); if (neu?.status === 'bestaetigt') AKT.bescheid({ w: neu }); }, 350);   // gleich den Bescheid an den Kunden vorschlagen, senden musst du selbst
   },
   async warte({ w }) { if (await aktuell(w)) { await WL.aufnehmen(P(w.propertyId), W(w.id)); haptik('erfolg'); } },
   passt: ({ w }) => setze(w, { status: 'bestaetigt', bestaetigtAm: jetzt() }, 'Erledigt'),
@@ -174,13 +176,13 @@ const AKT = {
   bescheid({ w }) {
     const l = db.get('links', w.linkId), p = P(w.propertyId), S = db.settings(), ja = w.status === 'bestaetigt', t = titel(w);
     KL.teilen(l, { an: { name: name(w), email: email(w), tel: tel(w) }, betreff: (ja ? 'Reserviert: ' : 'Ihre Anfrage: ') + t,
-      text: `${anrede(w)},\n\n${ja ? `die Wohnung ${t} ist${p?.reserviertBis ? ' bis ' + fmtDate(p.reserviertBis) : ''} für Sie reserviert. Ihre Unterlagen finden Sie weiterhin hier:` : `leider kann ich Ihnen die Wohnung ${t} nicht reservieren. Gern suche ich mit Ihnen nach einer anderen. Ihre Seite bleibt erreichbar:`}\n\n{link}\n\nMit freundlichen Grüßen\n${[S.inhaber, S.firma].filter(Boolean).join('\n')}`,
+      text: `${anrede(w)},\n\n${ja ? `die Wohnung ${t} ist${p?.reserviertBis ? ' bis ' + fmtDate(p.reserviertBis) : ''} für Sie reserviert. Ihre persönliche Seite finden Sie weiterhin hier:` : `leider kann ich Ihnen die Wohnung ${t} nicht reservieren. Gern suche ich mit Ihnen nach einer anderen. Ihre Seite bleibt erreichbar:`}\n\n{link}\n\nMit freundlichen Grüßen\n${[S.inhaber, S.firma].filter(Boolean).join('\n')}`,
       protokoll: { text: ja ? `Reservierung mitgeteilt: ${t}` : `Absage mitgeteilt: ${t}`, contactId: WL.person(w)?.id, propertyId: p?.id } });
   },
   async platz({ p }) { if (await aktuell(null, p.id)) { await WL.fuerPlatz(p); haptik('erfolg'); } },
   lang: ({ p }) => V.verlaengern(p),
   los: ({ w, p }) => w ? V.aufloesen(p) : V.aufloesenDlg(p),
-  async freiweg({ p }) { const M = V.merker(); await M.save('properties', { ...p, freiWeg: true }); M.toast('Ausgeblendet'); },
+  async freiweg({ p }) { const M = V.merker(); await M.save('properties', ohneWeb(p, { freiWeg: true })); M.toast('Ausgeblendet'); },
   dazu: ({ p }) => WL.aufWartelisteDlg(p),
   hoch: ({ p, b }) => WL.hoch(p, Number(b.dataset.i)),
   raus: ({ p, b }) => WL.entfernen(p, Number(b.dataset.i)),

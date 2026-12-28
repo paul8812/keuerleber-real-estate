@@ -10,6 +10,7 @@ import { tempBadge, naechsterSchritt, whatsapp } from '../crmplus.js';
 import { exposeForm } from '../modellrechnung.js';
 import { frischeTag } from '../kontakt.js';
 import { stecker, steckerBinden } from '../stecker.js';
+import { zeigtKontakt } from '../ablauf/karten.js';
 import { feld as satzFeld, binden } from '../satz.js';
 import { zeile, fehlende, oeffnen, sichern, editorOffen } from './felder.js';
 import * as V from './verlauf.js';
@@ -25,7 +26,9 @@ let reiter = 'verlauf', reiterVon = '';
 const KAUF = /Interessent \(Kauf\)|Käufer|Investor/, INV = ['inv_netto', 'inv_brutto', 'inv_ek', 'inv_ziel', 'inv_horizont', 'inv_finanzierung'], SP = ['sp_vermarktung', 'sp_art', 'sp_budgetMax', 'sp_flaecheMin', 'sp_zimmerMin', 'sp_orte'];
 
 function schritt(c, offen, deals) {
+  if (zeigtKontakt(c)) offen = offen.filter(t => !/^Reservierung endet/.test(t.titel || ''));   // steht schon im Ablauf
   const t = offen[0], laeuft = deals.some(boards.istOffen);
+  if (!t && zeigtKontakt(c)) return '';   // der Ablauf darunter zeigt den nächsten Schritt
   if (!t) return laeuft ? html`<div class="kschritt fehlt"><div><span class="kl">Nächster Schritt</span><b>Noch nichts geplant</b></div><div class="kakt"><button type="button" class="btn primary" data-kx-plan>＋ Planen</button></div></div>` : '';
   const late = t.faellig && t.faellig < today();
   return html`<div class="kschritt ${late ? 'late' : ''}"><div class="grow"><span class="kl">Nächster Schritt${offen.length > 1 ? ` · ${offen.length - 1} weitere` : ''}</span><b>${(t.titel || '').replace(/^⚡ /, '')}</b> <span class="${late ? 'warn' : 'muted'}">${t.faellig ? (late ? '· überfällig seit ' : '· ') + fmtDate(t.faellig) : '· ohne Datum'}</span></div>

@@ -29,7 +29,7 @@ export function entwurf(t) {
   let c = t.contactId ? db.get('contacts', t.contactId) : null, name = '', datum = '', zeit = '', betreff = '', text = '';
   if (key.startsWith('ni:') || /:Anfrage$/.test(key)) name = 'Exposé & Kurzkalkulation an Anleger';
   else if (/:Beratungsgespräch$/.test(key)) name = 'Einladung Beratungsgespräch';
-  else if (/:(Besichtigung|Finanzierung \/ Prüfung)$/.test(key)) name = 'Finanzierungsunterlagen anfordern';
+  else if (/:(Besichtigung|Finanzierung \/ Prüfung)$/.test(key)) name = 'Nachfassen nach Besichtigung';
   else if (/:Reservierung$/.test(key)) { name = 'Reservierung an Verkäufer melden'; const v = p?.eigentuemerId && db.get('contacts', p.eigentuemerId); if (v) c = v; }
   else if (key.startsWith('tb:')) { name = 'Terminbestätigung'; const e = db.get('events', key.slice(3)); datum = e?.datum || ''; zeit = e?.start || ''; betreff = e ? `Terminbestätigung ${fmtDate(e.datum)}${e.start ? ', ' + e.start + ' Uhr' : ''}` : ''; }
   else if (key.startsWith('bf:')) name = 'Nachfassen nach Besichtigung';

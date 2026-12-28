@@ -190,3 +190,6 @@ export async function publish(onStep = () => {}) {
   const s = db.settings(); await db.saveSettings({ ...s, webLastPublish: ts });
   return { anzahl: list.length };
 }
+
+/** Interne Angaben am Objekt ändern (Warteliste, Mappe …), ohne dass es als „Website geändert“ gilt */
+export const ohneWeb = (p, neu) => ({ ...p, ...neu, ...(p.webLive && !ausstehend(p) ? { webPublished: new Date(Date.now() + 1500).toISOString() } : {}) });

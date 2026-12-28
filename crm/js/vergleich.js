@@ -19,7 +19,7 @@ const anrede = c => c ? [c.anrede, c.nachname].filter(Boolean).join(' ') || full
 /** Eckdaten einer Wohnung für Käufer (Whitelist) */
 export function kaufDaten(p) {
   const w = objektWerte(p);
-  return { kp: w.kp, miete: w.miete, nu: w.nu, hg: w.hg, zins: w.zins, afa: w.afa, geb: w.geb, gut: !!w.gut, qm: w.qm, zi: w.zi, bj: String(w.bj || ''), e: w.e || '', verm: !!w.verm, stat: w.miete || w.verm ? w.stat || '' : '', en: w.en || '', pl: (w.pl || []).slice(0, 5), d: /provision|courtage/i.test(w.d || '') ? '' : w.d || '' };
+  return { kp: w.kp, miete: w.miete, nu: w.nu, hg: w.hg, zins: w.zins, afa: w.afa, geb: w.geb, gut: !!w.gut, qm: w.qm, zi: w.zi, bj: String(w.bj || ''), e: w.e || '', verm: !!w.verm, stat: w.miete || w.verm ? w.stat || '' : '', en: w.en || '', pl: (w.pl || []).slice(0, 5), d: /provision|courtage|abgabepreis|einkaufspreis|aufschlag|vergütung/i.test(w.d || '') ? '' : w.d || '' };
 }
 /** Annahmen für den Kunden: aus seinem Investor-Profil geschätzt, sonst deine Angebots-Standardwerte. kp = teuerste Wohnung */
 export function annahmenFuer(c, kp, zins) {

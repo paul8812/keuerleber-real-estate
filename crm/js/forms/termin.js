@@ -1,4 +1,5 @@
 // Termin- und Aufgaben-Dialog: oben ein Satz in normaler Sprache, darunter alles zum Antippen.
+import { istOffen } from '../boards.js';
 import * as db from '../db.js';
 import { html, raw, inp, area, sel, chk, modal, toast, today, addDays, fmtDate, fullName } from '../util.js';
 import { PRIOS, WIEDERHOLUNG } from '../consts.js';
@@ -104,8 +105,10 @@ export function eventForm(vorgabe = {}, done) {
         if (alt.danach && !isNew && v.datum >= today() && v.datum !== alt.datum) { rec0.danach = ''; rec0.ergebnis = ''; }
         const vorher = isNew ? null : { ...alt }, rec = await db.save('events', rec0); let akt = null;
         if (isNew && v.contactId) akt = await db.log(rec.art === 'Besichtigung' ? 'besichtigung' : 'meeting', `${st.art} geplant am ${fmtDate(v.datum)}${v.start ? ' ' + v.start : ''}`, { contactId: v.contactId, propertyId: v.propertyId });
+        const V = isNew && v.contactId && v.propertyId && rec.art === 'Besichtigung' ? db.all('deals').filter(d => d.contactId === v.contactId && ['vertrieb', 'miete'].includes(d.board) && !d.propertyId && istOffen(d)) : [], leer = V.length === 1 && !db.all('deals').some(d => d.contactId === v.contactId && d.propertyId === v.propertyId) ? V[0] : null;
+        if (leer) await db.save('deals', { ...leer, propertyId: v.propertyId });   // Wohnung am Vorgang ergänzen
         toast(`${isNew ? 'Termin eingetragen' : 'Termin gespeichert'}: ${tagKurz(rec.datum)}${rec.start ? ', ' + rec.start : ''}`, '', { label: 'Rückgängig', fn: async () => {
-          if (isNew) { await db.del('events', rec.id); if (akt) await db.del('activities', akt.id); } else { const j = db.get('events', rec.id) || rec; await db.save('events', { ...j, ...vorher, googleId: j.googleId, googleSynced: j.googleSynced }); }
+          if (isNew) { if (leer) await db.save('deals', { ...db.get('deals', leer.id), propertyId: '' }); await db.del('events', rec.id); if (akt) await db.del('activities', akt.id); } else { const j = db.get('events', rec.id) || rec; await db.save('events', { ...j, ...vorher, googleId: j.googleId, googleSynced: j.googleSynced }); }
         } });
         done && done(rec);
       },

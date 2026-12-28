@@ -22,9 +22,9 @@ export const vertriebsObjekte = () => db.all('properties').filter(p => (p.vermar
 /** Konditionen eines Objekts: zuerst die fürs Angebot gespeicherten (property.angebot), sonst Kalkulation / Exposé */
 export function objektWerte(p) {
   const ex = p.exposeId ? db.get('exposes', p.exposeId) : null, o = ex?.objekt || {}, A = p.angebot || {};
-  const verm = A.verm ?? (/vermietet/i.test(o.vermietung_status || o.vermietung || '') && !/unvermietet/i.test(o.vermietung_status || o.vermietung || ''));
+  const verm = A.verm ?? (!!p.mieterId || /vermietet/i.test(o.vermietung_status || o.vermietung || '') && !/unvermietet/i.test(o.vermietung_status || o.vermietung || ''));
   const afa = erste(A.afa, p.kalkAfa, o.afa_satz, o.restnutzungsdauer ? 100 / o.restnutzungsdauer : 0) || 2;
-  const text = String(p.beschreibung || '').split(/\n/)[0].trim();
+  const roh = String(p.beschreibung || '').split(/\n/)[0].trim(), text = /provision|courtage|abgabepreis|einkaufspreis|aufschlag|vergütung/i.test(roh) ? '' : roh;   // Internes nie in Angebot oder Link
   return {
     id: p.id, n: p.strasse || p.titel || 'Wohnung', e: etageKurz(A.e || p.etage || o.etage), plzOrt: [p.plz, p.ort].filter(Boolean).join(' '),
     t: A.t || p.titel || '', d: A.d || (text.length > 260 ? text.slice(0, text.lastIndexOf('.', 260) + 1) || text.slice(0, 260) : text) || o.tagline || '',

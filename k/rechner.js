@@ -89,7 +89,7 @@ const kurzEur = v => (v < 0 ? '−' : '') + (Math.abs(v) >= 1000 ? (Math.abs(v) 
 const FARBE = ['#5b8def', '#c4923a', '#35a07a'];
 export function vermoegensteil(holeR, { eigen = 2.5 } = {}) {
   const Z = { jahre: 20, eigen, aktiv: 1, punkt: null };
-  const saetze = () => [0, 1.5, Z.eigen], NAME = ['Vorsichtig', 'Mittel', 'Eigene Annahme'];
+  const saetze = () => [0, 1.5, Z.eigen], NAME = ['Gleichbleibend', 'Leichter Anstieg', 'Eigene Annahme'];
   const flaeche = h('div.dia'), karten = h('div.sz', { role: 'group', 'aria-label': 'Annahme zur Wertentwicklung' }), satz = h('div.bilanz'), tab = h('div.tab-rahmen'), tip = h('div.tip', { hidden: true });
   const svg = s('svg', { tabindex: '0', role: 'img' }); flaeche.append(svg, tip);
   const zeit = h('div.seg', { role: 'group', 'aria-label': 'Zeitraum' }, [10, 20, 30].map(n => { const b = h('button', { type: 'button', 'data-j': n }, n + ' Jahre'); b.onclick = () => { Z.jahre = n; Z.punkt = null; zeichne(); }; return b; }));
@@ -141,19 +141,23 @@ export function hausgeldText(o) {
   if (!nu) return (hg ? `Hausgeld gesamt ${eur(hg, 2)}. ` : '') + 'Der nicht umlagefähige Teil ist noch nicht angegeben und deshalb nicht abgezogen.';
   return '';
 }
+/** Üblicher Satz ohne Gutachten: vor 1925 gebaut 2,5 %, ab 2023 3 %, sonst 2 % (§ 7 Abs. 4 EStG) */
+export const regelAfa = o => { const bj = parseInt(o.bj) || 0; return bj && bj < 1925 ? 2.5 : bj >= 2023 ? 3 : 2; };
 export function rechenweg(r, A, o) {
   const z = (l, w, kl = '') => h('li' + kl, { 'data-zeile': '' }, h('span', {}, l), h('b', {}, w));
   const J = r.afa > 0 ? Math.round(100 / r.afa) : 50, hgt = hausgeldText(o);
   return h('div.weg', {},
     h('div', {}, h('h3', {}, 'Am Anfang'), h('ul', {}, z('Kaufpreis', eur(r.kp)), z([wort('nebenkosten', 'Kaufnebenkosten'), ` ${pzK(A.nk)}`], eurV(r.nk)), z('Darlehen', eur(-r.darl)), z('Ihr Eigenkapital', eur(r.ek), '.su'))),
-    r.miete ? h('div', {}, h('h3', {}, 'Auf Ihrem Konto, pro Monat'), h('ul', {}, z([wort('kaltmiete', 'Kaltmiete'), o.verm === false ? ' (angesetzt)' : null], eurV(r.miete, 2)), z([wort('annuitaet', 'Rate'), ', Beispielannahme'], eur(-r.rate, 2)), z(wort('hausgeldNu', 'Hausgeld, nicht umlagefähig'), r.nu ? eur(-r.nu, 2) : 'nicht angegeben'), z(wort('cashflow', 'Vor Steuern'), eurV(r.vor, 2), '.zw'), z(r.tax >= 0 ? 'Steuerersparnis' : 'Steuer', eurV(r.tax / 12, 2)), z('Nach Steuern', eurV(r.nach, 2), '.su')), hgt ? h('p.klein.muted', {}, hgt) : null) : null,
-    r.miete ? h('div', {}, h('h3', {}, 'Für das Finanzamt, erstes Jahr'), h('ul', {}, z('Mieteinnahmen', eurV(r.mietJ)), z('Zinsen', eur(-r.zinsJ)), z('Hausgeld, nicht umlagefähig', r.nuJ ? eur(-r.nuJ) : 'nicht angegeben'), z([wort('afa', 'Abschreibung'), ` ${pz(r.afa)} auf ${pz(r.geb, 0)} `, wort('gebaeudeanteil', 'Gebäudeanteil')], eur(-r.afaE)), z('Ergebnis fürs Finanzamt', eurV(r.erg), '.zw'), z(`${r.tax >= 0 ? 'Steuerersparnis' : 'Steuer'} bei ${pz(A.st, 0)}`, eurV(r.tax), '.su')),
-      r.afa > 2.01 ? h('p.klein.muted', {}, `Gerechnet mit ${J} Jahren Restnutzungsdauer. Dafür braucht es ein Gutachten${o.gut ? ', das vorliegt' : ' (in Vorbereitung)'}. Ob das Finanzamt es anerkennt, klärt Ihr Steuerberater.`) : null) : null);
+    r.miete ? h('div', {}, h('h3', {}, 'Auf Ihrem Konto, pro Monat'), h('ul', {}, z([wort('kaltmiete', 'Kaltmiete'), o.verm === false ? ' (angesetzt)' : null], eurV(r.miete, 2)), z([wort('annuitaet', 'Rate'), ', Beispielannahme'], eur(-r.rate, 2)), z(wort('hausgeldNu', 'Hausgeld, nicht umlagefähig'), r.nu ? eur(-r.nu, 2) : 'nicht angegeben'), z(wort('cashflow', 'Vor Steuern'), eurV(r.vor, 2), '.zw'), z('Steuerwirkung im Beispiel', eurV(r.tax / 12, 2)), z('Nach Steuern', eurV(r.nach, 2), '.su')), hgt ? h('p.klein.muted', {}, hgt) : null) : null,
+    r.miete ? h('div', {}, h('h3', {}, 'Für das Finanzamt, erstes Jahr'), h('ul', {}, z('Mieteinnahmen', eurV(r.mietJ)), z('Zinsen', eur(-r.zinsJ)), z('Hausgeld, nicht umlagefähig', r.nuJ ? eur(-r.nuJ) : 'nicht angegeben'), z([wort('afa', 'Abschreibung'), ` ${pz(r.afa)} auf ${pz(r.geb, 0)} `, wort('gebaeudeanteil', 'Gebäudeanteil')], eur(-r.afaE)), z('Ergebnis fürs Finanzamt', eurV(r.erg), '.zw'), z(`Steuerwirkung im Beispiel bei ${pz(A.st, 0)}`, eurV(r.tax), '.su')),
+      r.afa > regelAfa(o) + .01 ? h('p.klein.muted', {}, `Gerechnet mit ${J} Jahren Restnutzungsdauer. Dafür braucht es ein Gutachten${o.gut ? ', das vorliegt' : ', das noch nicht vorliegt'}. Ob das Finanzamt es anerkennt, klärt Ihr Steuerberater.`) : null) : null);
 }
-export const hinweis = (mehr = '') => h('p.recht', {}, 'Beispielrechnung, keine Zusage und keine Prognose. Sie ersetzt keine Steuer-, Anlage- oder Finanzierungsberatung. Zins und Rate sind angenommen und kein Kreditangebot. Die Miete ist nicht garantiert. Kosten, Steuern und Preise können sich ändern. ' + mehr);
+export const hinweis = (mehr = '') => h('p.recht', {}, 'Beispielrechnung, keine Zusage und keine Prognose. Sie ersetzt keine Steuer-, Anlage- oder Finanzierungsberatung. Zins und Rate sind angenommen und kein Kreditangebot. Die Miete ist nicht garantiert. Hausgeld ist vereinfacht ganz abgezogen, die enthaltene Rücklage wirkt steuerlich meist erst später. Kosten, Steuern und Preise können sich ändern. ' + mehr);
 
 // ---------------------------------------------------------------- Anfragen: Merken, Reservieren, Frage
-export const STAND = { frei: 'Verfügbar', reserviert: 'Gerade reserviert', vergeben: 'Nicht mehr verfügbar' };
+export const STAND = { frei: 'Verfügbar', reserviert: 'Gerade reserviert', vergeben: 'Nicht mehr verfügbar', mein: 'Für Sie reserviert', gekauft: 'Abgeschlossen' };
+/** Für diesen Kunden reserviert (bestätigte Anfrage oder am Telefon reserviert) */
+export const istMein = (M, p) => M.stand(p) === 'mein' || (M.stand(p) !== 'vergeben' && M.stand(p) !== 'gekauft' && M.hat('reservierung', p)?.status === 'bestaetigt');
 export function toast(t) {
   let k = document.querySelector('.hinw'); if (!k) { k = h('div.hinw', { role: 'status' }); document.body.append(k); }
   k.textContent = t; k.classList.add('da'); clearTimeout(k._t); k._t = setTimeout(() => k.classList.remove('da'), 3200);
@@ -183,7 +187,7 @@ export function herz(M, p, name) {
   b.setAttribute('aria-label', `${name} merken`); const z = () => b.setAttribute('aria-pressed', String(!!M.hat('merken', p))); z(); M.horch(z); return b;
 }
 export function schild(M, p) {
-  const e = h('span.schild'), z = () => { const st = M.stand(p), best = M.hat('reservierung', p)?.status === 'bestaetigt'; e.hidden = !st; e.dataset.s = best ? 'mein' : st; e.textContent = best ? 'Für Sie reserviert' : STAND[st] || ''; }; z(); M.horch(z); return e;
+  const e = h('span.schild'), z = () => { const st = M.stand(p), best = istMein(M, p); e.hidden = !st; e.dataset.s = best ? 'mein' : st; e.textContent = best ? 'Für Sie reserviert' : STAND[st] || ''; }; z(); M.horch(z); return e;
 }
 function blatt(titel) {
   const zu = h('button.zu', { type: 'button', 'aria-label': 'Schließen' }, '×'), kopf = h('h2', {}, titel), innen = h('div.blatt-i'), d = h('dialog.blatt', { 'aria-label': titel }, h('div.blatt-k', {}, kopf, zu), innen);
@@ -225,8 +229,8 @@ export function frageBlatt(M, objekte) {
 }
 export function reservierKnopf(M, p, name, kl = '') {
   const b = h('button.btn' + kl, { type: 'button' });
-  const z = () => { const st = M.stand(p), w = M.hat('reservierung', p); b.disabled = !!w || st === 'vergeben'; b.classList.toggle('haupt', !w && st !== 'vergeben');
-    b.textContent = w ? (w.status === 'bestaetigt' ? '✓ Reserviert' : w.status === 'abgelehnt' ? 'Anfrage beantwortet' : (w.warteliste ?? st === 'reserviert') ? '✓ Auf der Warteliste' : '✓ Angefragt') : st === 'vergeben' ? 'Nicht mehr verfügbar' : st === 'reserviert' ? 'Auf die Warteliste' : istMiete(M.D) ? 'Interesse anmelden' : 'Reservierung anfragen'; };
+  const z = () => { const st = M.stand(p), w = M.hat('reservierung', p), zu = ['vergeben', 'mein', 'gekauft'].includes(st); b.disabled = !!w || zu; b.classList.toggle('haupt', !w && !zu);
+    b.textContent = zu ? (st === 'mein' ? '✓ Für Sie reserviert' : STAND[st]) : w ? (w.status === 'bestaetigt' ? '✓ Reserviert' : w.status === 'abgelehnt' ? 'Anfrage beantwortet' : (w.warteliste ?? st === 'reserviert') ? '✓ Auf der Warteliste' : '✓ Angefragt') : st === 'vergeben' ? 'Nicht mehr verfügbar' : st === 'reserviert' ? 'Auf die Warteliste' : istMiete(M.D) ? 'Interesse anmelden' : 'Reservierung anfragen'; };
   b.onclick = () => reservierenBlatt(M, p, name); z(); M.horch(z); return b;
 }
 /** Stand der eigenen Anfrage mit nächsten Schritten und Rückzug; unsichtbar, solange nichts angefragt ist */
@@ -234,6 +238,9 @@ export function anfrageStand(M, p, name) {
   const e = h('section.karte.anfrage', { hidden: true, 'aria-live': 'polite' }); let zurueck = false;
   const z = () => {
     const w = M.hat('reservierung', p), st = M.stand(p), mi = istMiete(M.D), wer = werVon(M.D);
+    if (st === 'gekauft' || (st === 'vergeben' && w && w.status !== 'abgelehnt')) {
+      e.hidden = false; e.replaceChildren(h('h2', {}, st === 'gekauft' ? 'Abgeschlossen' : 'Die Wohnung ist inzwischen vergeben'), h('p.muted', {}, st === 'gekauft' ? `${name}. Bei Fragen melden Sie sich gern.` : `${name}. Ihre Anfrage ist damit erledigt. Gern zeigen wir Ihnen andere Wohnungen.`)); return;
+    }
     if (!w) {
       e.hidden = !zurueck; if (!zurueck) return;
       const b = h('button.btn', { type: 'button' }, 'Doch wieder anfragen'); b.onclick = () => reservierenBlatt(M, p, name);
@@ -244,7 +251,7 @@ export function anfrageStand(M, p, name) {
     const best = w.status === 'bestaetigt', warte = !best && (w.warteliste ?? st === 'reserviert');
     const S = warte ? [['Sie stehen auf der Warteliste', 1], ['Wir melden uns, sobald die Wohnung wieder frei ist', 0]] : mi ? [['Anfrage angekommen', 1], [`${wer} meldet sich bei Ihnen`, best], ['Mietvertrag. Erst hier wird es verbindlich', 0]]
       : [['Anfrage angekommen', 1], [best ? 'Reservierung bestätigt, für eine begrenzte Zeit' : `${wer} meldet sich und bestätigt die Reservierung`, best], ['Offene Fragen und Finanzierung klären', 0], ['Notartermin. Erst hier wird der Kauf verbindlich', 0]];
-    const jetzt = S.findIndex(x => !x[1]), weg = h('button.btn', { type: 'button' }, warte ? 'Von der Warteliste nehmen' : best ? 'Reservierung zurückgeben' : 'Anfrage zurückziehen');
+    const jetzt = S.findIndex(x => !x[1]), weg = h('button.btn', { type: 'button' }, warte ? 'Von der Warteliste nehmen' : best ? (mi ? 'Zusage zurückgeben' : 'Reservierung zurückgeben') : 'Anfrage zurückziehen');
     weg.onclick = async () => { weg.disabled = true; e.querySelectorAll('.meldung').forEach(x => x.remove()); zurueck = true; try { await M.sende('reservierung', p, { weg: true }); } catch (x) { zurueck = false; weg.disabled = false; weg.after(meldung(x.message)); } };
     e.replaceChildren(h('h2', {}, best ? 'Für Sie reserviert' : warte ? 'Auf der Warteliste' : 'Ihre Anfrage läuft'), h('p.muted', {}, name), h('ol.schritte', {}, S.map(([t, ok], i) => h('li' + (ok ? '.ok' : i === jetzt ? '.jetzt' : ''), {}, t))), h('div.reihe', {}, weg));
   };

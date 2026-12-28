@@ -22,12 +22,16 @@ export function loeschenDialog(ids, danach) {
   const n = ids.length, wer = n === 1 ? fullName(db.get('contacts', ids[0])) : `${n} Kontakte`, vw = ids.flatMap(wichtigeVerweise), alleV = ids.flatMap(alleVerweise);
   const { el, close } = modal(`${wer} löschen?`, html`<div class="full kx-loesch">
     ${vw.length ? html`<p>Daran hängen noch: <b>${zaehle(vw).join(', ')}</b>.</p><p class="muted">Im Archiv bleibt alles erhalten und verschwindet nur aus den Listen. Das passt fast immer.</p>
-      <label class="f chk"><input type="checkbox" data-kx-mit><span>Beim Löschen auch Verlauf, Aufgaben, Termine und Karten entfernen (z. B. bei einem DSGVO-Löschwunsch)</span></label>` : html`<p>Es hängt nichts an ${n === 1 ? 'diesem Kontakt' : 'diesen Kontakten'}: keine Karten, Aufgaben, Termine oder Nachrichten.</p>`}
+      <label class="f chk"><input type="checkbox" data-kx-mit><span>Beim Löschen auch Verlauf, Aufgaben, Termine, Karten, Kundenlinks, Anfragen und hochgeladene Dateien entfernen (z. B. bei einem DSGVO-Löschwunsch). Links, Anfragen und Dateien lassen sich nicht zurückholen.</span></label>` : html`<p>Es hängt nichts an ${n === 1 ? 'diesem Kontakt' : 'diesen Kontakten'}: keine Karten, Aufgaben, Termine oder Nachrichten.</p>`}
     <div class="kx-lakt"><button type="button" class="btn ${vw.length ? 'primary' : ''}" data-kx-arch>📦 Ins Archiv</button><button type="button" class="btn danger" data-kx-weg>Endgültig löschen</button></div></div>`);
   el.querySelector('[data-kx-arch]').onclick = async () => { close(); await archivieren(ids); danach && danach(); };
   el.querySelector('[data-kx-weg]').onclick = async e => {
     e.currentTarget.disabled = true; const mit = !!el.querySelector('[data-kx-mit]')?.checked, sich = ids.map(id => ['contacts', { ...db.get('contacts', id) }]);
     const set = new Set(ids); for (const v of alleV) { const r = db.get(v.col, v.id); if (r && !sich.some(x => x[1].id === r.id) && MIT.includes(v.col) && (mit || r.zusammen)) sich.push([v.col, { ...r }]); }
+    if (mit) try {
+      for (const l of [...db.all('links')].filter(l => set.has(l.contactId))) await (await import(l.typ === 'finanzierung' ? '../mappe/kunde.js' : '../kundenlinks.js')).loeschen(l);
+      for (const w of [...db.all('wuensche')].filter(w => set.has(w.contactId))) await db.del('wuensche', w.id);
+    } catch (f) { toast(f.message, 'err'); e.target.disabled = false; return; }
     haptik('warnung'); close();
     const proCol = {}; for (const [col, r] of sich) (proCol[col] ||= []).push(r.id); for (const [col, L] of Object.entries(proCol)) { if (L.length > 20) await db.delMany(col, L); else for (const id of L) await db.del(col, id); }
     if (n === 1) wegVon([...set][0]);

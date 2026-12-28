@@ -104,7 +104,7 @@ export async function pdfDoc(l) { const S = st(l), D = dateien(l); return F.pdf(
 const gruppen = l => [...(l.liste || []), F.WEITERES].map(x => ({ x, name: x.name, dateien: dateien(l).filter(d => d.key === x.key) })).filter(g => g.dateien.length);
 export function bankDlg(l) {
   const S = st(l); if (!an()) return; if (!S.antwort?.einwilligung) { toast('Die Einwilligung des Kunden fehlt noch', 'err'); return; }
-  const G = gruppen(l), p = l.propertyId && db.get('properties', l.propertyId), OG = p ? O.stand(p).L.filter(t => t.da) : [];
+  const G = gruppen(l), p = l.propertyId && db.get('properties', l.propertyId), OG = p ? O.stand(p).L.filter(t => t.dateien.length) : [];
   modal('Bankmappe erstellen', html`<p class="full mp-warn">Der Kunde hat der Weitergabe an die Bank oder den Finanzierer zugestimmt, die er dafür nennt. Gib die Mappe nur dorthin.</p>
     <div class="full mp-wahl"><h4>Vom Kunden</h4>${G.length ? G.map(g => g.dateien.map(d => html`<label><input type="checkbox" name="k_${d.id}" checked><span>${g.name}<small>${d.name}</small></span></label>`)) : html`<p class="muted">Noch keine Dateien.</p>`}
     ${OG.length ? html`<h4>Zum Objekt</h4>${OG.map(t => t.dateien.map(u => html`<label><input type="checkbox" name="o_${u.id}" ${!t.schwarz || u.geschwaerzt ? raw('checked') : ''}><span>${t.name}<small>${u.name}${t.schwarz && !u.geschwaerzt ? ' · vorher schwärzen' : ''}</small></span></label>`))}` : ''}</div>`, {

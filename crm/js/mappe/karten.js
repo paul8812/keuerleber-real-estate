@@ -9,7 +9,7 @@ import * as K from './kunde.js';
 
 const WERTE = [['noch nicht', 'offen'], ['in Prüfung', 'in Prüfung'], ['Zusage liegt vor', 'zugesagt']];
 /** Stand aus dem Kontaktfeld inv_finanzierung; eine Bestätigung am reservierten Objekt zählt auch */
-function finStand(c) { const p = db.all('properties').find(x => x.reserviertFuer === c.id && x.finanzierungAm); return { s: p ? 'Zusage liegt vor' : c.inv_finanzierung || 'noch nicht', am: c.inv_zusageAm || p?.finanzierungAm || '', wer: c.inv_finanzierer || '' }; }
+function finStand(c) { const p = db.all('properties').find(x => x.reserviertFuer === c.id && x.finanzierungAm); return { s: p ? 'Zusage liegt vor' : c.inv_finanzierung || (db.all('deals').some(d => d.contactId === c.id && d.board === 'vertrieb' && d.ablauf?.k_finanzierer) ? 'in Prüfung' : 'noch nicht'), am: c.inv_zusageAm || p?.finanzierungAm || '', wer: c.inv_finanzierer || '' }; }
 async function setzeFin(c, patch, text) {
   const r = await aendern(c.id, patch); if (!r) return; toast(text, '', { label: 'Rückgängig', fn: r.zurueck });
   if (patch.inv_finanzierung === 'Zusage liegt vor') { const p = db.all('properties').find(x => x.reserviertFuer === c.id && ['Reserviert', 'Notartermin'].includes(x.status) && !x.finanzierungAm); if (p) await finanzierung(p); }

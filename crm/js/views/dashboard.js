@@ -170,6 +170,7 @@ export function render(el) {
   const q = { anfrage: () => schnellerfassung(), contact: () => contactForm({}, c => location.hash = '#/kontakte/' + c.id), property: () => propertyForm({}, p => location.hash = '#/objekte/' + p.id), task: () => taskForm(), event: () => eventForm(), note: () => activityForm() };
   el.querySelectorAll('[data-q]').forEach(b => b.onclick = q[b.dataset.q]);
   steckerBinden('uebersicht', el);
+  const haengt = el.querySelector('.ab-ueb'), ziel = [...el.querySelectorAll('.wu-oben')].pop() || el.querySelector('.hero'); if (haengt && ziel) ziel.after(haengt);   // Dringendes nach oben
   el.querySelector('[data-pflege]')?.addEventListener('click', durchgehen);
   el.querySelector('[data-morgen]').onclick = () => morgenStarten();
   if (location.hash.startsWith('#/morgen')) { history.replaceState(null, '', '#/dashboard'); morgenStarten({ sofort: false }); }

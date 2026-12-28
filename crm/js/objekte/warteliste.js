@@ -2,6 +2,7 @@
 // Gespeichert am Objekt: warteliste [{ contactId, wunschId, name, tel, email, seit, notiz }] in der Reihenfolge der Plätze.
 // Dazu kommen (hinten angestellt) neue Anfragen von der Kundenseite, die der Server mit warteliste:true markiert hat.
 // Es wird nichts verschickt und keine Aufgabe erzeugt.
+import { ohneWeb } from '../website.js';
 import * as db from '../db.js';
 import { html, inp, modal, toast, today, addDays, fmtDate, fullName } from '../util.js';
 import { kontaktFeld } from '../auswahl.js';
@@ -38,7 +39,7 @@ export function liste(p) {
 const ausWunsch = w => ({ contactId: w.contactId || '', wunschId: w.id, name: w.name || '', tel: w.tel || '', email: w.email || '', seit: (w.created || '').slice(0, 10) || today(), notiz: '' });
 /** Reihenfolge festschreiben. Wer drinsteht, dessen Anfrage ist gesehen. */
 async function schreiben(M, p, L) {
-  await M.save('properties', { ...P(p.id), warteliste: L, freiWeg: '' });
+  await M.save('properties', ohneWeb(P(p.id), { warteliste: L, freiWeg: '' }));
   for (const e of L) { const w = e.wunschId && db.get('wuensche', e.wunschId); if (w?.status === 'neu') await M.save('wuensche', { ...w, status: 'erledigt', erledigtAm: new Date().toISOString() }); }
 }
 /** x = Anfrage (mit art) oder { contactId, notiz } */
@@ -119,6 +120,6 @@ export function meldung(p) {
 }
 export const suchText = L => `${L.length} ${L.length === 1 ? 'Kunde' : 'Kunden'} ${L.every(x => /^Suchprofil/.test(x.gruende[0])) ? (L.length === 1 ? 'sucht so etwas' : 'suchen so etwas') : (L.length === 1 ? 'passt dazu' : 'passen dazu')}`;
 export async function ausblenden(ids) {
-  const M = V.merker(); for (const id of ids) { const p = P(id); if (p) await M.save('properties', { ...p, suchWeg: { preis: p.preis || '', am: new Date().toISOString() } }); }
+  const M = V.merker(); for (const id of ids) { const p = P(id); if (p) await M.save('properties', ohneWeb(p, { suchWeg: { preis: p.preis || '', am: new Date().toISOString() } })); }
   M.toast('Ausgeblendet');
 }

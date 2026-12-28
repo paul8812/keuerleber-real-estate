@@ -101,6 +101,7 @@ export async function reservieren(p, { contactId = '', bis = '', notiz = '', M =
   if (wechsel) await WL.reservierungWeg(M, p, vor.contactId, false);
   await WL.reservierungDa(M, p, contactId);
   await frist(M, p, bis, contactId);
+  if (contactId) for (const t of db.all('tasks').filter(t => !t.done && t.contactId === contactId && (!t.propertyId || t.propertyId === p.id) && /^(bf|ds|ln|ae):/.test(t.auto || ''))) await M.save('tasks', { ...t, done: true, doneAt: new Date().toISOString() });   // Nachfassen hat sich erledigt
   await M.log('system', `${istKauf(p) ? 'Reserviert' : 'Zugesagt'}${contactId ? ' für ' + nameVon(contactId) : ''}${bis ? ' bis ' + fmtDate(bis) : ''}${notiz ? ' – ' + notiz : ''}`, { propertyId: p.id, contactId });
   M.toast(`${istKauf(p) ? 'Reserviert' : 'Zugesagt'}${contactId ? ' für ' + nameVon(contactId) : ''}`);
 }

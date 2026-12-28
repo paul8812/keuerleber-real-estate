@@ -1,21 +1,22 @@
 // Objektmappe: Welche Verkaufsunterlagen liegen zu einem Kaufobjekt vor, welche fehlen? Fehlendes hochladen oder anfordern,
 // Vorhandenes als Kundenlink oder als ZIP mit Deckblatt weitergeben. Dateien liegen in unterlagen.js, „nur intern“ bleibt immer draußen.
 import * as db from '../db.js';
-import { html, raw, modal, toast, fmtDate, fullName } from '../util.js';
+import { html, raw, modal, confirmDlg, toast, fmtDate, fullName } from '../util.js';
 import { adresse, empty } from '../ui.js';
 import { istOffen } from '../boards.js';
 import { istKauf, vorbei } from '../objekte/felder.js';
 import { reservierung } from '../objekte/vertrieb.js';
 import * as U from '../unterlagen.js';
 import * as KL from '../kundenlinks.js';
+import { ohneWeb } from '../website.js';
 import { blatt, objektZeilen } from './fragen.js';
 import { jsPDF, benenne, packe, fertigDlg, entwurf, anrede, gruss, groesse, oeffnen, sauberName } from './pack.js';
 
 const n = u => String(u.name || '').normalize('NFC').toLowerCase(), im = (u, ...k) => k.includes(u.kategorie);
 /** von: v = Verkäufer, h = Hausverwaltung. passt() ordnet vorhandene Dateien zu, ein gesetztes u.mappe geht immer vor. */
 export const TEILE = [
-  { k: 'expose', name: 'Exposé', kat: 'Exposé', von: 'v', passt: u => im(u, 'Exposé') },
-  { k: 'grundbuch', name: 'Grundbuchauszug', kat: 'Grundbuch', von: 'v', passt: u => im(u, 'Grundbuch') },
+  { k: 'expose', name: 'Exposé', kat: 'Exposé', von: 'v', heikel: true, passt: u => im(u, 'Exposé') },
+  { k: 'grundbuch', name: 'Grundbuchauszug', kat: 'Grundbuch', von: 'v', heikel: true, passt: u => im(u, 'Grundbuch') },
   { k: 'teilung', name: 'Teilungserklärung mit Aufteilungsplan', kat: 'Teilungserklärung', von: 'v', passt: u => im(u, 'Teilungserklärung') },
   { k: 'grundriss', name: 'Grundriss', kat: 'Grundrisse und Wohnfläche', von: 'v', passt: u => im(u, 'Grundrisse und Wohnfläche') && (/grundriss/.test(n(u)) || !/wohnfl/.test(n(u))) },
   { k: 'wohnflaeche', name: 'Wohnflächenberechnung', kat: 'Grundrisse und Wohnfläche', von: 'v', passt: u => im(u, 'Grundrisse und Wohnfläche') && /wohnfl/.test(n(u)) },
@@ -29,8 +30,8 @@ export const TEILE = [
 const WER = { v: ['Verkäufer', 'eigentuemerId'], h: ['Hausverwaltung', 'verwalterId'] };
 /** Stand der Mappe: { L: [{ ...teil, dateien, egal, da }], da, von, fehlt, frei } – frei = freigegebene Dateien ohne Zuordnung */
 export function stand(p) {
-  const alle = U.liste(p.id).filter(u => !u.intern), egal = p.mappeEgal || [], weg = new Set();
-  const L = TEILE.map(t => { const dateien = alle.filter(u => u.mappe ? u.mappe === t.k : t.passt(u)); dateien.forEach(u => weg.add(u.id)); return { ...t, dateien, egal: egal.includes(t.k) && !dateien.length, da: !!dateien.length }; });
+  const J = U.liste(p.id), alle = J.filter(u => !u.intern), intern = J.filter(u => u.intern), egal = p.mappeEgal || [], weg = new Set();
+  const L = TEILE.map(t => { const dateien = alle.filter(u => u.mappe ? u.mappe === t.k : t.passt(u)); dateien.forEach(u => weg.add(u.id)); const innen = dateien.length ? [] : intern.filter(u => u.mappe ? u.mappe === t.k : t.passt(u)); return { ...t, dateien, intern: innen, egal: egal.includes(t.k) && !dateien.length && !innen.length, da: !!(dateien.length || innen.length) }; });
   const zaehlt = L.filter(t => !t.egal), da = zaehlt.filter(t => t.da).length;
   return { L, da, von: zaehlt.length, fehlt: zaehlt.filter(t => !t.da), frei: alle.filter(u => !weg.has(u.id)) };
 }
@@ -48,14 +49,14 @@ export const kundenLinks = (p, cid) => (db.all('links') || []).filter(l => l.typ
 export async function geben(p, contactId = '') {
   await KL.objektLinkDlg(p); const m = document.getElementById('modal-root').lastElementChild, s = m?.querySelector('select[name=contactId]'); if (!s) return;
   if (contactId) s.value = contactId;
-  const roh = []; for (const t of stand(p).L) for (const u of t.dateien) { const b = m.querySelector(`[name="u_${u.id}"]`); if (!b) continue; b.checked = !t.schwarz || !!u.geschwaerzt; if (!b.checked) roh.push(u.name); }
+  const roh = []; for (const t of stand(p).L) for (const u of t.dateien) { const b = m.querySelector(`[name="u_${u.id}"]`); if (!b) continue; b.checked = !t.heikel && (!t.schwarz || !!u.geschwaerzt); if (!b.checked && t.schwarz) roh.push(u.name); }
   if (roh.length) s.closest('.f').insertAdjacentHTML('afterend', html`<p class="full mp-warn">Mietvertrag ist nicht ausgewählt. Bitte vorher Name, Kontakt und Bankdaten des Mieters schwärzen und in der Objektmappe abhaken.</p>`.s);
 }
 export async function hochladen(p, t, files) {
   files = [...files]; if (!files.length) return; const vor = new Set(U.liste(p.id).map(u => u.id));
   try {
     await U.hochladen(p.id, files, (i, von, name) => toast(`Lade ${i} von ${von}: ${name}`));
-    if (t) for (const u of U.liste(p.id)) if (!vor.has(u.id)) await db.save('unterlagen', { ...u, kategorie: t.kat, mappe: t.k });
+    if (t) for (const u of U.liste(p.id)) if (!vor.has(u.id)) await db.save('unterlagen', { ...u, kategorie: t.kat, mappe: t.k, ...(t.heikel ? { intern: true } : {}) });
     toast(`${files.length === 1 ? 'Datei' : files.length + ' Dateien'} gespeichert`);
   } catch (e) { toast(e.message, 'err'); }
 }
@@ -79,9 +80,9 @@ export function deckblatt(J, p, liste) {
   return b.fertig();
 }
 export function zipDlg(p) {
-  const S = stand(p), G = S.L.filter(t => t.da);
+  const S = stand(p), G = S.L.filter(t => t.dateien.length);
   if (!G.length) { toast('Es liegen noch keine Unterlagen vor', 'err'); return; }
-  modal('Objektmappe herunterladen', html`<p class="full muted">Alles in einer ZIP-Datei, nummeriert und mit Deckblatt.</p><div class="full mp-wahl">${G.map(t => t.dateien.map(u => html`<label><input type="checkbox" name="d_${u.id}" ${!t.schwarz || u.geschwaerzt ? raw('checked') : ''}><span>${t.name}<small>${u.name}${t.schwarz && !u.geschwaerzt ? ' · vorher schwärzen' : ''}</small></span></label>`))}</div>`, {
+  modal('Objektmappe herunterladen', html`<p class="full muted">Alles in einer ZIP-Datei, nummeriert und mit Deckblatt.</p><div class="full mp-wahl">${G.map(t => t.dateien.map(u => html`<label><input type="checkbox" name="d_${u.id}" ${!t.heikel && (!t.schwarz || u.geschwaerzt) ? raw('checked') : ''}><span>${t.name}<small>${u.name}${t.heikel ? ' · vorher prüfen: für Kunden gedacht?' : ''}${t.schwarz && !u.geschwaerzt ? ' · vorher schwärzen' : ''}</small></span></label>`))}</div>`, {
     saveLabel: 'Mappe erstellen',
     onSave: async (v, close, form) => {
       const W = G.map(t => ({ name: t.name, dateien: t.dateien.filter(u => v['d_' + u.id]) })).filter(g => g.dateien.length); if (!W.length) { toast('Bitte mindestens eine Datei wählen', 'err'); return false; }
@@ -96,7 +97,7 @@ export function seite(el, p) {
   const S = stand(p), R = reservierung(p), I = db.all('deals').filter(d => d.propertyId === p.id && d.board === 'vertrieb' && istOffen(d) && d.contactId !== p.eigentuemerId).map(d => db.get('contacts', d.contactId)).filter((c, i, A) => c && A.indexOf(c) === i), links = kundenLinks(p).slice(0, 4);
   const anf = von => { const F = S.fehlt.filter(t => t.von === von); return F.length ? html`<button type="button" class="btn" data-mp-anf="${von}">${von === 'v' ? 'Beim Verkäufer' : 'Bei der Hausverwaltung'} anfordern (${F.length})</button>` : ''; };
   const zeile = t => html`<li class="${t.da ? 'da' : t.egal ? 'egal' : 'fehlt'}" data-mp-t="${t.k}"><span class="mp-st" aria-hidden="true">${t.da ? '✓' : t.egal ? '–' : ''}</span>
-    <div class="mp-mitte"><b>${t.name}</b>${t.da ? t.dateien.map(u => html`<div class="mp-datei"><button type="button" class="mp-auf" data-mp-auf="${u.id}">${u.name}</button>${t.schwarz ? html`<label class="mp-schw"><input type="checkbox" data-mp-schw="${u.id}" ${u.geschwaerzt ? raw('checked') : ''}><span>Mieterdaten sind geschwärzt</span></label>` : ''}</div>`) : html`<small>${t.egal ? 'Für dieses Objekt nicht nötig' : t.schwarz ? 'Fehlt. Vor dem Weitergeben Mieterdaten schwärzen.' : 'Fehlt'}</small>`}</div>
+    <div class="mp-mitte"><b>${t.name}</b>${t.da ? t.dateien.map(u => html`<div class="mp-datei"><button type="button" class="mp-auf" data-mp-auf="${u.id}">${u.name}</button>${t.schwarz ? html`<label class="mp-schw"><input type="checkbox" data-mp-schw="${u.id}" ${u.geschwaerzt ? raw('checked') : ''}><span>Mieterdaten sind geschwärzt</span></label>` : ''}</div>`) : ''}${t.da ? t.intern.map(u => html`<div class="mp-datei"><button type="button" class="mp-auf" data-mp-auf="${u.id}">${u.name}</button><small>Nur intern, geht nicht an Kunden</small> <button type="button" class="mp-klein" data-mp-frei="${u.id}">Freigeben</button></div>`) : html`<small>${t.egal ? 'Für dieses Objekt nicht nötig' : t.schwarz ? 'Fehlt. Vor dem Weitergeben Mieterdaten schwärzen.' : 'Fehlt'}</small>`}</div>
     <span class="mp-ak">${t.egal ? html`<button type="button" class="mp-klein" data-mp-egal>Doch nötig</button>` : html`${t.da ? '' : html`<button type="button" class="mp-klein" data-mp-egal>Nicht nötig</button>${S.frei.length ? html`<button type="button" class="mp-klein" data-mp-zu>Ist schon da</button>` : ''}`}<label class="mp-klein ${t.da ? '' : 'gold'}">${t.da ? '＋' : 'Hochladen'}${t.da ? html`<span class="sr">Weitere Datei zu ${t.name}</span>` : ''}<input type="file" multiple hidden data-mp-file></label>`}</span></li>`;
   el.innerHTML = html`<div class="mp"><a href="#/mappen" class="back">← Objektmappen</a>
     <header class="mp-kopf"><div><p class="mp-ue">Objektmappe</p><h1>${p.titel || 'Objekt'}</h1><p class="muted">${[adresse(p), p.status].filter(Boolean).join(' · ')} · <a class="lnk" href="#/objekte/${p.id}">Objekt öffnen</a></p></div>
@@ -109,8 +110,9 @@ export function seite(el, p) {
   el.querySelector('[data-mp-geben]').onclick = () => geben(p, R?.contactId || (I.length === 1 ? I[0].id : '')); el.querySelector('[data-mp-zip]').onclick = () => zipDlg(p);
   q('[data-mp-an]', b => b.onclick = () => geben(p, b.dataset.mpAn)); q('[data-mp-anf]', b => b.onclick = () => anfordern(p, b.dataset.mpAnf));
   q('[data-mp-file]', b => b.onchange = () => hochladen(p, teil(b), b.files)); q('[data-mp-auf]', b => b.onclick = () => oeffnen(db.get('unterlagen', b.dataset.mpAuf)));
+  q('[data-mp-frei]', b => b.onclick = async () => { if (await confirmDlg('Darf ein Kunde diese Datei sehen? Bitte prüfen, dass kein Abgabepreis und keine Vergütung darin steht.')) { await db.save('unterlagen', { ...db.get('unterlagen', b.dataset.mpFrei), intern: false }); toast('Freigegeben'); } });
   q('[data-mp-schw]', b => b.onchange = () => db.save('unterlagen', { ...db.get('unterlagen', b.dataset.mpSchw), geschwaerzt: b.checked })); q('[data-mp-zu]', b => b.onclick = () => zuordnenDlg(p, teil(b)));
-  q('[data-mp-egal]', b => b.onclick = async () => { const t = teil(b), alt = jetzt().mappeEgal || [], neu = alt.includes(t.k) ? alt.filter(x => x !== t.k) : [...alt, t.k]; await db.save('properties', { ...jetzt(), mappeEgal: neu }); toast(neu.includes(t.k) ? `${t.name}: nicht nötig` : `${t.name}: wieder nötig`, '', { label: 'Rückgängig', fn: () => db.save('properties', { ...jetzt(), mappeEgal: alt }) }); });
+  q('[data-mp-egal]', b => b.onclick = async () => { const t = teil(b), alt = jetzt().mappeEgal || [], neu = alt.includes(t.k) ? alt.filter(x => x !== t.k) : [...alt, t.k]; await db.save('properties', ohneWeb(jetzt(), { mappeEgal: neu })); toast(neu.includes(t.k) ? `${t.name}: nicht nötig` : `${t.name}: wieder nötig`, '', { label: 'Rückgängig', fn: () => db.save('properties', ohneWeb(jetzt(), { mappeEgal: alt })) }); });
 }
 export function listeHtml() {
   const L = db.all('properties').filter(p => istKauf(p) && !vorbei(p)).map(p => ({ p, S: stand(p) })).sort((a, b) => ['Reserviert', 'Notartermin'].includes(b.p.status) - ['Reserviert', 'Notartermin'].includes(a.p.status) || b.S.da / b.S.von - a.S.da / a.S.von || (a.p.titel || '').localeCompare(b.p.titel || '', 'de'));

@@ -62,10 +62,10 @@ function rechnungTeil(o) {
   const D = R.vermoegensteil(() => r);
   const zeichne = () => {
     r = R.rechne(o, A); G.zeig(r);
-    if (mitMiete) { gross.textContent = R.eurV(r.nach); gross.dataset.v = r.nach < -.5 ? 'minus' : 'plus'; was.textContent = r.nach < -.5 ? 'So viel zahlen Sie im ersten Jahr jeden Monat dazu.' : 'So viel bleibt im ersten Jahr jeden Monat übrig.'; }
+    if (mitMiete) { gross.textContent = R.eurV(r.nach); gross.dataset.v = r.nach < -.5 ? 'minus' : 'plus'; was.textContent = r.nach < -.5 ? 'In diesem Beispiel zahlen Sie im ersten Jahr jeden Monat so viel dazu.' : 'In diesem Beispiel bleibt im ersten Jahr jeden Monat so viel übrig.'; }
     else { gross.textContent = R.eur(r.rate); was.textContent = 'Rate im Monat, ohne Miete und Hausgeld.'; }
     const paar = (l, w, z) => h('div', {}, h('dt', {}, h('span', { 'data-zeile': '' }, l), z ? h('small', {}, z) : null), h('dd', {}, w));
-    kl.replaceChildren(...[paar(R.wort('eigenkapital', 'Benötigtes Eigenkapital'), R.eur(r.ek), `davon ${R.eur(r.nk)} Kaufnebenkosten`), mitMiete ? paar(R.wort('cashflow', 'Monatlich vor Steuern'), R.eurV(r.vor), 'Miete minus Rate und Hausgeld') : null, mitMiete ? paar(r.tax >= 0 ? 'Steuerersparnis' : 'Steuer auf die Miete', R.eur(Math.abs(r.tax)), 'im ersten Jahr') : null, paar(R.wort('annuitaet', 'Rate im Monat'), R.eur(r.rate), 'Beispielannahme')].filter(Boolean));
+    kl.replaceChildren(...[paar(R.wort('eigenkapital', 'Benötigtes Eigenkapital'), R.eur(r.ek), `davon ${R.eur(r.nk)} Kaufnebenkosten`), mitMiete ? paar(R.wort('cashflow', 'Monatlich vor Steuern'), R.eurV(r.vor), 'Miete minus Rate und Hausgeld') : null, mitMiete ? paar('Steuerwirkung im Beispiel', R.eurV(r.tax), 'im ersten Jahr') : null, paar(R.wort('annuitaet', 'Rate im Monat'), R.eur(r.rate), 'Beispielannahme')].filter(Boolean));
     wegBox.replaceChildren(R.rechenweg(r, A, o));
     D.zeichne();
   };
@@ -88,14 +88,14 @@ export function objekt(D) {
   const zuUnt = nU ? h('button.leise', { type: 'button', onclick: () => document.getElementById('unterlagen').scrollIntoView({ behavior: 'smooth' }) }, nU === 1 ? 'Zur Unterlage ↓' : `Zu den ${nU} Unterlagen ↓`) : null;
   const sicher = h('p.klein.muted.nurweit', {}, 'Unverbindlich und kostenlos.');
   const leiste = D.anfragbar ? h('div.leiste', {}, R.reservierKnopf(M, p, name, '.breit')) : null;
-  if (leiste) { const z = () => { const aus = !!M.hat('reservierung', p) || M.stand(p) === 'vergeben'; leiste.hidden = aus; document.body.classList.toggle('mit-leiste', !aus); }; z(); M.horch(z); }
+  if (leiste) { const z = () => { const aus = !!M.hat('reservierung', p) || ['vergeben', 'mein', 'gekauft'].includes(M.stand(p)); leiste.hidden = aus; document.body.classList.toggle('mit-leiste', !aus); }; z(); M.horch(z); }
   setze(R.vorschauLeiste(),
     h('section.held' + (bild ? '' : '.ohne'), {}, bild ? h('div.held-b', {}, bild, R.schild(M, p)) : null,
       h('div.held-t', {}, bild ? null : R.schild(M, p), h('div.held-n', {}, h('div', {}, h('h1', {}, name), D.adresse ? h('p.muted', {}, D.adresse) : null), R.herz(M, p, name)),
         fakten.length ? h('dl.fakten', {}, fakten.map(([l, w, k]) => h('div' + (k ? '.' + k : ''), {}, h('dt', {}, l), h('dd', {}, w)))) : null,
         D.anfragbar ? h('div.held-a.nurweit', {}, R.reservierKnopf(M, p, name, '.breit'), sicher) : null, zuUnt)),
     D.anfragbar ? R.anfrageStand(M, p, name) : null,
-    h('section.gruss', {}, D.name ? h('p', {}, `Guten Tag ${D.name},`) : null, h('p.text', {}, D.text || (o.kp && !mi && o.zeigen !== false ? 'hier finden Sie die Wohnung mit einer Beispielrechnung' + (nU ? ' und allen Unterlagen' : '') + '.' : 'hier finden Sie alles zu dieser Wohnung.')), o.d ? h('p.text.muted', {}, o.d) : null),
+    h('section.gruss', {}, D.name ? h('p', {}, `Guten Tag ${D.name},`) : null, h('p.text', {}, D.text || (o.kp && !mi && o.zeigen !== false ? 'hier finden Sie die Wohnung mit einer Beispielrechnung' + (nU ? nU === 1 ? ' und der Unterlage' : ' und den Unterlagen' : '') + '.' : 'hier finden Sie alles zu dieser Wohnung.')), o.d ? h('p.text.muted', {}, o.d) : null),
     o.kp > 0 && !mi && o.zeigen !== false ? rechnungTeil(o) : null,
     unterlagenKarte(D, true),
     h('section.karte.fragen', {}, h('div', {}, h('h2', {}, 'Noch eine Frage?'), h('p.muted', {}, `${D.absender?.name || 'Wir'} ${D.absender?.name ? 'antwortet' : 'antworten'} Ihnen persönlich.`)), h('div.reihe', {}, h('button.btn', { type: 'button', onclick: frage }, 'Frage stellen'), D.absender?.tel ? h('a.btn', { href: 'tel:' + String(D.absender.tel).replace(/[^\d+]/g, '') }, D.absender.tel) : null)));
