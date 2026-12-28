@@ -2,6 +2,7 @@
 // Die Zahlen liefert ein Abruf aus Metricool (3× täglich, Datensatz social/social-stats, siehe SOCIAL_SQL in db.js).
 import * as db from '../db.js';
 import { html, raw, esc, num, today, addDays, fmtDateShort, fullName } from '../util.js';
+import * as planer from './planer.js';
 
 // Kanalfarben: feste Zuordnung je Kanal (nie nach Rang), geprüft gegen die dunkle Fläche (#141416) – alle Prüfungen bestanden.
 export const KANAL = {
@@ -133,8 +134,9 @@ let gezeigt = '';          // was zuletzt animiert wurde – Live-Aktualisierung
 let aufraeumen = () => {};
 
 // ---------------------------------------------------------------- Ansicht
-export function render(el) {
+export function render(el, arg) {
   aufraeumen();
+  if (arg === 'planer') return planer.render(el);
   const rec = db.get('social', 'social-stats');
   const K = auswerten(rec), verbunden = REIHE.filter(k => K[k]);
   const stand = rec?.stand || rec?.empfangen || '';
@@ -163,7 +165,7 @@ export function render(el) {
 
   el.innerHTML = String(html`<div class="sm ${animieren ? 'go' : 'still'}">
     <div class="head sm-head">
-      <div><h1>Social Media</h1><p class="muted">${stand ? html`Stand ${fmtStand(stand)} · ` : ''}Daten von Metricool · aktualisiert sich dreimal täglich</p></div>
+      <div><h1>Social Media</h1><p class="muted">${stand ? html`Stand ${fmtStand(stand)} · ` : ''}Daten von Metricool · aktualisiert sich dreimal täglich</p>${planer.reiter('zahlen')}</div>
       <div class="sm-ctrl">
         <div class="seg" role="group" aria-label="Zeitraum">${ZEITRAEUME.map(([t, l]) => html`<button type="button" data-tage="${t}" class="${t === n ? 'on' : ''}" aria-pressed="${t === n}">${l}</button>`)}</div>
         ${verbunden.length > 1 ? html`<div class="seg" role="group" aria-label="Kanal"><button type="button" data-kanal="alle" class="${zustand.kanal === 'alle' ? 'on' : ''}" aria-pressed="${zustand.kanal === 'alle'}">Alle</button>${verbunden.map(k => html`<button type="button" data-kanal="${k}" class="${zustand.kanal === k ? 'on' : ''}" aria-pressed="${zustand.kanal === k}"><i class="kd" style="--k:${KANAL[k].farbe}"></i>${KANAL[k].name}</button>`)}</div>` : ''}
@@ -402,7 +404,7 @@ function kanalZeile(k, kd) {
   </div>`;
 }
 function leer(rec) {
-  return html`<div class="sm"><div class="head"><div><h1>Social Media</h1><p class="muted">Reichweite, Follower und Anfragen aus TikTok, Instagram, Facebook und LinkedIn</p></div></div>
+  return html`<div class="sm"><div class="head"><div><h1>Social Media</h1><p class="muted">Reichweite, Follower und Anfragen aus TikTok, Instagram, Facebook und LinkedIn</p>${planer.reiter('zahlen')}</div></div>
     <div class="card sm-leer"><div class="sm-puls" aria-hidden="true"></div><h2>${rec ? 'Noch keine Kanäle in Metricool' : 'Die ersten Zahlen kommen gleich'}</h2>
     <p class="muted">${rec ? 'Verbinde deine Kanäle in Metricool – der Abruf holt sie dann automatisch hierher.' : 'Dreimal täglich holt das CRM deine Zahlen aus Metricool. Sobald der erste Abruf durch ist, erscheint hier dein Dashboard – auf allen Geräten gleichzeitig.'}</p>
     <div class="actions" style="justify-content:center;margin-top:14px"><a class="btn" href="https://app.metricool.com/" target="_blank" rel="noopener">Metricool öffnen</a></div></div></div>`;
