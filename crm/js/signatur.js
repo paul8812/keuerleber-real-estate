@@ -55,5 +55,7 @@ export function nachrichtHtml(t, sig = html()) {
   const body = esc(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]])/g, '<a href="$1" style="color:#9c7f4d;">$1</a>').replace(/\n/g, '<br>');
   return `<div style="font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1a1a1a;line-height:1.5;">${body}</div><br>${sig}`;
 }
+/** Einen Link in der HTML-Mail als Knopf zeigen (die Textfassung behält die volle Adresse) */
+export const knopf = (h, { url, text }) => h.replace(new RegExp(`<a href="${esc(url).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>[^<]*</a>`), () => `<a href="${esc(url)}" style="display:inline-block;margin:8px 0;padding:13px 26px;background:#c9a96e;color:#16120a;font-weight:bold;text-decoration:none;border-radius:8px;">${esc(text)}</a>`);
 /** { text, html } einer fertigen Mail mit Signatur */
 export function anhaengen(t, d = daten()) { const kern = ohneGruss(t); return { text: kern + '\n\n' + text(d), html: nachrichtHtml(kern, html(d)) }; }

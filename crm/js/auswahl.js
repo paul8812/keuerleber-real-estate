@@ -6,7 +6,7 @@ import { html, raw, esc, fullName } from './util.js';
 import { telKern, nameKern } from './abgleich.js';
 
 const titelK = c => fullName(c), subK = c => [c.firma && c.nachname ? c.firma : '', c.kategorie, c.mobil || c.tel || c.email, c.ort].filter(Boolean).join(' · ');
-const titelO = p => p.titel || '(ohne Titel)', subO = p => [p.nr, p.strasse, p.ort, p.status].filter(Boolean).join(' · ');
+const titelO = p => p.titel || '(ohne Titel)', subO = p => [p.vermarktung === 'Miete' ? 'Vermietung' : 'Verkauf', p.nr, p.strasse, p.ort, p.status].filter(Boolean).join(' · ');
 const T = {
   contacts: { titel: titelK, sub: subK, pfad: 'kontakte', ph: 'Name, Nummer oder E-Mail …', neu: 'als neuen Kontakt anlegen' },
   properties: { titel: titelO, sub: subO, pfad: 'objekte', ph: 'Titel, Straße oder Nummer …', neu: 'als neues Objekt anlegen' },
@@ -25,7 +25,7 @@ export const objektFeld = (name, label, val, o) => feld('properties', name, labe
 
 function suche(col, q) {
   const w = nameKern(q).split(' ').filter(Boolean), tel = telKern(q), L = db.all(col).filter(r => r.status !== 'Archiv' || q);
-  if (!w.length && !tel) return L.slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).slice(0, 7);
+  if (!w.length && !tel) return L.slice().sort((a, b) => (b.updated || '').localeCompare(a.updated || '')).slice(0, col === 'properties' ? 14 : 7);
   const text = col === 'contacts' ? c => nameKern([fullName(c), c.firma, c.email, c.ort, c.tags].join(' ')) : p => nameKern([p.titel, p.nr, p.strasse, p.plz, p.ort].join(' '));
   const out = [];
   for (const r of L) { const t = text(r); if (tel && col === 'contacts' && [r.mobil, r.tel, ...(r.telefone || [])].some(x => telKern(x).includes(tel))) out.push([0, r]); else if (w.length && w.every(x => t.includes(x))) out.push([w.every(x => (' ' + t).includes(' ' + x)) ? 1 : 2, r]); }

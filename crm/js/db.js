@@ -24,6 +24,8 @@ try { if (/[?&]cloud=1/.test(location.search)) { const c = JSON.parse(localStora
 export const cfg = () => { try { const c = JSON.parse(localStorage.getItem(CFG)) || {}; if (c.off) return {}; return c.url ? c : DEFAULT_CFG; } catch { return DEFAULT_CFG; } };
 export const setCfg = c => localStorage.setItem(CFG, JSON.stringify(c));
 export const isCloud = () => cloud;
+/** true, sobald ein Datensatz beim Server angekommen ist (nichts mehr in der Warteschlange) */
+export const gesichert = id => !cloud || !outbox.has(id);
 export const onChange = f => { listeners.add(f); return () => listeners.delete(f); };
 const emit = () => listeners.forEach(f => f());
 

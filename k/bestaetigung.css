@@ -1,0 +1,9 @@
+.tb-dl{margin:0;display:grid;gap:14px}
+.tb-z{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:baseline}
+.tb-z dt{color:var(--mu)}.tb-z dd{margin:0;overflow-wrap:anywhere}
+.tb-z dd b{display:block;font-size:21px;line-height:1.35;font-weight:600}
+.ok-kopf+.tb-dl{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+.tb-text{padding-left:14px;border-left:2px solid var(--gold);white-space:pre-wrap;margin:0 0 18px}
+.tb-absage{margin-top:18px}.tb-absage[hidden]{display:none}
+.karte+.reihe{margin:16px 0 0}
+.karte>.meldung:first-child{margin:0 0 16px}

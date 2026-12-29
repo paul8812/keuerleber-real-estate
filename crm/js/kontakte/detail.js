@@ -1,4 +1,6 @@
 // Kontaktseite: oben die Person mit den großen Aktionen, darunter Karten, Verlauf mit Direktnotiz, Angaben (direkt änderbar) und alles Verknüpfte.
+import * as KO from './objekte.js';
+import * as TB from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import { html, raw, toast, today, addDays, fullName, fmtDate, fmtDT, eur, modal, sel } from '../util.js';
 import { PIPELINES, sl } from '../consts.js';
@@ -25,10 +27,11 @@ const entwurf = new Map();   // angefangener Satz je Kontakt (übersteht das Neu
 let reiter = 'verlauf', reiterVon = '';
 const KAUF = /Interessent \(Kauf\)|Käufer|Investor/, INV = ['inv_netto', 'inv_brutto', 'inv_ek', 'inv_ziel', 'inv_horizont', 'inv_finanzierung'], SP = ['sp_vermarktung', 'sp_art', 'sp_budgetMax', 'sp_flaecheMin', 'sp_zimmerMin', 'sp_orte'];
 
-function schritt(c, offen, deals) {
+function schritt(c, offen, deals, termin) {
   if (zeigtKontakt(c)) offen = offen.filter(t => !/^Reservierung endet/.test(t.titel || ''));   // steht schon im Ablauf
   const t = offen[0], laeuft = deals.some(boards.istOffen);
   if (!t && zeigtKontakt(c)) return '';   // der Ablauf darunter zeigt den nächsten Schritt
+  if (!t && termin) return '';   // der nächste Termin steht gleich darunter
   if (!t) return laeuft ? html`<div class="kschritt fehlt"><div><span class="kl">Nächster Schritt</span><b>Noch nichts geplant</b></div><div class="kakt"><button type="button" class="btn primary" data-kx-plan>＋ Planen</button></div></div>` : '';
   const late = t.faellig && t.faellig < today();
   return html`<div class="kschritt ${late ? 'late' : ''}"><div class="grow"><span class="kl">Nächster Schritt${offen.length > 1 ? ` · ${offen.length - 1} weitere` : ''}</span><b>${(t.titel || '').replace(/^⚡ /, '')}</b> <span class="${late ? 'warn' : 'muted'}">${t.faellig ? (late ? '· überfällig seit ' : '· ') + fmtDate(t.faellig) : '· ohne Datum'}</span></div>
@@ -45,7 +48,7 @@ function karten(deals) {
 function dokumente(id) {
   const L = [];
   for (const a of db.all('angebote')) if (a.contactId === id) L.push(['◆', 'Angebot' + (a.name ? ' für ' + a.name : ''), `${(a.objs || []).length} Objekte · ${fmtDT(a.updated || a.created)}`, '#/angebote/' + a.id]);
-  for (const l of db.all('links')) if (l.contactId === id || Object.values(l.gaeste || {}).some(g => g.contactId === id)) { const S = db.get('linkstatus', l.id + ':s') || {}; L.push(['🔗', ({ objekt: 'Unterlagen', termin: 'Terminlink', auskunft: 'Selbstauskunft', vergleich: 'Vergleich', finanzierung: 'Finanzierungsmappe' }[l.typ] || 'Link') + ': ' + (l.titel || ''), [l.gesendet && 'gesendet ' + fmtDT(l.gesendet), S.aufrufe ? `${S.aufrufe}× geöffnet` : l.typ === 'termin' ? '' : 'noch nicht geöffnet'].filter(Boolean).join(' · '), l.propertyId ? '#/objekte/' + l.propertyId : '#/anfragen']); }
+  for (const l of db.all('links')) if (l.contactId === id || Object.values(l.gaeste || {}).some(g => g.contactId === id)) { const S = db.get('linkstatus', l.id + ':s') || {}; L.push(['🔗', ({ objekt: 'Unterlagen', termin: 'Terminlink', auskunft: 'Selbstauskunft', vergleich: 'Vergleich', finanzierung: 'Finanzierungsmappe', bestaetigung: 'Terminbestätigung' }[l.typ] || 'Link') + ': ' + (l.titel || ''), [l.gesendet && 'gesendet ' + fmtDT(l.gesendet), S.aufrufe ? `${S.aufrufe}× geöffnet` : l.typ === 'termin' ? '' : 'noch nicht geöffnet'].filter(Boolean).join(' · '), l.propertyId ? '#/objekte/' + l.propertyId : '#/anfragen']); }
   for (const r of db.all('rechnungen')) if (r.contactId === id || r.eingabe?.kaeuferId === id) L.push(['€', 'Rechnung ' + (r.nr || ''), [fmtDate(r.datum), r.status].filter(Boolean).join(' · '), '#/finanzen']);
   for (const e of db.all('exposes')) if (e.contactId === id) L.push(['❏', 'Exposé ' + (e.objekt?.ort || ''), fmtDT(e.updated), '#/exposes/' + e.id]);
   return L.length ? html`<section class="card" data-kx-t="mehr"><h2>Unterlagen und Rechnungen</h2><ul class="list">${L.map(([i, t, s, h]) => html`<li><span class="kx-di" aria-hidden="true">${i}</span><div class="grow"><a class="ttl lnk" href="${h}">${t}</a><div class="sub">${s}</div></div></li>`)}</ul></section>` : '';
@@ -57,7 +60,7 @@ export function detail(el, id) {
   if (reiterVon !== id) { reiter = 'verlauf'; reiterVon = id; }
   const auf = db.all('tasks').filter(t => t.contactId === id && !t.done).sort((a, b) => (a.faellig || '9999').localeCompare(b.faellig || '9999')), deals = db.all('deals').filter(d => d.contactId === id);
   const t0 = today(), evs = db.all('events').filter(e => e.contactId === id && e.datum >= t0).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || ''))), props = db.all('properties').map(p => [p, rolle(p, id)]).filter(x => x[1].length), res = props.filter(([p]) => p.reserviertFuer === id && ['Reserviert', 'Notartermin'].includes(p.status)).map(([p]) => [p, reservierung(p)]);
-  const interesse = [...new Set([...deals, ...evs].map(d => d.propertyId))].map(p => p && db.get('properties', p)).filter(p => p && !props.some(x => x[0].id === p.id));
+  const interesse = [...new Set([...[...deals, ...evs].map(d => d.propertyId), ...(c.objekte || [])])].map(p => p && db.get('properties', p)).filter(p => p && !props.some(x => x[0].id === p.id));
   const bez = beziehungen(id), dop = doppelZu(c).filter(t => t.sicher), tel = nummern(c)[0] || '';
   const kauf = KAUF.test(c.kategorie || '') || deals.some(d => d.board === 'vertrieb') || INV.some(k => c[k]), such = c.sp_aktiv || /Interessent|Käufer|Investor/.test(c.kategorie || ''), matches = c.sp_aktiv ? matchesForContact(c) : [];
   const stand = [c.inv_datum, c.inv_am].map(x => String(x || '').slice(0, 10)).filter(x => /^\d{4}-\d\d-\d\d$/.test(x)).sort().pop() || '';   // von Hand geändert oder aus dem Website-Formular
@@ -72,7 +75,8 @@ export function detail(el, id) {
     <div class="kx-satz">${satzFeld({ kurz: true, platz: 'Was ist passiert? „will Samstag 14 Uhr besichtigen“', wert: entwurf.get(id) || '' })}</div>
     ${dop.length ? html`<div class="kx-warn"><span>Vermutlich doppelt: <a class="lnk" href="#/kontakte/${dop[0].c.id}">${fullName(dop[0].c)}</a> (gleiche ${dop[0].grund === 'Telefon' ? 'Nummer' : 'E-Mail'})</span><div class="kx-da"><button type="button" class="btn" data-kx-zus="${dop[0].c.id}">Zusammenführen</button><button type="button" class="btn ghost" data-kx-zwei="${dop[0].c.id}">Zwei Personen</button></div></div>` : ''}
     ${res.map(([p, r]) => { const f = fristText(r); return html`<div class="kx-warn kx-res ${r?.tage < 0 ? 'late' : ''}"><span>${p.status === 'Notartermin' ? 'Notartermin' : 'Reserviert'}: <a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></span><b>${p.status === 'Notartermin' ? [fmtDate(p.notarAm), p.notarZeit].filter(Boolean).join(', ') : p.reserviertBis ? f || 'bis ' + fmtDate(p.reserviertBis) : 'ohne Frist'}</b></div>`; })}
-    ${schritt(c, auf, deals)}
+    ${schritt(c, auf, deals, evs[0])}
+    ${KO.karte(c, evs.find(e => e.start) || evs[0])}
     ${raw(stecker('kontakt', c))}
     <nav class="kx-reiter" role="tablist">${[['verlauf', 'Verlauf'], ['angaben', 'Angaben'], ['mehr', `Verknüpft${nMehr ? ' · ' + nMehr : ''}`]].map(([k, l]) => html`<button type="button" role="tab" data-kx-r="${k}" aria-selected="${k === reiter ? 'true' : 'false'}">${l}</button>`)}</nav>
     <div class="kx-spalten"><div class="kx-links">
@@ -89,7 +93,7 @@ export function detail(el, id) {
         <label class="kx-schalter"><input type="checkbox" data-kx-ja="dsgvo" ${c.dsgvo ? raw('checked') : ''}><span>DSGVO-Einwilligung liegt vor</span></label>
         <p class="kx-fuss">Angelegt ${fmtDT(c.created)} · <button type="button" data-kx-alle>Alle Felder</button> · <button type="button" data-kx-mit>Zusammenführen</button> · ${c.status === 'Archiv' ? html`<button type="button" data-kx-aktiv>Aus dem Archiv holen</button>` : html`<button type="button" data-kx-arch>Archivieren</button>`} · <button type="button" data-kx-loesch>Löschen</button></p></section>
       <section class="card" data-kx-t="mehr"><h2>Aufgaben <button type="button" class="mini" data-kx-aufgabe>＋</button></h2>${auf.length ? html`<ul class="tasks">${auf.map(taskRow)}</ul>` : html`<p class="muted">Keine offenen Aufgaben</p>`}</section>
-      <section class="card" data-kx-t="mehr"><h2>Anstehende Termine <button type="button" class="mini" data-kx-termin>＋</button></h2>${evs.length ? html`<ul class="list">${evs.map(e => html`<li data-ev="${e.id}"><b class="when">${fmtDate(e.datum).slice(0, 6)}${e.start ? html`<br><small>${e.start}</small>` : ''}</b><div class="grow"><div class="ttl">${e.titel}</div><div class="sub">${[e.art, e.ort].filter(Boolean).join(' · ')}</div></div></li>`)}</ul>` : html`<p class="muted">Kein Termin geplant</p>`}</section>
+      <section class="card" data-kx-t="mehr"><h2>Anstehende Termine <button type="button" class="mini" data-kx-termin>＋</button></h2>${evs.length ? html`<ul class="list">${evs.map(e => html`<li data-ev="${e.id}"><b class="when">${fmtDate(e.datum).slice(0, 6)}${e.start ? html`<br><small>${e.start}</small>` : ''}</b><div class="grow"><div class="ttl">${e.titel} ${TB.marke(e)}</div><div class="sub">${[e.art, e.ort].filter(Boolean).join(' · ')}</div></div></li>`)}</ul>` : html`<p class="muted">Kein Termin geplant</p>`}</section>
       ${kauf ? html`<section class="card" data-kx-t="angaben"><h2>Investor-Profil ${stand ? html`<small class="muted">Stand ${fmtDate(stand)}</small>` : ''}</h2>${INV.map(k => zeile(c, k))}${fehlende(c, INV)}</section>` : ''}
       ${such ? html`<section class="card" data-kx-t="angaben"><h2>Suchprofil</h2><label class="kx-schalter"><input type="checkbox" data-kx-ja="sp_aktiv" ${c.sp_aktiv ? raw('checked') : ''}><span>Passende Objekte automatisch vorschlagen</span></label>${SP.map(k => zeile(c, k))}${c.sp_aktiv ? fehlende(c, SP) : ''}
         ${matches.length ? html`<h3>Passende Objekte</h3><ul class="list">${matches.slice(0, 5).map(x => html`<li><b class="when">${x.m.score}%</b><div class="grow"><div class="ttl">${pLink(x.p.id)}</div><div class="sub">${x.p.ort || ''} · ${eur(x.p.preis)}</div></div></li>`)}</ul>` : c.sp_aktiv ? html`<p class="muted">Aktuell passt kein Objekt.</p>` : ''}</section>` : ''}
@@ -108,7 +112,7 @@ export function detail(el, id) {
     if (d.kxZu) { reiter = 'angaben'; neu(); const k = el.querySelector(`[data-kx-angaben] [data-kx-f="${d.kxZu}"]`); if (k) { oeffnen(k, id, neu); el.querySelector('.kx-edit')?.scrollIntoView({ block: 'center' }); } return; }
     if (d.kxR) { reiter = d.kxR; box.dataset.reiter = reiter; box.querySelectorAll('[data-kx-r]').forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false')); return; }
     if ('kxWa' in d) return whatsapp(db.get('contacts', id));
-    if ('kxTermin' in d) return eventForm({ titel: 'Termin ' + fullName(c), contactId: id, propertyId: deals.find(boards.istOffen)?.propertyId || '' });
+    if ('kxTermin' in d) return eventForm({ titel: 'Termin ' + fullName(c), contactId: id, propertyId: deals.find(boards.istOffen)?.propertyId || KO.objekteVon(c)[0] || '' });
     if ('kxAufgabe' in d) return taskForm({ contactId: id, faellig: addDays(t0, 1) });
     if ('kxNotiz' in d) { box.querySelector('[data-sz-t]').focus(); return; }
     if ('kxPlan' in d) return naechsterSchritt(c);
@@ -125,6 +129,8 @@ export function detail(el, id) {
     if ('kxBez' in d) return beziehungDialog(c); if (d.kxBezweg) { await beziehungLoesen(id, d.kxBezweg); return toast('Verbindung gelöst'); }
     if ('kxExpose' in d) return expose(c, deals);
     if (d.ev) return terminVorschau(d.ev);
+    if ('koWahl' in d) return KO.waehlen(id);
+    if (d.koWeg) return KO.entfernen(id, d.koWeg);
   });
   const tagSetzen = async L => { const r = await aendern(id, { tags: L.join(', ') }); if (r) toast('✓ Tags gespeichert', '', { label: 'Rückgängig', fn: r.zurueck }); neu(); };
   const tagF = box.querySelector('[data-kx-tag]'), tagDazu = async () => { const v = tagF.value.split(',').map(s => s.trim()).filter(Boolean); tagF.value = ''; if (v.length) { const da = tags(db.get('contacts', id)); await tagSetzen([...da, ...v.filter(x => !da.some(y => y.toLowerCase() === x.toLowerCase()))]); } };

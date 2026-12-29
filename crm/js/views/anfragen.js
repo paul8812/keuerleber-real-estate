@@ -1,6 +1,7 @@
 // Anfragen: EIN Eingang für alles – Kapitalanleger-Leads (Website, Checks, von Hand; anfragen/lead-ansicht.js) und
 // Mietanfragen aus den Portalen (ohne-makler.net, je Inserat ein Ordner), oder beides zusammen in einer Liste.
 // Hier: sichten, vergleichen, mit einem Tipp anrufen/antworten, Besichtigung planen, zu- oder absagen.
+import * as TB from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import * as P from '../portal.js';
 import { html, raw, esc, modal, toast, fmtDT, fullName, uid, today } from '../util.js';
@@ -215,12 +216,13 @@ function karte(g, ins = [], mitOrdner = false) {
     <div class="an-kontakt">
       ${g.tel ? html`<a class="btn primary" href="tel:${telNr(g.tel)}" data-k>📞 ${g.tel}</a><a class="btn" href="https://wa.me/${wa(g.tel)}" target="_blank" rel="noopener" data-k>WhatsApp</a>` : ''}
       ${g.email ? html`<a class="btn" href="${mailLink(g, 'antwort')}" data-k title="${g.email}">✉ Antworten</a>` : ''}
-      <button type="button" class="btn" data-besichtigung>▦ Besichtigung</button>
+      <button type="button" class="btn" data-besichtigung>▦ Termin eintragen</button>
     </div>
     ${['absage', 'archiv'].includes(s) ? '' : html`<div class="an-kontakt kl-knoepfe">
       <button type="button" class="btn small" data-terminlink title="Interessent sucht sich selbst einen Besichtigungstermin aus">🗓 Terminlink schicken</button>
       <button type="button" class="btn small" data-auskunft title="Selbstauskunft als Online-Formular anfordern">📝 Selbstauskunft anfordern</button>
     </div>`}
+    ${(() => { const e = ['absage', 'archiv'].includes(s) ? null : TB.naechster(h.contactId, g.alle.map(a => a.id)); return e ? html`<div class="tb-karte">${TB.zeile(e)}${TB.bereich(e)}</div>` : ''; })()}
     ${KL.anfrageStatus(g, ins.find(i => i.k === inseratK(g)))}
     <div class="an-erg" role="group" aria-label="Ergebnis festhalten"><span class="muted small">Ergebnis:</span>${Object.entries(P.VERSUCH).map(([k, v]) => html`<button type="button" class="chip an-vb" data-versuch="${k}">${v.icon} ${v.name}</button>`)}</div>
     ${(h.versuche || []).length ? html`<ul class="an-verlauf">${[...h.versuche].reverse().slice(0, auf ? 20 : 3).map(v => html`<li><span aria-hidden="true">${P.VERSUCH[v.art]?.icon || '•'}</span><b>${P.VERSUCH[v.art]?.name || v.art}</b><small class="muted">${vorWann(v.zeit)} · ${fmtDT(v.zeit)}</small>${v.notiz ? html`<em>${v.notiz}</em>` : ''}</li>`)}${!auf && h.versuche.length > 3 ? html`<li class="muted small">+ ${h.versuche.length - 3} frühere</li>` : ''}</ul>` : ''}
@@ -298,7 +300,7 @@ function kartenBinden(el) {
   el.querySelectorAll('[data-absage]').forEach(a => a.addEventListener('click', () => { const g = grp(a); if (g) { P.status(g, 'absage'); toast(`${g.name}: Absage – Mail-Entwurf geöffnet`); } }));
   el.querySelectorAll('[data-besichtigung]').forEach(b => b.onclick = () => {
     const g = grp(b), h = g.haupt;
-    eventForm({ titel: `Besichtigung: ${g.name}`, art: 'Besichtigung', datum: today(), contactId: h.contactId || '', propertyId: P.objektFuer(h) || '', notiz: [g.tel, g.email].filter(Boolean).join(' · ') }, async () => { await P.status(g, 'besichtigung'); toast(`Besichtigung mit ${vorname(g.name)} geplant`); });
+    eventForm({ titel: `Besichtigung: ${g.name}`, anfrageId: h.id, art: 'Besichtigung', datum: today(), contactId: h.contactId || '', propertyId: P.objektFuer(h) || '', notiz: [g.tel, g.email].filter(Boolean).join(' · ') }, async () => { await P.status(g, 'besichtigung'); toast(`Besichtigung mit ${vorname(g.name)} geplant`); });
   });
   KL.anfrageBinden(el, grp, g => P.inserate().find(i => i.k === inseratK(g)));
   el.querySelectorAll('[data-notiz]').forEach(t => {

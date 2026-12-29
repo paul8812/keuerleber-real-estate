@@ -1,6 +1,7 @@
 // Schnell-Aktionen für Kontakte, Aufgaben, Vorgänge, Termine und Objekte:
 // ⋯-Knopf an jeder Zeile, Gedrückt-halten (Handy) bzw. Rechtsklick (Mac), und nach einem Anruf die Frage „Erreicht?“.
 // Nichts wird automatisch verschickt – Mails öffnen immer erst den Entwurf bzw. dein Mailprogramm.
+import * as TB from './termine/bestaetigung.js';
 import * as db from './db.js';
 import * as mail from './mail.js';
 import { toast, addDays, today, fullName, html, modal, sel } from './util.js';
@@ -97,7 +98,7 @@ export function terminAktionen(e) {
   const c = e.contactId && db.get('contacts', e.contactId), p = e.propertyId && db.get('properties', e.propertyId), ort = e.ort || (p ? adresse(p) : ''), L = [];
   if (c && nummer(c)) L.push(['📞 ' + fullName(c) + ' anrufen', () => { anrufStart(c.id); oeffne('tel:' + nummer(c)); }], ['💬 WhatsApp', () => whatsapp(c)]);
   if (ort) L.push(['🧭 Route', () => oeffne(route(ort))]);
-  if (c && c.email && e.datum >= today()) L.push(['✉ Terminbestätigung prüfen & senden', () => entwurfDialog({ ohneAufgabe: true, auto: 'tb:' + e.id, contactId: c.id, propertyId: e.propertyId, titel: 'Terminbestätigung' })]);
+  if (TB.moeglich(e)) L.push(['✉ Terminbestätigung schicken', () => TB.ansehen(e.id)]);
   if (e.datum <= today()) L.push(['✅ Hat stattgefunden – festhalten', () => e.contactId ? wieWars(e.id) : activityForm({ propertyId: e.propertyId, art: e.art === 'Besichtigung' ? 'besichtigung' : 'meeting' })]);
   L.push(['⏩ Einen Tag später', () => aendern(e.id, { datum: addDays(e.datum, 1) })]);
   if (c) L.push(['👤 Kontakt öffnen', () => { location.hash = '#/kontakte/' + c.id; }]);

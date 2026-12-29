@@ -11,6 +11,7 @@
 //   POST { t, a: "hochladen", key, name, typ, groesse }  → { ok, id, url } Finanzierungsmappe: einmalige Adresse zum Hochladen (PUT)
 //   POST { t, a: "hochgeladen", id } · { a: "dateiweg", id } → { ok, dateien }  Datei bestätigen / wieder entfernen
 //   POST { t, a: "mappe", daten, fertig? }               → { ok }        Angaben der Finanzierungsmappe speichern
+//   POST { t, a: "terminantwort", ja, text?, gilt }      → { ok, antwort } Termin bestätigen oder absagen (gilt = Stand, den der Kunde gesehen hat)
 // Geschrieben wird nur in „linkstatus“ (Aufrufe, Antworten), „wuensche“ (Anfragen des Kunden) und „events“ (gebuchte Termine) – nie in den Link selbst.
 // Keine Inhalte in Logs.
 
@@ -114,6 +115,13 @@ Deno.serve(async (req) => {
     }
     const a = String(b.a ?? "hole"), g = /^[a-z0-9]{4,16}$/.test(String(b.g ?? "")) ? String(b.g) : "";
     const gast: J | null = g && L.gaeste && typeof L.gaeste === "object" ? L.gaeste[g] ?? null : null;
+    // Terminbestätigung: es gilt immer der heutige Stand des Termins im Kalender
+    let T: J | null = null, gilt = "";
+    if (L.typ === "bestaetigung") {
+      T = (await rest("GET", `/rest/v1/records?select=data&id=eq.${encodeURIComponent(String(L.eventId ?? ""))}&collection=eq.events&user_id=eq.${uid}&limit=1`) ?? [])[0]?.data ?? null;
+      if (T && String(T.datum ?? "") < heute()) return antwort({ ok: false, fehler: "abgelaufen", absender: L.absender ?? null }, 410);
+      gilt = T ? [T.datum ?? "", T.start ?? "", T.ort ?? ""].join("|") : "";
+    }
     const kopf = { typ: L.typ, titel: L.titel ?? "", adresse: L.adresse ?? "", bild: L.bild ?? "", absender: L.absender ?? {}, name: gast?.name ?? L.name ?? "", text: L.text ?? "" };
 
     if (a === "hole") {
@@ -141,6 +149,8 @@ Deno.serve(async (req) => {
         return antwort({ ok: true, ...kopf, ort: L.ort ?? "", hinweis: L.hinweis ?? "", slots: frei(L, E), gast: gast ? { name: gast.name ?? "", email: gast.email ?? "", tel: gast.tel ?? "" } : null,
           mein: mein ? { datum: mein.datum, start: mein.start, ende: mein.ende ?? "" } : null });
       }
+      if (L.typ === "bestaetigung") return antwort({ ok: true, ...kopf, weg: !T, art: T?.art ?? "", termin: T ? { datum: T.datum, start: T.start ?? "", ende: T.ende ?? "", ort: T.ort ?? "" } : null, gilt,
+        antwort: T && S.termin?.fuer === gilt ? { ja: !!S.termin.ja, text: S.termin.text ?? "" } : null });
       if (L.typ === "auskunft") return antwort({ ok: true, ...kopf, vorgabe: { name: L.name ?? "", email: L.email ?? "", tel: L.tel ?? "" }, eingereicht: S.eingereicht ?? "", antwort: S.antwort ?? null });
       return antwort({ ok: false, fehler: "unbekannt" }, 404);
     }
@@ -185,6 +195,22 @@ Deno.serve(async (req) => {
       if (E.length) await rest("DELETE", `/rest/v1/records?user_id=eq.${uid}&collection=eq.events&id=in.(${E.map(e => `"${e.id}"`).join(",")})`, undefined, { Prefer: "return=minimal" });
       await statusAendern(token, uid, (s) => { s.storno = [...(Array.isArray(s.storno) ? s.storno : []), { gast: g, name: gast?.name ?? "", zeit: new Date().toISOString(), termin: E[0] ? `${E[0].datum} ${E[0].start}` : "" }].slice(-50); }).catch(() => {});
       return antwort({ ok: true, n: E.length });
+    }
+
+    if (a === "terminantwort" && L.typ === "bestaetigung") {
+      if (!T) return antwort({ ok: false, fehler: "Dieser Termin findet nicht mehr statt. Bitte melden Sie sich bei uns.", neu: true }, 409);
+      if (String(b.gilt ?? "") !== gilt) return antwort({ ok: false, fehler: "Der Termin wurde inzwischen geändert.", neu: true }, 409);   // nie etwas bestätigen, das der Kunde so nicht gesehen hat
+      if (b.v) return antwort({ ok: true, antwort: { ja: b.ja === true, text: text(b.text, 500) }, vorschau: true });
+      const t: J = { ja: b.ja === true, text: b.ja === true ? "" : text(b.text, 500), zeit: new Date().toISOString(), fuer: gilt, datum: T.datum, start: T.start ?? "", eventId: L.eventId, name: text(L.name, 120) };
+      let zuviel = false;
+      await statusAendern(token, uid, (s) => {
+        zuviel = false;
+        if (s.termin?.fuer === gilt && !!s.termin.ja === t.ja && (s.termin.text ?? "") === t.text) return;   // doppelt getippt
+        if ((Number(s.terminRunden) || 0) >= 12) { zuviel = true; return; }
+        s.terminRunden = (Number(s.terminRunden) || 0) + 1; s.termin = t; s.letzter = t.zeit;
+      });
+      if (zuviel) return antwort({ ok: false, fehler: "Bitte melden Sie sich direkt bei uns." }, 429);
+      return antwort({ ok: true, antwort: { ja: t.ja, text: t.text } });
     }
 
     if (a === "auskunft" && L.typ === "auskunft") {

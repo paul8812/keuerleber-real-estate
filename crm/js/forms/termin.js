@@ -1,4 +1,6 @@
 // Termin- und Aufgaben-Dialog: oben ein Satz in normaler Sprache, darunter alles zum Antippen.
+import * as TB from '../termine/bestaetigung.js';
+import { objekteVon, auswahlFuer, hinterlegen } from '../kontakte/objekte.js';
 import { istOffen } from '../boards.js';
 import * as db from '../db.js';
 import { html, raw, inp, area, sel, chk, modal, toast, today, addDays, fmtDate, fullName } from '../util.js';
@@ -74,8 +76,8 @@ function artRaten(e) {
 /** eventForm({ contactId, propertyId, datum, start, art, … }, gespeichert => …) – vorgabe._zeile füllt die oberste Zeile */
 export function eventForm(vorgabe = {}, done) {
   const { _zeile = '', ...e } = vorgabe, isNew = !e.id;
-  if (isNew && e.contactId && !e.propertyId) { const ps = [...new Set(offeneDeals(e.contactId).map(d => d.propertyId).filter(id => id && db.get('properties', id)))]; if (ps.length === 1) e.propertyId = ps[0]; }
-  const st = { art: e.art ? (e.art === 'Sonstiges' && (e.ort === 'Telefon' || /^Rückruf/.test(e.titel || '')) ? 'Telefonat' : e.art) : isNew ? artRaten(e) : 'Sonstiges', wo: FERN.includes(e.ort) ? e.ort : 'vor', kern: '', erin: erinnerungen(e) };
+  if (isNew && e.contactId && !e.propertyId) { const ps = [...new Set(offeneDeals(e.contactId).map(d => d.propertyId).filter(id => id && db.get('properties', id)))]; if (ps.length === 1) e.propertyId = ps[0]; else if (!ps.length) { const o = objekteVon(db.get('contacts', e.contactId)); if (o.length === 1) e.propertyId = o[0]; } }
+  const st = { mit: [...(e.mitObjekte || [])], bestaetigen: false, art: e.art ? (e.art === 'Sonstiges' && (e.ort === 'Telefon' || /^Rückruf/.test(e.titel || '')) ? 'Telefonat' : e.art) : isNew ? artRaten(e) : 'Sonstiges', wo: FERN.includes(e.ort) ? e.ort : 'vor', kern: '', erin: erinnerungen(e) };
   if (st.art === 'Telefonat') st.wo = 'Telefon';
   // Was du selbst geändert hast, fasst die Automatik nicht mehr an
   const hand = { art: !!e.art, titel: !titelIstAuto(e), ort: !!e.ort && !FERN.includes(e.ort) && e.ort !== vorOrt(e), zeit: !!e.start, dauer: !!(e.start && e.ende), erin: false, datum: !!e.datum };
@@ -93,6 +95,7 @@ export function eventForm(vorgabe = {}, done) {
       <div data-mituhr><div class="tf-zeiten" data-zeiten role="group" aria-label="Beginn"></div></div><p class="tf-warn" data-warn hidden></p>
       <div class="tf-reihe tf-dauer" role="group" aria-label="Dauer">${DAUERN.map(d => chip('dauer', d, dauerText(d), d === dauer))}${chip('ganz', '1', 'Ganztägig', !start)}</div></div>
     ${kontaktFeld('contactId', 'Mit wem?', e.contactId)}${objektFeld('propertyId', 'Objekt', e.propertyId)}
+    <div class="full tf-block" data-objbox hidden></div>
     <div class="full tf-block"><span class="tf-l">Wo?</span><div class="tf-reihe">${[['vor', '📍 Vor Ort'], ['Telefon', '📞 Telefon'], ['Video', '🎥 Video']].map(([k, l]) => chip('wo', k, l, k === st.wo))}</div>
       <input type="text" name="ort" value="${e.ort || ''}" autocomplete="off" aria-label="Ort" placeholder="Adresse oder Treffpunkt"></div>
     <div class="full tf-block"><span class="tf-l">Erinnerung</span><div class="tf-reihe" data-erinbox role="group" aria-label="Erinnerung vor dem Termin">${chip('erin', '0', 'Keine', !st.erin.length)}${[...new Set([...ERINNERUNG_WAHL.map(x => x[0]), ...st.erin])].sort((a, b) => a - b).map(m => chip('erin', m, minText(m), st.erin.includes(m)))}</div><p class="tf-hin" data-erinhin hidden>Ganztägige Termine haben keine Uhrzeit, an die erinnert werden kann.</p></div>
@@ -101,17 +104,20 @@ export function eventForm(vorgabe = {}, done) {
     {
       onSave: async v => {
         const alt = e.id ? db.get('events', e.id) || e : e;   // frisch lesen: der Google-Abgleich kann inzwischen eine Google-ID vergeben haben
-        const rec0 = { ...alt, titel: v.titel, art: st.art === 'Telefonat' ? 'Sonstiges' : st.art, datum: v.datum, start: v.start, ende: v.start ? v.ende || v.start : '', ort: v.ort, contactId: v.contactId, propertyId: v.propertyId, notiz: v.notiz, ...(hand.erin ? erinnerungFelder(st.erin) : {}) };
+        const rec0 = { ...alt, titel: v.titel, art: st.art === 'Telefonat' ? 'Sonstiges' : st.art, datum: v.datum, start: v.start, ende: v.start ? v.ende || v.start : '', ort: v.ort, contactId: v.contactId, propertyId: v.propertyId, notiz: v.notiz, ...(st.mit.length || alt.mitObjekte ? { mitObjekte: v.propertyId ? st.mit.filter(x => x !== v.propertyId) : [] } : {}), ...(hand.erin ? erinnerungFelder(st.erin) : {}) };
         if (alt.danach && !isNew && v.datum >= today() && v.datum !== alt.datum) { rec0.danach = ''; rec0.ergebnis = ''; }
         const vorher = isNew ? null : { ...alt }, rec = await db.save('events', rec0); let akt = null;
         if (isNew && v.contactId) akt = await db.log(rec.art === 'Besichtigung' ? 'besichtigung' : 'meeting', `${st.art} geplant am ${fmtDate(v.datum)}${v.start ? ' ' + v.start : ''}`, { contactId: v.contactId, propertyId: v.propertyId });
         const V = isNew && v.contactId && v.propertyId && rec.art === 'Besichtigung' ? db.all('deals').filter(d => d.contactId === v.contactId && ['vertrieb', 'miete'].includes(d.board) && !d.propertyId && istOffen(d)) : [], leer = V.length === 1 && !db.all('deals').some(d => d.contactId === v.contactId && d.propertyId === v.propertyId) ? V[0] : null;
         if (leer) await db.save('deals', { ...leer, propertyId: v.propertyId });   // Wohnung am Vorgang ergänzen
-        toast(`${isNew ? 'Termin eingetragen' : 'Termin gespeichert'}: ${tagKurz(rec.datum)}${rec.start ? ', ' + rec.start : ''}`, '', { label: 'Rückgängig', fn: async () => {
-          if (isNew) { if (leer) await db.save('deals', { ...db.get('deals', leer.id), propertyId: '' }); await db.del('events', rec.id); if (akt) await db.del('activities', akt.id); } else { const j = db.get('events', rec.id) || rec; await db.save('events', { ...j, ...vorher, googleId: j.googleId, googleSynced: j.googleSynced }); }
+        const weg = isNew && rec.art === 'Besichtigung' && v.contactId ? await hinterlegen(v.contactId, [v.propertyId, ...(rec.mitObjekte || [])]) : null;   // Objekte beim Kontakt merken
+        if (st.bestaetigen) setTimeout(() => TB.senden(rec.id), 0);
+        else toast(`${isNew ? 'Termin eingetragen' : 'Termin gespeichert'}: ${tagKurz(rec.datum)}${rec.start ? ', ' + rec.start : ''}`, '', { label: 'Rückgängig', fn: async () => {
+          if (isNew) { if (weg) await weg(); if (leer) await db.save('deals', { ...db.get('deals', leer.id), propertyId: '' }); await db.del('events', rec.id); if (akt) await db.del('activities', akt.id); } else { const j = db.get('events', rec.id) || rec; await db.save('events', { ...j, ...vorher, googleId: j.googleId, googleSynced: j.googleSynced }); }
         } });
         done && done(rec);
       },
+      onMount: m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn tf-tb'; b.dataset.tfTb = ''; b.hidden = true; const F = m.querySelector('form'); m.querySelector('footer').append(b); b.onclick = () => { st.bestaetigen = true; F.requestSubmit(); setTimeout(() => { st.bestaetigen = false; }, 0); }; },
       danger: isNew ? null : { label: 'Löschen', confirm: 'Termin löschen?', fn: async () => { const { entfernen } = await import('../termine/vorschau.js'); await entfernen(e.id, 'Termin gelöscht'); done && done(); } },
     });
   el.querySelector('.modal').classList.add('tf-modal');
@@ -119,6 +125,21 @@ export function eventForm(vorgabe = {}, done) {
   let gelesen = null, spaet = false;
   const stand = () => ({ art: st.art, ort: q('ort').value, contactId: q('contactId').value, propertyId: q('propertyId').value });
 
+  // Objekte zum Antippen: was beim Kontakt hinterlegt ist, freie Mietwohnungen bei Mietinteressenten, Wohnungen im selben Haus
+  const objekteZeichnen = () => {
+    const box = el.querySelector('[data-objbox]'), s = stand(), an = [s.propertyId, ...st.mit].filter(Boolean), L = st.art === 'Besichtigung' || st.mit.length ? auswahlFuer(s.contactId, an) : [], key = L.map(p => p.id).join() + '/' + an.join();
+    if (box.dataset.key === key) return; box.dataset.key = key; box.hidden = !L.length || (L.length === 1 && an.length === 1);
+    box.innerHTML = box.hidden ? '' : html`<span class="tf-l">Was wird besichtigt? <small class="muted">Mehrere möglich</small></span><div class="tf-reihe tf-wrap">${L.map(p => chip('obj', p.id, TB.kurzName(p), an.includes(p.id)))}</div>`.s;
+    box.querySelectorAll('[data-obj]').forEach(b => b.onclick = () => {
+      const id = b.dataset.obj, h = q('propertyId').value;
+      if (id === h) { const n = st.mit.shift() || ''; setzen(aw('properties'), n); } else if (st.mit.includes(id)) st.mit = st.mit.filter(x => x !== id); else if (!h) setzen(aw('properties'), id); else st.mit.push(id);
+      zeigen();
+    });
+  };
+  const tbKnopf = () => {
+    const b = el.querySelector('[data-tf-tb]'); if (!b) return; const s = stand(), E = TB.empfaenger({ ...e, contactId: s.contactId }), vorbei = q('datum').value < today();
+    b.hidden = !q('start').value || vorbei || !(E.email || E.tel); b.textContent = E.email ? '✉ Speichern + Bestätigung senden' : '💬 Speichern + Bestätigung senden'; b.title = `an ${E.email || E.tel}`;
+  };
   const tageZeichnen = () => {
     const box = el.querySelector('[data-tage]'), t0 = today(), d0 = q('datum').value, ab = d0 && (d0 < t0 || d0 > addDays(t0, 13)) ? addDays(d0, -((wtag(d0) + 6) % 7)) : t0, zahl = {};
     db.all('events').forEach(x => { if (x.id !== e.id) zahl[x.datum] = (zahl[x.datum] || 0) + 1; });
@@ -137,6 +158,7 @@ export function eventForm(vorgabe = {}, done) {
     if (!hand.titel) q('titel').value = st.kern || autoTitel(s);
     markiere(el, 'dauer', x => !!an && +x === dauer); markiere(el, 'ganz', () => !an); markiere(el, 'art', x => x === st.art); markiere(el, 'wo', x => x === st.wo); markiere(el, 'erin', x => +x ? st.erin.includes(+x) : !st.erin.length);
     el.querySelector('[data-mituhr]').hidden = !an; el.querySelector('[data-erinbox]').hidden = !an; el.querySelector('[data-erinhin]').hidden = !!an; q('ende').disabled = !an;
+    objekteZeichnen(); tbKnopf();
     kurz.innerHTML = html`<b>${q('titel').value}</b><span>${d ? tagKurz(d) : ''}${an ? html` · ${an}–${q('ende').value} · ${dauerText(dauer)}` : ' · ganztägig'}${tel ? html` · <a href="${telLink(tel)}">📞 ${tel}</a>` : c ? ' · keine Nummer hinterlegt' : ''}</span>${k.length ? html`<span class="tf-belegt">⚠ belegt: ${k[0].titel}</span>` : ''}
       ${w && !s.contactId && w.kontakte.length ? html`<span class="tf-wer">Wer genau? ${w.kontakte.map(x => html`<button type="button" class="tf-chip" data-kid="${x.id}">${fullName(x)}</button>`)}</span>` : ''}${w && !s.propertyId && w.objekte.length ? html`<span class="tf-wer">Welches Objekt? ${w.objekte.slice(0, 4).map(x => html`<button type="button" class="tf-chip" data-oid="${x.id}">${x.titel}</button>`)}</span>` : ''}`.s;
     kurz.querySelectorAll('[data-kid]').forEach(b => b.onclick = () => setzen(aw('contacts'), b.dataset.kid)); kurz.querySelectorAll('[data-oid]').forEach(b => b.onclick = () => setzen(aw('properties'), b.dataset.oid));

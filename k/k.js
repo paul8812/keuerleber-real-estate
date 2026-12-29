@@ -2,20 +2,13 @@
 // Der Teil hinter dem # ist der persönliche Link (wird nicht an den Webserver übertragen).
 import { ABSCHNITTE, ERKLAERUNG, DATENSCHUTZ, sichtbar, fehlend, pdf, pdfName } from '/crm/js/selbstauskunft.js';
 
-import { h, api, token, gast, setze, meldung, tagText, fussZeile, kopf, kontaktKarte } from './basis.js';
+import { h, api, token, gast, setze, meldung, tagText, fussZeile, kopf, kontaktKarte, ics } from './basis.js';
 import { objekt } from './objekt.js';
 import { vergleich } from './vergleich.js';
 import { mappe } from './mappe.js';
+import { bestaetigung } from './bestaetigung.js';
 
 // ---------------------------------------------------------------- Besichtigungstermin
-function ics(D, t) {
-  const z = s => s.replace(/[-:]/g, ''), ende = t.ende || `${String((Number(t.start.slice(0, 2)) + (Number(t.start.slice(3)) >= 30 ? 1 : 0)) % 24).padStart(2, '0')}:${Number(t.start.slice(3)) >= 30 ? String(Number(t.start.slice(3)) - 30).padStart(2, '0') : String(Number(t.start.slice(3)) + 30).padStart(2, '0')}`;
-  const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
-  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Keuerleber Immobilien//Termin//DE', 'BEGIN:VEVENT', `UID:${token.slice(0, 12)}-${z(t.datum)}${z(t.start)}@keuerleber-immobilien.de`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-    `DTSTART;TZID=Europe/Berlin:${z(t.datum)}T${z(t.start)}00`, `DTEND;TZID=Europe/Berlin:${z(t.datum)}T${z(ende)}00`, `SUMMARY:${esc('Besichtigung: ' + (D.titel || 'Wohnung'))}`, `LOCATION:${esc(D.ort || D.adresse)}`,
-    `DESCRIPTION:${esc([D.absender?.firma, D.absender?.name, D.absender?.tel].filter(Boolean).join(' · '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
-  const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })), download: 'Besichtigung.ics' }); document.body.append(a); a.click(); a.remove();
-}
 function gebucht(D, t, neu) {
   setze(h('p.ueber', {}, 'Besichtigung'), h('h1', {}, D.titel || 'Besichtigungstermin'),
     h('div.karte', {},
@@ -141,8 +134,8 @@ function auskunft(D) {
   if (!/^[a-z0-9]{20,48}$/.test(token)) { setze(h('h1', {}, 'Link unvollständig'), h('div.karte', {}, h('p', {}, 'Bitte öffnen Sie den Link noch einmal direkt aus unserer Nachricht.'))); fussZeile(); return; }
   try {
     const D = await api('hole'); fussZeile(D.absender);
-    document.title = `${D.typ === 'termin' ? 'Besichtigung' : D.typ === 'auskunft' ? 'Selbstauskunft' : D.typ === 'vergleich' ? 'Ihr Vergleich' : D.typ === 'finanzierung' ? 'Finanzierungsmappe' : 'Unterlagen'} – ${D.absender?.firma || 'Keuerleber Immobilien'}`;
-    (({ termin, auskunft, vergleich, finanzierung: mappe })[D.typ] || objekt)(D);
+    document.title = `${D.typ === 'termin' ? 'Besichtigung' : D.typ === 'bestaetigung' ? 'Ihr Termin' : D.typ === 'auskunft' ? 'Selbstauskunft' : D.typ === 'vergleich' ? 'Ihr Vergleich' : D.typ === 'finanzierung' ? 'Finanzierungsmappe' : 'Unterlagen'} – ${D.absender?.firma || 'Keuerleber Immobilien'}`;
+    (({ termin, auskunft, vergleich, finanzierung: mappe, bestaetigung })[D.typ] || objekt)(D);
   } catch (e) {
     fussZeile(e.daten?.absender || {});
     const abg = e.status === 410;

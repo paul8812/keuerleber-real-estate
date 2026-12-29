@@ -1,4 +1,5 @@
 // Google-Kalender- und Kontakte-Sync (OAuth im Browser, Google Identity Services). Benötigt eigene Client-ID.
+import * as TB from './termine/bestaetigung.js';
 import * as db from './db.js';
 import { today, addDays } from './util.js';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/contacts.readonly';
@@ -64,7 +65,7 @@ async function api(url, opts = {}) {
 }
 const CAL = 'https://www.googleapis.com/calendar/v3/calendars/primary/events';
 const gBody = e => {
-  const tz = 'Europe/Berlin', body = { summary: e.titel, location: e.ort || '', description: [e.art, e.notiz].filter(Boolean).join('\n'), extendedProperties: { private: { crmId: e.id } } };
+  const tz = 'Europe/Berlin', body = { summary: TB.vorTitel(e) + e.titel, location: e.ort || '', description: [e.art, e.notiz].filter(Boolean).join('\n'), extendedProperties: { private: { crmId: e.id } } };
   if (e.start) { body.start = { dateTime: `${e.datum}T${e.start}:00`, timeZone: tz }; body.end = { dateTime: `${e.ende && e.ende < e.start ? addDays(e.datum, 1) : e.datum}T${e.ende || e.start}:00`, timeZone: tz }; }
   else { body.start = { date: e.datum }; body.end = { date: addDays(e.datum, 1) }; }
   return body;
