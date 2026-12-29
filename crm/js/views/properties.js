@@ -28,19 +28,19 @@ export async function websiteVeroeffentlichen(btn) {
 }
 
 const merk = (k, v) => { try { if (v === undefined) return localStorage.getItem('kre-obj-' + k) || ''; localStorage.setItem('kre-obj-' + k, v); } catch { return ''; } };
-let q = '', st = '', art = '', verm = '', haus = '', luecken = false, ansicht = merk('ansicht') || 'karten', sort = 'status', ab = false;
+let q = '', st = '', art = '', haus = '', luecken = false, bereich = merk('bereich'), ansicht = merk('ansicht') || 'karten', sort = 'status', ab = false;
 const FREI = ['Aktiv'], RES = ['Reserviert', 'Notartermin'], WEG = ['Verkauft / Vermietet'], GRUPPEN = { '#frei': FREI, '#res': RES, '#weg': WEG };
 
 const SPALTEN = [['titel', 'Objekt', p => (p.titel || '').toLowerCase()], ['status', 'Status', p => OBJEKT_STATUS.indexOf(p.status)], ['zimmer', 'Zimmer', p => p.zimmer], ['flaeche', 'm²', p => p.flaeche], ['preis', 'Preis', p => p.preis], ['m2', '€/m²', p => istKauf(p) ? kennzahlen(p).m2 : null], ['miete', 'Miete', miete], ['rendite', 'Rendite', p => kennzahlen(p).brutto], ['wer', 'Käufer / Interessent', p => V.offeneKarten(p).length], ['fehlt', 'Fehlt', p => fehlt(p).length]];
 function rows() {
   const s = q.toLowerCase().trim().split(/\s+/).filter(Boolean), f = SPALTEN.find(x => x[0] === sort)[2];
-  return db.all('properties').filter(p => (!st ? p.status !== 'Archiv' : GRUPPEN[st] ? GRUPPEN[st].includes(p.status) : p.status === st) && (!art || p.art === art) && (!verm || (p.vermarktung || 'Kauf') === verm) && (!haus || (p.haus && hausKey(p.haus) === haus)) && (!luecken || fehlt(p).length)
+  return db.all('properties').filter(p => (!st ? p.status !== 'Archiv' : GRUPPEN[st] ? GRUPPEN[st].includes(p.status) : p.status === st) && (!art || p.art === art) && (!bereich || (istKauf(p) ? 'kauf' : 'miete') === bereich) && (!haus || (p.haus && hausKey(p.haus) === haus)) && (!luecken || fehlt(p).length)
     && s.every(w => [p.titel, p.nr, p.ort, p.strasse, p.plz, p.haus, p.einheit, p.etage, V.nameVon(p.eigentuemerId), V.nameVon(p.reserviertFuer)].join(' ').toLowerCase().includes(w)))
     .sort((a, b) => { const x = f(a), y = f(b), lx = x == null || x === '', ly = y == null || y === ''; const r = lx || ly ? lx - ly : (typeof x === 'string' ? x.localeCompare(y, 'de', { numeric: true }) : x - y) * (ab ? -1 : 1); return r || (b.created || '').localeCompare(a.created || ''); });
 }
 const fehltKnopf = p => { const F = fehlt(p); return F.length ? html`<button type="button" class="ob-fehlt" data-fehlt="${p.id}:${F[0][0]}" title="Es fehlt: ${F.map(x => x[1]).join(', ')}">${F.length === 1 ? F[0][1] + ' fehlt' : F.length + ' Angaben fehlen'}</button>` : ''; };
 const karte = p => { const img = bildVon(p), r = V.reservierung(p), k = kennzahlen(p), n = V.offeneKarten(p).length; return html`<article class="ob-karte"><a class="pcard" href="#/objekte/${p.id}"><div class="pimg" style="${img ? `background-image:url('${img.replace(/['")\\]/g, '')}')` : ''}">${img ? '' : '⌂'}${p.webLive && WEB_AN() ? html`<span class="pweb" title="Auf der Website">🌐 online</span>` : ''}</div>
-    <div class="pbody"><div class="pnr">${p.nr} · ${p.vermarktung || 'Kauf'} · ${p.art}</div><h3>${p.titel}</h3><div class="sub">${adresse(p)}</div>
+    <div class="pbody"><div class="pnr">${p.nr} · ${istKauf(p) ? 'Kapitalanlage' : 'Vermietung'} · ${p.art}</div><h3>${p.titel}</h3><div class="sub">${adresse(p)}</div>
     <div class="pfacts"><b>${p.preis ? eur(p.preis) : 'Preis offen'}${p.preis && !istKauf(p) ? '/Monat' : ''}</b><span>${p.flaeche ? num(p.flaeche, 1) + ' m²' : ''}</span><span>${p.zimmer ? num(p.zimmer, 1) + ' Zi.' : ''}</span><span>${k.brutto ? p1(k.brutto) : ''}</span></div></div></a>
     <div class="ob-kfuss">${statusWahl(p)}<span class="ob-kwer">${r?.contactId ? html`${werZelle(p)}` : n ? html`<span class="muted">${n} Interessent${n === 1 ? '' : 'en'}</span>` : ''}</span>${fehltKnopf(p)}</div></article>`; };
 const zeile = p => { const k = kennzahlen(p), F = fehlt(p); return html`<tr data-id="${p.id}"><td class="t"><a href="#/objekte/${p.id}"><b>${p.titel}</b><small>${[p.nr, p.strasse, p.ort].filter(Boolean).join(' · ')}</small></a></td><td class="s">${statusWahl(p)}</td><td class="z" data-l="Zimmer">${p.zimmer ? num(p.zimmer, 1) : '–'}</td><td class="z" data-l="m²">${p.flaeche ? num(p.flaeche, 1) : '–'}</td>
@@ -59,7 +59,7 @@ function list(el) {
 }
 function fehltBinden(el) { el.querySelectorAll('[data-fehlt]').forEach(b => b.onclick = e => { e.stopPropagation(); const [id, k] = b.dataset.fehlt.split(':'); k === 'bild' ? titelbild(id) : propertyForm(db.get('properties', id), null, { feld: k }); }); }
 
-export function render(el, id) { id?.startsWith('haus~') ? hausSeite(el, decodeURIComponent(id.slice(5))) : id ? detail(el, id) : overview(el); }
+export function render(el, id) { if (id === 'vermietung' || id === 'kapitalanlagen') { bereich = id === 'vermietung' ? 'miete' : 'kauf'; merk('bereich', bereich); return overview(el); } id?.startsWith('haus~') ? hausSeite(el, decodeURIComponent(id.slice(5))) : id ? detail(el, id) : overview(el); }
 
 // Dateien oder ein Ordner auf die Objektliste gezogen → Objekt daraus anlegen
 function ablage(el) {
@@ -69,16 +69,16 @@ function ablage(el) {
   el.addEventListener('drop', async e => { aus(); if (!hier(e)) return; e.preventDefault(); const files = await ausDrop(e.dataTransfer); if (files.length) ordnerDlg({ files }); else toast('In dem Ordner sind keine Dateien', 'err'); });
 }
 function overview(el) {
-  const alle = db.all('properties').filter(p => p.status !== 'Archiv'), kauf = alle.filter(p => istKauf(p) && !WEG.includes(p.status)), n = L => alle.filter(p => L.includes(p.status)).length, H = haeuser().filter(h => h.L.some(p => p.status !== 'Archiv')), VS = hausVorschlaege(), A = V.ablaufend(), vg = L => L.reduce((s, p) => s + verguetung(p), 0), lk = alle.filter(p => fehlt(p).length).length;
+  const ohneArchiv = db.all('properties').filter(p => p.status !== 'Archiv'), nK = ohneArchiv.filter(istKauf).length, nM = ohneArchiv.length - nK, imB = p => !bereich || (istKauf(p) ? 'kauf' : 'miete') === bereich, alle = ohneArchiv.filter(imB), mieten = bereich === 'miete', kauf = alle.filter(p => istKauf(p) && !WEG.includes(p.status)), n = L => alle.filter(p => L.includes(p.status)).length, H = haeuser().filter(h => h.L.some(p => p.status !== 'Archiv' && imB(p))), VS = hausVorschlaege().filter(v => v.L.some(imB)), A = V.ablaufend(), vg = L => L.reduce((s, p) => s + verguetung(p), 0), lk = alle.filter(p => fehlt(p).length).length;
   if (haus && !H.some(h => h.key === haus)) haus = '';
   el.innerHTML = html`<div class="head ob-uhead"><h1>Objekte <small id="pcount" class="muted"></small></h1><div class="actions"><button class="btn" data-exp>Export</button>${WEB_AN() ? html`<button class="btn ${W.websiteAusstehend() ? 'primary' : ''}" data-pub>🌐 Website aktualisieren${W.websiteAusstehend() ? ' •' : ''}</button>` : ''}<span class="or-neu"><button class="btn" data-ordner-neu>Aus Unterlagen anlegen</button></span><button class="btn" data-mehrere>+ Haus mit Wohnungen</button><button class="btn primary" data-new>+ Objekt</button></div></div>
+    <nav class="ob-bereich" role="tablist" aria-label="Bereich">${[['', 'Alle', nK + nM], ['kauf', 'Kapitalanlagen', nK], ['miete', 'Vermietung', nM]].map(([k, l, n]) => html`<button type="button" role="tab" data-bereich="${k}" aria-selected="${bereich === k ? 'true' : 'false'}">${l} <i>${n}</i></button>`)}</nav>
     ${A.length ? html`<section class="ob-ablauf">${A.map(({ p, r }) => html`<div class="${r.tage < 0 ? 'ueber' : ''}"><span><a href="#/objekte/${p.id}"><b>${p.titel}</b></a> · ${V.nameVon(r.contactId) || 'ohne Kontakt'} · ${V.fristText(r)}</span><span class="k"><button type="button" class="btn" data-lang="${p.id}">+7 Tage</button><button type="button" class="btn" data-los="${p.id}">Auflösen</button></span></div>`)}</section>` : ''}
-    <div class="ob-zahlen ueb">${[['#frei', n(FREI), 'verfügbar'], ['#res', n(RES), 'reserviert'], ['#weg', n(WEG), 'verkauft / vermietet']].map(([k, z, l]) => html`<button type="button" class="${st === k ? 'on' : ''}" data-gr="${k}"><b>${z}</b><span>${l}</span></button>`)}
-      <div title="Kaufpreise aller noch nicht verkauften Objekte"><b>${eur(kauf.reduce((s, p) => s + (Number(p.preis) || 0), 0))}</b><span>Volumen offen</span></div><div title="Vergütung aller noch nicht verkauften Kaufobjekte"><b>${eur(vg(kauf))}</b><span>Vergütung offen · ${eur(vg(kauf.filter(p => RES.includes(p.status))))} reserviert</span></div></div>
+    <div class="ob-zahlen ueb">${[['#frei', n(FREI), mieten ? 'frei' : 'verfügbar'], ['#res', n(RES), 'reserviert'], ['#weg', n(WEG), mieten ? 'vermietet' : bereich ? 'verkauft' : 'verkauft / vermietet']].map(([k, z, l]) => html`<button type="button" class="${st === k ? 'on' : ''}" data-gr="${k}"><b>${z}</b><span>${l}</span></button>`)}
+      ${mieten ? html`<div title="Kaltmieten aller Mietobjekte"><b>${eur(alle.reduce((s, p) => s + (Number(p.preis) || 0), 0))}</b><span>Kaltmiete im Monat</span></div>` : html`<div title="Kaufpreise aller noch nicht verkauften Objekte"><b>${eur(kauf.reduce((s, p) => s + (Number(p.preis) || 0), 0))}</b><span>Volumen offen</span></div><div title="Vergütung aller noch nicht verkauften Kaufobjekte"><b>${eur(vg(kauf))}</b><span>Vergütung offen · ${eur(vg(kauf.filter(p => RES.includes(p.status))))} reserviert</span></div>`}</div>
     ${H.length || VS.length ? html`<div class="ob-haeuser">${H.map(h => { const L = h.L.filter(p => p.status !== 'Archiv'), s = stand(L); return html`<a href="${hausLink(h.L[0])}"><b>${h.name}</b><small>${L.length} ${L.length === 1 ? 'Einheit' : 'Einheiten'} · ${s.frei} frei${s.res ? ` · ${s.res} reserviert` : ''}</small>${balken(L)}</a>`; })}${VS.map((v, i) => html`<button type="button" class="vor" data-vs="${i}"><b>${v.name}</b><small>${v.L.length} Objekte an dieser Adresse – als Haus zusammenfassen</small></button>`)}</div>` : ''}
     <div class="filters ob-filter"><input type="search" id="pq" aria-label="Objekte durchsuchen" placeholder="Titel, Adresse, Käufer, Verkäufer …" value="${q}">
     <select id="ps" aria-label="Status"><option value="">Alle (ohne Archiv)</option>${[['#frei', 'Verfügbar'], ['#res', 'Reserviert + Notar'], ...OBJEKT_STATUS.map(s => [s, s])].map(([v, l]) => html`<option value="${v}" ${v === st ? raw('selected') : ''}>${l}</option>`)}</select>
-    <select id="pv" aria-label="Kauf oder Miete"><option value="">Kauf & Miete</option>${['Kauf', 'Miete'].map(s => html`<option ${s === verm ? raw('selected') : ''}>${s}</option>`)}</select>
     ${H.length ? html`<select id="ph" aria-label="Haus"><option value="">Alle Häuser</option>${H.map(h => html`<option value="${h.key}" ${h.key === haus ? raw('selected') : ''}>${h.name}</option>`)}</select>` : html`<select id="pa" aria-label="Objektart"><option value="">Alle Arten</option>${OBJEKT_ARTEN.map(s => html`<option ${s === art ? raw('selected') : ''}>${s}</option>`)}</select>`}</div>
     <div class="ob-leiste"><div class="ob-schalter" role="group" aria-label="Ansicht"><button type="button" data-an="karten" class="${ansicht === 'karten' ? 'on' : ''}">Karten</button><button type="button" data-an="tabelle" class="${ansicht === 'tabelle' ? 'on' : ''}">Tabelle</button></div>
       <button type="button" class="chip ${luecken ? 'on' : ''}" data-luecken>Unvollständig${lk ? html` <i>${lk}</i>` : ''}</button>
@@ -90,7 +90,7 @@ function overview(el) {
   $('#ps').onchange = e => { st = e.target.value; neu(); };
   if ($('#pa')) $('#pa').onchange = e => { art = e.target.value; list(el); };
   if ($('#ph')) $('#ph').onchange = e => { haus = e.target.value; list(el); };
-  $('#pv').onchange = e => { verm = e.target.value; list(el); };
+  el.querySelectorAll('[data-bereich]').forEach(b => b.onclick = () => { bereich = b.dataset.bereich; merk('bereich', bereich); st = ''; haus = ''; neu(); });
   $('#po').onchange = e => { sort = e.target.value; ab = !['titel', 'status'].includes(sort); list(el); };
   $('[data-luecken]').onclick = () => { luecken = !luecken; neu(); };
   el.querySelectorAll('[data-gr]').forEach(b => b.onclick = () => { st = st === b.dataset.gr ? '' : b.dataset.gr; neu(); });
@@ -98,7 +98,7 @@ function overview(el) {
   el.querySelectorAll('[data-vs]').forEach(b => b.onclick = () => zusammenfassen(VS[b.dataset.vs].name, VS[b.dataset.vs].L));
   el.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => V.verlaengern(db.get('properties', b.dataset.lang)));
   el.querySelectorAll('[data-los]').forEach(b => b.onclick = () => V.aufloesenDlg(db.get('properties', b.dataset.los)));
-  $('[data-new]').onclick = () => propertyForm({}, p => location.hash = '#/objekte/' + p.id);
+  $('[data-new]').onclick = () => propertyForm(mieten ? { vermarktung: 'Miete' } : {}, p => location.hash = '#/objekte/' + p.id);
   $('[data-mehrere]').onclick = () => einheitenDlg(); $('[data-ordner-neu]').onclick = () => ordnerDlg(); ablage(el);
   $('[data-pub]')?.addEventListener('click', e => websiteVeroeffentlichen(e.currentTarget));
   $('[data-exp]').onclick = () => download('objekte.csv', toCSV(db.all('properties'), [['nr', 'Nr'], ['titel', 'Titel'], ['vermarktung', 'Vermarktung'], ['art', 'Art'], ['status', 'Status'], ['haus', 'Haus'], ['einheit', 'Einheit'], ['etage', 'Lage'], ['strasse', 'Strasse'], ['plz', 'PLZ'], ['ort', 'Ort'], ['preis', 'Preis'], ['flaeche', 'Wohnflaeche'], ['zimmer', 'Zimmer'], ['baujahr', 'Baujahr'], ['kalkMiete', 'Kaltmiete mtl.']]), 'text/csv');

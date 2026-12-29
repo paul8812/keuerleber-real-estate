@@ -3,6 +3,7 @@
 import * as db from '../db.js';
 import { html, raw, modal, toast, today, addDays, fmtDate, fullName } from '../util.js';
 import { eventForm } from '../forms.js';
+import * as TB from './bestaetigung.js';
 import { whatsapp } from '../crmplus.js';
 import { kontaktSpeichern } from '../kontakt.js';
 import { adresse } from '../ui.js';
@@ -36,13 +37,14 @@ export function terminVorschau(id) {
       ${c ? html`<div class="tv-z"><i aria-hidden="true">☺</i><div class="grow"><a class="lnk" href="#/kontakte/${c.id}">${fullName(c)}</a><small>${tel || c.email || 'keine Nummer hinterlegt'}</small></div>${tel ? html`<a class="tv-k" href="${telLink(tel)}">📞<span>Anrufen</span></a><button type="button" class="tv-k" data-wa>💬<span>WhatsApp</span></button>` : ''}</div>`
       : html`<div class="tv-z leer"><i aria-hidden="true">☺</i><div class="grow"><small>Kein Kontakt verknüpft</small></div><button type="button" class="tv-k" data-bearb>＋<span>Kontakt</span></button></div>`}
       ${ort ? html`<div class="tv-z"><i aria-hidden="true">${istAdresse(ort) ? '📍' : ort === 'Video' ? '🎥' : '☎'}</i><div class="grow">${ort}</div>${istAdresse(ort) ? html`<a class="tv-k" target="_blank" rel="noopener" href="${routeLink(ort)}">🧭<span>Route</span></a>` : ''}</div>` : ''}
-      ${p ? html`<div class="tv-z"><i aria-hidden="true">⌂</i><div class="grow"><a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></div></div>` : ''}
+      ${TB.objekte(e).map(p => html`<div class="tv-z"><i aria-hidden="true">⌂</i><div class="grow"><a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></div></div>`)}
+      ${TB.bereich(e)}
       ${e.notiz ? html`<div class="tv-z"><i aria-hidden="true">✎</i><div class="grow tv-notiz">${e.notiz}</div></div>` : ''}
       ${vorbei || !e.start ? '' : html`<div class="tv-z"><i aria-hidden="true">⏰</i><div class="grow"><small>Erinnerung: ${erinnerungText(e)}</small></div></div>`}
       ${ausGoogle(e) ? html`<p class="muted small">Kommt aus deinem Google-Kalender. Änderungen hier stehen nur im CRM.</p>` : ''}
       ${vorbei ? (c || p ? html`<button type="button" class="btn primary tv-breit" data-danach>${e.danach ? 'Ergebnis ergänzen' : "Wie war's? Ergebnis festhalten"}</button>` : '') : html`<div class="tv-schieben" role="group" aria-label="Verschieben"><button type="button" class="btn" data-plus="1">+1 Tag</button><button type="button" class="btn" data-plus="7">+1 Woche</button></div>`}
     </div>`, { saveLabel: 'Bearbeiten', onSave: () => { setTimeout(() => eventForm(db.get('events', e.id) || e), 0); },
-    danger: { label: vorbei ? 'Löschen' : 'Absagen', confirm: vorbei ? `„${e.titel}“ aus dem Kalender löschen?` : `„${e.titel}“ am ${tagKurz(e.datum)}${e.start ? ' um ' + e.start : ''} absagen? Der Termin wird aus dem Kalender entfernt.${c ? ` ${fullName(c)} bekommt keine automatische Nachricht.` : ''}${ausGoogle(e) ? ' Bitte auch in Google löschen, sonst kommt er beim nächsten Abgleich wieder.' : ''}`,
+    danger: { label: vorbei ? 'Löschen' : 'Absagen', confirm: vorbei ? `„${e.titel}“ aus dem Kalender löschen?` : `„${e.titel}“ am ${tagKurz(e.datum)}${e.start ? ' um ' + e.start : ''} absagen? Der Termin wird aus dem Kalender entfernt.${c ? ` ${fullName(c)} bekommt keine automatische Nachricht.${e.bestaetigung?.gesendet ? ' Auf dem Bestätigungslink steht dann, dass der Termin nicht stattfindet.' : ''}` : ''}${ausGoogle(e) ? ' Bitte auch in Google löschen, sonst kommt er beim nächsten Abgleich wieder.' : ''}`,
       fn: () => entfernen(e.id, vorbei ? 'Termin gelöscht' : 'Termin abgesagt', vorbei ? '' : `Termin abgesagt: ${e.titel} (${fmtDate(e.datum)}${e.start ? ' ' + e.start : ''})`) } });
   el.querySelector('.modal').classList.add('tv-modal');
   el.querySelector('footer .ghost').textContent = 'Schließen';

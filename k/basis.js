@@ -47,3 +47,12 @@ export function kontaktKarte(D) {
   return h('div.karte', {}, h('h2', {}, 'Fragen?'), h('p.muted', {}, `${a.name || 'Wir'} ${a.name ? 'ist' : 'sind'} gerne für Sie da.`),
     h('div.reihe', {}, a.tel ? h('a.btn', { href: 'tel:' + String(a.tel).replace(/[^\d+]/g, '') }, '📞 ' + a.tel) : null, a.email ? h('a.btn', { href: 'mailto:' + a.email }, '✉ E-Mail schreiben') : null));
 }
+/** Termin als Kalenderdatei */
+export function ics(D, t) {
+  const z = s => s.replace(/[-:]/g, ''), ende = t.ende || `${String((Number(t.start.slice(0, 2)) + (Number(t.start.slice(3)) >= 30 ? 1 : 0)) % 24).padStart(2, '0')}:${Number(t.start.slice(3)) >= 30 ? String(Number(t.start.slice(3)) - 30).padStart(2, '0') : String(Number(t.start.slice(3)) + 30).padStart(2, '0')}`;
+  const esc = s => String(s || '').replace(/([,;\\])/g, '\\$1').replace(/\n/g, '\\n');
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Keuerleber Immobilien//Termin//DE', 'BEGIN:VEVENT', `UID:${token.slice(0, 12)}-${z(t.datum)}${z(t.start)}@keuerleber-immobilien.de`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART;TZID=Europe/Berlin:${z(t.datum)}T${z(t.start)}00`, `DTEND;TZID=Europe/Berlin:${z(t.datum)}T${z(ende)}00`, `SUMMARY:${esc(D.anlass || 'Besichtigung: ' + (D.titel || 'Wohnung'))}`, `LOCATION:${esc(D.ort || D.adresse)}`,
+    `DESCRIPTION:${esc([D.absender?.firma, D.absender?.name, D.absender?.tel].filter(Boolean).join(' · '))}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  const a = h('a', { href: URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })), download: D.anlass ? 'Termin.ics' : 'Besichtigung.ics' }); document.body.append(a); a.click(); a.remove();
+}

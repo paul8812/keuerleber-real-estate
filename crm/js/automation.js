@@ -1,4 +1,5 @@
 // Automations-Engine: läuft im Browser (beim Öffnen, alle 5 Min., bei Fokus). Idempotent über task.auto-Schlüssel.
+import { antwortenVerarbeiten } from './termine/bestaetigung.js';
 import * as db from './db.js';
 import { today, addDays, daysBetween, fullName, toast, idFor } from './util.js';
 import { lastContact } from './ui.js';
@@ -95,6 +96,7 @@ export async function run({ manual = false } = {}) {
     for (const t of db.all('tasks')) if (!t.done && ueberholt(t)) { await db.save('tasks', { ...t, done: true, doneAt: new Date().toISOString(), entfallen: true }); n++; }
 
     // Kundenlinks: Online-Buchungen übernehmen, Nachfass-Aufgaben mit Textvorschlag
+    await antwortenVerarbeiten();   // Terminbestätigungen der Kunden
     if (on('onlineBuchung')) { const nb = await KL.buchungenVerarbeiten(); if (nb) toast(`🗓 ${nb} neue Online-Buchung${nb === 1 ? '' : 'en'} im Kalender`); }
     { const REGEL = { ln: 'linkNachfassen', ae: 'auskunftErinnern', ap: 'auskunftPruefen' };
       for (const v of KL.nachfassen({ objekt: d('linkNachfassen') || 3, auskunft: d('auskunftErinnern') || 3, termin: 2 })) if (REGEL[v.key.slice(0, 2)] && on(REGEL[v.key.slice(0, 2)]) && (v.key.startsWith('ap:') || besichtigt(v.ref.contactId))) await mk(v.key, v.titel, v.faellig, v.ref, v.prio || 'normal'); }

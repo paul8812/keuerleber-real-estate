@@ -1,0 +1,33 @@
+/* Terminbestätigung, Objekte beim Kontakt, Bereiche der Objektliste */
+.tb-m{display:inline-block;font-size:12px;font-weight:500;line-height:1.5;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mut);white-space:nowrap;vertical-align:1px}
+.tb-m.ja{color:#7fd6a6;border-color:rgba(91,191,138,.5);background:rgba(91,191,138,.1)}
+.tb-m.nein{color:#f0a08a;border-color:rgba(224,122,90,.55);background:rgba(224,122,90,.1)}
+.tb-m.geaendert{color:#e8bd74;border-color:rgba(224,168,74,.5)}
+.wev .tb-m,.kal-mev .tb-m{border:0;background:none;padding:0 3px 0 0;font-size:inherit;font-weight:700}
+.tb{display:grid;gap:8px;padding:12px 0}
+.tv .tb{border-top:1px solid var(--line)}
+.tb-los{width:100%;min-height:46px}
+.tb-satz{display:flex;gap:10px;margin:0;align-items:baseline;font-size:14.5px}
+.tb-satz i{font-style:normal;font-weight:700}.tb-satz.ja i{color:#5bbf8a}.tb-satz.nein i{color:#e07a5a}.tb-satz.offen i,.tb-satz.offen{color:var(--mut)}
+.tb-satz q{display:block;margin-top:4px;color:var(--txt)}
+.tb-neben{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.tb-neben small{color:var(--mut);overflow-wrap:anywhere}.tb-neben .lnk{min-height:32px}
+.tb-karte{border:1px solid var(--line);border-radius:12px;padding:4px 14px;background:var(--panel2)}
+.tb-karte .tb{padding:4px 0 12px}
+.tb-wann{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;width:100%;min-height:44px;padding:10px 0;background:none;border:0;color:var(--txt);font:inherit;text-align:left;cursor:pointer}
+.tb-wann span{color:var(--mut);font-size:14px}
+.tb-an{margin:0}.tb-wa{width:100%;min-height:46px}
+.tf-modal footer{flex-wrap:wrap}.tf-tb[hidden]{display:none}.tf-tb{flex:1 1 100%;min-height:46px;border-color:var(--gold);color:var(--gold)}
+.ko{display:grid;gap:10px;margin:0 0 14px}
+.ko-l{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ko-t{color:var(--mut);font-size:14px}
+.ko-c{display:inline-flex;align-items:center;min-height:34px;border:1px solid var(--line);border-radius:99px;padding:0 12px;font-size:14px}
+.ko-c a{color:var(--txt);text-decoration:none}.ko-c button{background:none;border:0;color:var(--mut);font-size:17px;min-width:30px;min-height:32px;margin-right:-10px;cursor:pointer}
+.ko-neu{min-height:34px;min-width:38px;padding:0 12px;border:1px dashed var(--line);border-radius:99px;background:none;color:var(--gold);font:inherit;font-size:14px;cursor:pointer}
+.ko-grp{border:0;margin:0;padding:0;display:grid;gap:2px}.ko-grp legend{color:var(--mut);font-size:14px;padding:0 0 6px}
+.ko-w{display:flex;gap:12px;align-items:center;min-height:52px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ko-w input{width:22px;height:22px;flex:none;accent-color:var(--gold)}.ko-w small{display:block;color:var(--mut)}
+.ob-bereich{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.ob-bereich button{background:none;border:0;border-bottom:2px solid transparent;color:var(--mut);font:inherit;padding:10px 14px;min-height:46px;white-space:nowrap;cursor:pointer}
+.ob-bereich button[aria-selected=true]{color:var(--txt);border-bottom-color:var(--gold)}
+.ob-bereich i{font-style:normal;color:var(--mut);margin-left:4px}

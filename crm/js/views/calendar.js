@@ -1,5 +1,6 @@
 // Kalender: Liste (Standard, mit kleinem Monat daneben), Woche (Zeitraster; am Handy Tagesstreifen) und Monat – mit Schnelleingabe in normaler Sprache,
 // Farben je Termin-Art, Überschneidungs-Warnung, Aufgaben des Tages und Google-Abgleich.
+import { marke } from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import { html, raw, iso, today, addDays, fmtDate, download, toast, fullName } from '../util.js';
 import { eventForm } from '../forms.js';
@@ -32,7 +33,7 @@ function evKarte(e, konf, nx) {
   const ort = e.ort || (p ? adresse(p) : '');
   return html`<li class="cev ${istVorbei(e) ? 'vorbei' : ''} ${e.id === nx ? 'next' : ''}" data-ev="${e.id}" style="--c:${farbe(e)}">
     <div class="zeit">${e.start ? html`<b>${e.start}</b>${e.ende && e.ende !== e.start ? html`<small>bis ${e.ende}${ueberNacht(e) ? ' (+1)' : ''}</small>` : ''}` : html`<small>ganztägig</small>`}</div>
-    <div class="grow"><div class="ttl">${e.titel}${e.id === nx ? html` <span class="kal-next">als Nächstes</span>` : ''}${konf.has(e.id) ? html` <span class="konf" title="Überschneidet sich mit einem anderen Termin">⚠ Überschneidung</span>` : ''}</div>
+    <div class="grow"><div class="ttl">${e.titel}${e.id === nx ? html` <span class="kal-next">als Nächstes</span>` : ''}${konf.has(e.id) ? html` <span class="konf" title="Überschneidet sich mit einem anderen Termin">⚠ Überschneidung</span>` : ''} ${marke(e)}</div>
       <div class="sub"><span class="art">${e.art}</span>${c ? html` · ${cLink(c.id)}` : ''}${p ? html` · ${pLink(p.id)}` : ''}${ort && !p ? ' · ' + ort : ''}${e.source === 'google' ? ' · Google' : ''}</div></div>
     <span class="cact">${tel ? html`<a class="ruf" href="${telLink(tel)}" title="Anrufen: ${tel}" aria-label="Anrufen">📞</a>` : ''}${istAdresse(ort) ? html`<a target="_blank" rel="noopener" href="${routeLink(ort)}" title="Route" aria-label="Route">🧭</a>` : ''}<button type="button" data-akt="event:${e.id}" title="Weitere Aktionen" aria-label="Weitere Aktionen">⋯</button></span></li>`;
 }
@@ -101,10 +102,10 @@ function woche(evs) {
       let spalten = [], gruppe = [], gEnde = 0; const zu = () => { gruppe.forEach(e => e._n = spalten.length); spalten = []; gruppe = []; };
       mit.forEach(e => { const [s, e0] = spanne(e), en = Math.max(e0, s + 30); if (gruppe.length && s >= gEnde) zu(); let i = spalten.findIndex(end => end <= s); if (i < 0) { i = spalten.length; spalten.push(0); } spalten[i] = en; e._sp = i; gruppe.push(e); gEnde = Math.max(gEnde, en); }); zu();
       return html`<div class="wtag ${d === t0 ? 'heute' : ''} ${w === 0 || w === 6 ? 'we' : ''}" data-tag="${d}"><div class="wkopf"><span>${WT[w]}</span><b>${+d.slice(8)}</b></div>
-        <div class="wganz">${ganz.map(e => html`<div class="wev ganz" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.titel}">${e.titel}</div>`)}</div>
+        <div class="wganz">${ganz.map(e => html`<div class="wev ganz" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.titel}">${marke(e, { kurz: 1 })}${e.titel}</div>`)}</div>
         <div class="wraster" data-d="${d}" style="height:${(h1 - h0) * PX}px">${Array.from({ length: h1 - h0 }, () => html`<div class="wlinie" style="height:${PX}px"></div>`)}
         ${mit.map(e => { const [s, e0] = spanne(e), en = Math.max(e0, s + 30), br = 100 / Math.max(1, e._n || 1);
-          return html`<div class="wev ${k.has(e.id) ? 'konfl' : ''} ${en - s < 45 ? 'kurz' : ''} ${istVorbei(e) ? 'vorbei' : ''}" data-ev="${e.id}" title="${e.start}${e.ende ? '–' + e.ende : ''} ${e.titel}" style="--c:${farbe(e)};--z:${en - s < 60 ? 1 : en - s < 90 ? 2 : 3};top:${(s - h0 * 60) / 60 * PX}px;height:${Math.max(22, (en - s) / 60 * PX - 2)}px;left:${e._sp * br}%;width:calc(${br}% - 3px)"><b>${e.start}</b><span>${e.titel}</span><i class="wgriff" aria-hidden="true"></i></div>`; })}
+          return html`<div class="wev ${k.has(e.id) ? 'konfl' : ''} ${en - s < 45 ? 'kurz' : ''} ${istVorbei(e) ? 'vorbei' : ''}" data-ev="${e.id}" title="${e.start}${e.ende ? '–' + e.ende : ''} ${e.titel}" style="--c:${farbe(e)};--z:${en - s < 60 ? 1 : en - s < 90 ? 2 : 3};top:${(s - h0 * 60) / 60 * PX}px;height:${Math.max(22, (en - s) / 60 * PX - 2)}px;left:${e._sp * br}%;width:calc(${br}% - 3px)"><b>${e.start}</b><span>${marke(e, { kurz: 1 })}${e.titel}</span><i class="wgriff" aria-hidden="true"></i></div>`; })}
         ${d === t0 && jm >= h0 * 60 && jm <= h1 * 60 ? html`<div class="wjetzt" style="top:${(jm - h0 * 60) / 60 * PX}px"></div>` : ''}</div></div>`; })}
   </div></section>${legende(alle)}`;
 }
@@ -115,7 +116,7 @@ function monat(evs) {
   return html`<section class="card kal-monat"><div class="kal-mgrid">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => html`<div class="kal-dow">${d}</div>`)}
     ${zellen.map(d => { const de = amTag(d, evs), w = wtag(d), zeigen = de.length > 3 ? 2 : 3;
       return html`<div class="kal-zelle ${d === t0 ? 'heute' : ''} ${d < t0 ? 'vorbei' : ''} ${im(d) ? '' : 'fremd'} ${w === 0 || w === 6 ? 'we' : ''} ${d === bezug ? 'sel' : ''}" data-geh="${d}" role="button" tabindex="0" aria-label="${langDatum(d)}, ${de.length} Termin${de.length === 1 ? '' : 'e'}"><span class="kal-nr">${+d.slice(8)}</span>
-        ${de.slice(0, zeigen).map(e => html`<div class="kal-mev" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.start ? e.start + ' ' : ''}${e.titel}">${e.start ? html`<b>${e.start}</b> ` : ''}${e.titel}</div>`)}${de.length > zeigen ? html`<div class="kal-mehrev">+ ${de.length - zeigen} weitere</div>` : ''}
+        ${de.slice(0, zeigen).map(e => html`<div class="kal-mev" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.start ? e.start + ' ' : ''}${e.titel}">${e.start ? html`<b>${e.start}</b> ` : ''}${marke(e, { kurz: 1 })}${e.titel}</div>`)}${de.length > zeigen ? html`<div class="kal-mehrev">+ ${de.length - zeigen} weitere</div>` : ''}
         <div class="kal-punkte">${de.slice(0, 4).map(e => html`<i style="background:${farbe(e)}"></i>`)}</div></div>`; })}</div></section>
     ${schmal() ? tagDetail(bezug, evs) : legende(zellen.filter(im).flatMap(d => amTag(d, evs)))}`;
 }

@@ -16,8 +16,9 @@ export function ausMailto(url) {
 const kontaktZu = adr => { const a = String(adr || '').split(/[,;]/)[0].trim().toLowerCase(); return a ? (db.all('contacts') || []).find(c => (c.email || '').trim().toLowerCase() === a) : null; };
 
 /** Sendet sofort. Wirft einen Fehler mit verständlichem Text. Liefert { id, abgelegt, von }. */
-export async function senden({ an, cc = '', bcc = '', betreff, text, antwortAuf = '', contactId = '', propertyId = '', signatur = SIG.daten().an !== false }) {
+export async function senden({ an, cc = '', bcc = '', betreff, text, antwortAuf = '', contactId = '', propertyId = '', knopf = null, signatur = SIG.daten().an !== false }) {
   const m = signatur ? SIG.anhaengen(text) : { text, html: '' };   // Signatur wie in Outlook (Logo, Kontakt) – als HTML und als Text
+  if (knopf?.url && m.html) m.html = SIG.knopf(m.html, knopf);
   const j = await aufruf({ an, cc, bcc, betreff, text: m.text, html: m.html, antwortAuf });
   // Der Mail-Abgleich trägt gesendete Mails aus „Gesendet“ selbst beim Kontakt ein – nur wenn die Ablage scheiterte, hier vermerken
   const c = contactId ? db.get('contacts', contactId) : kontaktZu(an);

@@ -187,6 +187,23 @@ end $$;
 drop trigger if exists records_push_wunsch on public.records;
 create trigger records_push_wunsch after insert or update on public.records for each row when (new.collection = 'wuensche') execute function public.push_wunsch();
 
+-- Antwort auf eine Terminbestätigung („✓ hat bestätigt“ / „✕ kann nicht“) → sofort
+create or replace function public.push_terminantwort() returns trigger language plpgsql security definer set search_path = public, privat as $$
+declare t jsonb := new.data->'termin';
+begin
+  if t is null or coalesce(t->>'zeit', '') = '' then return new; end if;
+  if tg_op = 'UPDATE' and coalesce(old.data->'termin'->>'zeit', '') = t->>'zeit' then return new; end if;
+  if new.user_id is distinct from privat.push_inhaber() or privat.push_opt(new.user_id, 'anfragen', 'true') <> 'true' or not exists (select 1 from privat.push_geraet where user_id = new.user_id) then return new; end if;
+  insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('terminantwort:' || new.id || ':' || (t->>'zeit'), new.user_id, 'wunsch',
+    case when t->>'ja' = 'true' then '✓ Termin bestätigt: ' else '✕ Kann nicht: ' end || left(coalesce(nullif(t->>'name', ''), 'Kunde'), 60),
+    left(to_char((t->>'datum')::date, 'DD.MM.') || coalesce(', ' || nullif(t->>'start', '') || ' Uhr', '') || coalesce(' – ' || nullif(t->>'text', ''), ''), 180), '#/kalender/' || coalesce(t->>'eventId', ''), now() + interval '12 hours') on conflict (schluessel) do nothing;
+  if found then perform privat.push_anstossen(); end if;
+  return new;
+exception when others then return new;
+end $$;
+drop trigger if exists records_push_terminantwort on public.records;
+create trigger records_push_terminantwort after insert or update on public.records for each row when (new.collection = 'linkstatus') execute function public.push_terminantwort();
+
 -- Für das CRM (nur angemeldet, nur der Inhaber der Daten)
 create or replace function public.push_status() returns jsonb language plpgsql security definer set search_path = public, privat as $$
 begin
