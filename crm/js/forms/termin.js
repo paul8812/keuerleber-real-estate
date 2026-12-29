@@ -7,7 +7,7 @@ import { html, raw, inp, area, sel, chk, modal, toast, today, addDays, fmtDate, 
 import { PRIOS, WIEDERHOLUNG } from '../consts.js';
 import { kontaktFeld, objektFeld, setzen } from '../auswahl.js';
 import { parseTermin, parseAufgabe } from '../termine/sprache.js';
-import { ARTEN, DAUERN, dauerFuer, dauerText, minuten, hhmm, uhr, WT, wtag, tagKurz, kollisionen, naechsteFreie, erinnerungen, erinnerungFelder, ERINNERUNG_WAHL, minText, autoTitel, vorOrt, FERN, telVon, telLink, ueberNacht } from '../termine/zeit.js';
+import { aktive, ARTEN, DAUERN, dauerFuer, dauerText, minuten, hhmm, uhr, WT, wtag, tagKurz, kollisionen, naechsteFreie, erinnerungen, erinnerungFelder, ERINNERUNG_WAHL, minText, autoTitel, vorOrt, FERN, telVon, telLink, ueberNacht } from '../termine/zeit.js';
 
 const chip = (attr, val, label, an, cls = '') => html`<button type="button" class="tf-chip ${cls} ${an ? 'on' : ''}" data-${raw(attr)}="${val}" aria-pressed="${an ? 'true' : 'false'}">${label}</button>`;
 const markiere = (el, attr, an) => el.querySelectorAll(`[data-${attr}]`).forEach(b => { const x = an(b.getAttribute('data-' + attr)); b.classList.toggle('on', x); b.setAttribute('aria-pressed', x ? 'true' : 'false'); });
@@ -142,7 +142,7 @@ export function eventForm(vorgabe = {}, done) {
   };
   const tageZeichnen = () => {
     const box = el.querySelector('[data-tage]'), t0 = today(), d0 = q('datum').value, ab = d0 && (d0 < t0 || d0 > addDays(t0, 13)) ? addDays(d0, -((wtag(d0) + 6) % 7)) : t0, zahl = {};
-    db.all('events').forEach(x => { if (x.id !== e.id) zahl[x.datum] = (zahl[x.datum] || 0) + 1; });
+    aktive().forEach(x => { if (x.id !== e.id) zahl[x.datum] = (zahl[x.datum] || 0) + 1; });
     box.innerHTML = Array.from({ length: 14 }, (_, i) => { const d = addDays(ab, i), w = wtag(d), n = zahl[d] || 0;
       return html`<button type="button" data-tag="${d}" class="${d === d0 ? 'on' : ''} ${w === 0 || w === 6 ? 'we' : ''}" aria-pressed="${d === d0 ? 'true' : 'false'}" aria-label="${WT[w]} ${fmtDate(d)}${n ? `, ${n} Termin${n > 1 ? 'e' : ''}` : ''}"><small>${d === t0 ? 'Heute' : d === addDays(t0, 1) ? 'Morgen' : WT[w]}</small><b>${+d.slice(8)}.</b><i>${'•'.repeat(Math.min(3, n))}</i></button>`.s; }).join('');
     box.querySelectorAll('[data-tag]').forEach(b => b.onclick = () => { q('datum').value = b.dataset.tag; hand.datum = true; tagNeu(); });

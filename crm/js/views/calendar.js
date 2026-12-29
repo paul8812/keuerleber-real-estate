@@ -1,6 +1,6 @@
 // Kalender: Liste (Standard, mit kleinem Monat daneben), Woche (Zeitraster; am Handy Tagesstreifen) und Monat – mit Schnelleingabe in normaler Sprache,
 // Farben je Termin-Art, Überschneidungs-Warnung, Aufgaben des Tages und Google-Abgleich.
-import { marke } from '../termine/bestaetigung.js';
+import { marke, klasse } from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import { html, raw, iso, today, addDays, fmtDate, download, toast, fullName } from '../util.js';
 import { eventForm } from '../forms.js';
@@ -8,7 +8,7 @@ import { cLink, pLink, empty, adresse } from '../ui.js';
 import { erledigen } from './tasks.js';
 import * as google from '../google.js';
 import { parseTermin } from '../termine/sprache.js';
-import { FARBE, farbe, WT, WTL, wtag, minuten, hhmm, montag, tagName, tagKurz, uhr, konflikte, kollisionen, spanne, ueberNacht, istVorbei, telVon, telLink, istAdresse, routeLink, dauerText } from '../termine/zeit.js';
+import { aktive, abgesagt, FARBE, farbe, WT, WTL, wtag, minuten, hhmm, montag, tagName, tagKurz, uhr, konflikte, kollisionen, spanne, ueberNacht, istVorbei, telVon, telLink, istAdresse, routeLink, dauerText } from '../termine/zeit.js';
 import { terminVorschau, wieWars, ohneErgebnis, ergebnisUeberspringen } from '../termine/vorschau.js';
 import { bindeZiehen, bindeWischen } from '../termine/ziehen.js';
 export { parseTermin, FARBE };
@@ -25,16 +25,16 @@ function amTag(d, evs) { return evs.filter(e => e.datum === d).sort((a, b) => (a
 // ---------- Darstellung ----------
 const MONK = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'], PX = 52;
 const schmal = () => matchMedia('(max-width:700px)').matches;
-const naechsterTermin = evs => { const t0 = today(), u = uhr(); return evs.filter(e => e.datum > t0 || (e.datum === t0 && (e.start || '99') >= u)).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0]; };
+const naechsterTermin = evs => { const t0 = today(), u = uhr(); return evs.filter(e => !abgesagt(e)).filter(e => e.datum > t0 || (e.datum === t0 && (e.start || '99') >= u)).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0]; };
 const langDatum = d => `${WTL[wtag(d)]}, ${+d.slice(8)}. ${MON[+d.slice(5, 7) - 1]}`;
 
 function evKarte(e, konf, nx) {
   const c = e.contactId && db.get('contacts', e.contactId), tel = telVon(c), p = e.propertyId && db.get('properties', e.propertyId);
   const ort = e.ort || (p ? adresse(p) : '');
-  return html`<li class="cev ${istVorbei(e) ? 'vorbei' : ''} ${e.id === nx ? 'next' : ''}" data-ev="${e.id}" style="--c:${farbe(e)}">
+  return html`<li class="cev ${klasse(e)} ${istVorbei(e) ? 'vorbei' : ''} ${e.id === nx ? 'next' : ''}" data-ev="${e.id}" style="--c:${farbe(e)}">
     <div class="zeit">${e.start ? html`<b>${e.start}</b>${e.ende && e.ende !== e.start ? html`<small>bis ${e.ende}${ueberNacht(e) ? ' (+1)' : ''}</small>` : ''}` : html`<small>ganztägig</small>`}</div>
-    <div class="grow"><div class="ttl">${e.titel}${e.id === nx ? html` <span class="kal-next">als Nächstes</span>` : ''}${konf.has(e.id) ? html` <span class="konf" title="Überschneidet sich mit einem anderen Termin">⚠ Überschneidung</span>` : ''} ${marke(e)}</div>
-      <div class="sub"><span class="art">${e.art}</span>${c ? html` · ${cLink(c.id)}` : ''}${p ? html` · ${pLink(p.id)}` : ''}${ort && !p ? ' · ' + ort : ''}${e.source === 'google' ? ' · Google' : ''}</div></div>
+    <div class="grow"><div class="ttl">${marke(e)}<span class="tt">${e.titel}</span>${e.id === nx ? html` <span class="kal-next">als Nächstes</span>` : ''}${konf.has(e.id) ? html` <span class="konf" title="Überschneidet sich mit einem anderen Termin">⚠ Überschneidung</span>` : ''}</div>
+      <div class="sub"><span class="art">${abgesagt(e) ? 'Abgesagt' : e.art}</span>${c ? html` · ${cLink(c.id)}` : ''}${p ? html` · ${pLink(p.id)}` : ''}${ort && !p ? ' · ' + ort : ''}${e.source === 'google' ? ' · Google' : ''}</div></div>
     <span class="cact">${tel ? html`<a class="ruf" href="${telLink(tel)}" title="Anrufen: ${tel}" aria-label="Anrufen">📞</a>` : ''}${istAdresse(ort) ? html`<a target="_blank" rel="noopener" href="${routeLink(ort)}" title="Route" aria-label="Route">🧭</a>` : ''}<button type="button" data-akt="event:${e.id}" title="Weitere Aktionen" aria-label="Weitere Aktionen">⋯</button></span></li>`;
 }
 function aufgabeZeile(t) { return html`<li class="ctask" data-task="${t.id}"><input type="checkbox" data-kdone="${t.id}" aria-label="Erledigt: ${t.titel.replace(/^⚡ /, '')}"><span class="grow">${t.titel.replace(/^⚡ /, '')}</span>${t.contactId ? cLink(t.contactId) : ''}</li>`; }
@@ -76,7 +76,7 @@ function agenda(evs) {
 // Freie Zeiten eines Tages (8–19 Uhr, ab 30 Minuten) – antippen legt dort einen Termin an
 function luecken(d, de) {
   if (d < today()) return []; let ab = Math.max(480, d === today() ? Math.ceil((minuten(uhr()) + 1) / 30) * 30 : 0); const L = [];
-  for (const e of de.filter(x => x.start)) { const [s, en] = spanne(e); if (s - ab >= 30) L.push([ab, Math.min(s, 1140)]); ab = Math.max(ab, en); }
+  for (const e of de.filter(x => x.start && !abgesagt(x))) { const [s, en] = spanne(e); if (s - ab >= 30) L.push([ab, Math.min(s, 1140)]); ab = Math.max(ab, en); }
   if (1140 - ab >= 30) L.push([ab, 1140]); return L.filter(([a, b]) => b - a >= 30);
 }
 function tagDetail(d, evs) {
@@ -102,10 +102,10 @@ function woche(evs) {
       let spalten = [], gruppe = [], gEnde = 0; const zu = () => { gruppe.forEach(e => e._n = spalten.length); spalten = []; gruppe = []; };
       mit.forEach(e => { const [s, e0] = spanne(e), en = Math.max(e0, s + 30); if (gruppe.length && s >= gEnde) zu(); let i = spalten.findIndex(end => end <= s); if (i < 0) { i = spalten.length; spalten.push(0); } spalten[i] = en; e._sp = i; gruppe.push(e); gEnde = Math.max(gEnde, en); }); zu();
       return html`<div class="wtag ${d === t0 ? 'heute' : ''} ${w === 0 || w === 6 ? 'we' : ''}" data-tag="${d}"><div class="wkopf"><span>${WT[w]}</span><b>${+d.slice(8)}</b></div>
-        <div class="wganz">${ganz.map(e => html`<div class="wev ganz" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.titel}">${marke(e, { kurz: 1 })}${e.titel}</div>`)}</div>
+        <div class="wganz">${ganz.map(e => html`<div class="wev ganz ${klasse(e)}" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.titel}">${marke(e)}${e.titel}</div>`)}</div>
         <div class="wraster" data-d="${d}" style="height:${(h1 - h0) * PX}px">${Array.from({ length: h1 - h0 }, () => html`<div class="wlinie" style="height:${PX}px"></div>`)}
         ${mit.map(e => { const [s, e0] = spanne(e), en = Math.max(e0, s + 30), br = 100 / Math.max(1, e._n || 1);
-          return html`<div class="wev ${k.has(e.id) ? 'konfl' : ''} ${en - s < 45 ? 'kurz' : ''} ${istVorbei(e) ? 'vorbei' : ''}" data-ev="${e.id}" title="${e.start}${e.ende ? '–' + e.ende : ''} ${e.titel}" style="--c:${farbe(e)};--z:${en - s < 60 ? 1 : en - s < 90 ? 2 : 3};top:${(s - h0 * 60) / 60 * PX}px;height:${Math.max(22, (en - s) / 60 * PX - 2)}px;left:${e._sp * br}%;width:calc(${br}% - 3px)"><b>${e.start}</b><span>${marke(e, { kurz: 1 })}${e.titel}</span><i class="wgriff" aria-hidden="true"></i></div>`; })}
+          return html`<div class="wev ${klasse(e)} ${k.has(e.id) ? 'konfl' : ''} ${en - s < 45 ? 'kurz' : ''} ${istVorbei(e) ? 'vorbei' : ''}" data-ev="${e.id}" title="${e.start}${e.ende ? '–' + e.ende : ''} ${e.titel}" style="--c:${farbe(e)};--z:${en - s < 60 ? 1 : en - s < 90 ? 2 : 3};top:${(s - h0 * 60) / 60 * PX}px;height:${Math.max(22, (en - s) / 60 * PX - 2)}px;left:${e._sp * br}%;width:calc(${br}% - 3px)"><b>${e.start}</b><span>${marke(e)}${e.titel}</span><i class="wgriff" aria-hidden="true"></i></div>`; })}
         ${d === t0 && jm >= h0 * 60 && jm <= h1 * 60 ? html`<div class="wjetzt" style="top:${(jm - h0 * 60) / 60 * PX}px"></div>` : ''}</div></div>`; })}
   </div></section>${legende(alle)}`;
 }
@@ -116,8 +116,8 @@ function monat(evs) {
   return html`<section class="card kal-monat"><div class="kal-mgrid">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map(d => html`<div class="kal-dow">${d}</div>`)}
     ${zellen.map(d => { const de = amTag(d, evs), w = wtag(d), zeigen = de.length > 3 ? 2 : 3;
       return html`<div class="kal-zelle ${d === t0 ? 'heute' : ''} ${d < t0 ? 'vorbei' : ''} ${im(d) ? '' : 'fremd'} ${w === 0 || w === 6 ? 'we' : ''} ${d === bezug ? 'sel' : ''}" data-geh="${d}" role="button" tabindex="0" aria-label="${langDatum(d)}, ${de.length} Termin${de.length === 1 ? '' : 'e'}"><span class="kal-nr">${+d.slice(8)}</span>
-        ${de.slice(0, zeigen).map(e => html`<div class="kal-mev" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.start ? e.start + ' ' : ''}${e.titel}">${e.start ? html`<b>${e.start}</b> ` : ''}${marke(e, { kurz: 1 })}${e.titel}</div>`)}${de.length > zeigen ? html`<div class="kal-mehrev">+ ${de.length - zeigen} weitere</div>` : ''}
-        <div class="kal-punkte">${de.slice(0, 4).map(e => html`<i style="background:${farbe(e)}"></i>`)}</div></div>`; })}</div></section>
+        ${de.slice(0, zeigen).map(e => html`<div class="kal-mev ${klasse(e)}" data-ev="${e.id}" style="--c:${farbe(e)}" title="${e.start ? e.start + ' ' : ''}${e.titel}">${e.start ? html`<b>${e.start}</b> ` : ''}${marke(e)}${e.titel}</div>`)}${de.length > zeigen ? html`<div class="kal-mehrev">+ ${de.length - zeigen} weitere</div>` : ''}
+        <div class="kal-punkte">${de.slice(0, 4).map(e => html`<i style="background:${abgesagt(e) ? '#55524c' : farbe(e)}"></i>`)}</div></div>`; })}</div></section>
     ${schmal() ? tagDetail(bezug, evs) : legende(zellen.filter(im).flatMap(d => amTag(d, evs)))}`;
 }
 
@@ -137,7 +137,7 @@ function kwVon(d) { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() +
 function ics() {
   const z = d => d.replace(/-/g, ''), t = s => (s || '00:00').replace(':', '') + '00';
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Keuerleber CRM//DE'];
-  db.all('events').filter(e => e.datum).forEach(e => L.push('BEGIN:VEVENT', 'UID:' + e.id + '@kre-crm', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), ...(e.start ? [`DTSTART:${z(e.datum)}T${t(e.start)}`, `DTEND:${z(ueberNacht(e) ? addDays(e.datum, 1) : e.datum)}T${t(e.ende || e.start)}`] : [`DTSTART;VALUE=DATE:${z(e.datum)}`, `DTEND;VALUE=DATE:${z(addDays(e.datum, 1))}`]), 'SUMMARY:' + (e.titel || '').replace(/[,;\n]/g, ' '), 'LOCATION:' + (e.ort || '').replace(/[,;\n]/g, ' '), 'DESCRIPTION:' + (e.notiz || '').replace(/\n/g, '\\n'), 'END:VEVENT'));
+  aktive().filter(e => e.datum).forEach(e => L.push('BEGIN:VEVENT', 'UID:' + e.id + '@kre-crm', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]|\.\d+/g, ''), ...(e.start ? [`DTSTART:${z(e.datum)}T${t(e.start)}`, `DTEND:${z(ueberNacht(e) ? addDays(e.datum, 1) : e.datum)}T${t(e.ende || e.start)}`] : [`DTSTART;VALUE=DATE:${z(e.datum)}`, `DTEND;VALUE=DATE:${z(addDays(e.datum, 1))}`]), 'SUMMARY:' + (e.titel || '').replace(/[,;\n]/g, ' '), 'LOCATION:' + (e.ort || '').replace(/[,;\n]/g, ' '), 'DESCRIPTION:' + (e.notiz || '').replace(/\n/g, '\\n'), 'END:VEVENT'));
   L.push('END:VCALENDAR'); download('termine.ics', L.join('\r\n'), 'text/calendar');
 }
 
@@ -149,7 +149,7 @@ export function render(el, id) {
     const e = db.get('events', k); if (e) { bezug = e.datum; ansicht = schmal() ? 'woche' : 'agenda'; setTimeout(() => terminVorschau(e.id), 0); }
   }
   const evs = termine(), t0 = today(), g = google.clientId(), gOn = google.isConnected(), gl = ls('kre-g-last');
-  const woHeute = amTag(t0, evs), naechster = naechsterTermin(evs);
+  const offenG = g ? google.offeneTermine().filter(e => e.datum >= t0).length : 0, woHeute = amTag(t0, evs).filter(e => !abgesagt(e)), naechster = naechsterTermin(evs);
   el.innerHTML = html`<div class="head kal-head"><h1>Kalender</h1><p class="muted kal-status">${woHeute.length ? `Heute ${woHeute.length} Termin${woHeute.length > 1 ? 'e' : ''}` : 'Heute frei'}${naechster ? ` · nächster: ${tagName(naechster.datum)}${naechster.start ? ' ' + naechster.start : ''} – ${naechster.titel}` : ''}</p>
       <div class="actions kal-akt">${g && !gOn ? html`<button type="button" class="btn" data-gsync>🔗 Google-Kalender verbinden</button>` : ''}${g && gOn ? html`<span class="muted kal-g" title="${gl ? 'Zuletzt abgeglichen: ' + new Date(gl).toLocaleString('de-DE') : ''}">Google ✓${gl ? ' ' + new Date(gl).toTimeString().slice(0, 5) : ''}</span>` : ''}<details class="pe-mehr kal-mehr"><summary class="btn ghost">Mehr ▾</summary><div class="pe-mehr-m">
           <label class="kal-chk"><input type="checkbox" data-biz ${nurGeschaeft ? raw('checked') : ''}><span>Nur Geschäftliches zeigen</span></label>
@@ -157,6 +157,7 @@ export function render(el, id) {
           <button type="button" data-ics>⇩ Termine exportieren (.ics)</button></div></details>
         <button class="btn primary" data-new>+ Termin</button></div></div>
     <form class="schnell kal-schnell" data-schnell><input name="q" autocomplete="off" aria-label="Termin schnell eintragen" placeholder="Schnell eintragen: „Mo 14 Uhr Besichtigung mit Neumann“"><button class="btn" aria-label="Eintragen"><span>Eintragen</span></button><div class="schnellvor muted small" data-vor></div></form>
+    ${offenG && !gOn ? html`<div class="kal-goffen"><span><b>${offenG === 1 ? 'Ein Termin fehlt' : offenG + ' Termine fehlen'}</b> noch im Google-Kalender.</span><button type="button" class="btn" data-gsync>Jetzt übertragen</button></div>` : ''}
     ${nachholen()}
     <div class="kal-bar"><div class="kal-nav"><button class="btn" data-p aria-label="zurück">‹</button><button class="btn" data-t ${bezug === t0 ? raw('disabled') : ''}>Heute</button><button class="btn" data-n aria-label="weiter">›</button><b>${titelZeile()}</b></div>
       <div class="kal-seg" role="tablist" aria-label="Ansicht">${[['agenda', 'Liste'], ['woche', schmal() ? 'Tag' : 'Woche'], ['monat', 'Monat']].map(([k, l]) => html`<button type="button" role="tab" aria-selected="${k === ansicht}" class="${k === ansicht ? 'on' : ''}" data-view="${k}">${l}</button>`)}</div></div>

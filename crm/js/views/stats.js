@@ -1,3 +1,4 @@
+import { aktive } from '../termine/zeit.js';
 import * as db from '../db.js';
 import { html, raw, eur, num, pct, daysBetween, today, addDays } from '../util.js';
 import { PIPELINES, OBJEKT_STATUS, STATUS_FARBE, sl } from '../consts.js';
@@ -19,7 +20,7 @@ export function render(el) {
   const avgDays = sold.length ? Math.round(sold.reduce((s, p) => s + daysBetween(p.eingestelltAm, (p.updated || '').slice(0, 10) || today()), 0) / sold.length) : null;
   const volWon = wonV.reduce((s, d) => s + (d.wert || 0), 0);
   const lostReasons = Object.entries(deals.filter(d => d.verlustGrund).reduce((a, d) => { a[d.verlustGrund] = (a[d.verlustGrund] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
-  const t0 = today(), vor7 = addDays(t0, -7), tasks = db.all('tasks'), events = db.all('events');
+  const t0 = today(), vor7 = addDays(t0, -7), tasks = db.all('tasks'), events = aktive();
   const seiten = Object.entries(contacts.filter(c => c.quelle === 'Website' && c.quelleSeite).reduce((a, c) => { const k = c.quelleSeite === '/' ? 'Startseite' : c.quelleSeite; a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1]);
   const neuK = contacts.filter(c => (c.created || '') >= vor7), neuW = neuK.filter(c => c.quelle === 'Website').length;
   const offen = tasks.filter(t => !t.done), ueber = offen.filter(t => t.faellig && t.faellig < t0).length;

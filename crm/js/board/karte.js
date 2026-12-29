@@ -1,4 +1,5 @@
 // Karten-Detail (alles zu einem Vorgang an einem Ort, jede Änderung wird sofort gespeichert) und kurze Neuanlage
+import * as TB from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import * as boards from '../boards.js';
 import { html, raw, modal, toast, inp, sel, today, fmtDate, fmtDateShort, num, eur, uid, fullName, debounce, daysBetween } from '../util.js';
@@ -72,7 +73,7 @@ const TEIL = {
   },
   termine: d => {
     const t0 = today(), E = db.all('events').filter(e => e.dealId === d.id || (d.contactId && e.contactId === d.contactId && !e.dealId)).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || ''))), K = E.filter(e => e.datum >= t0), V = E.filter(e => e.datum < t0).slice(-2);
-    return html`<h4>Termine <button type="button" class="mini" data-termin>＋ Termin</button></h4>${E.length ? html`<ul class="kd-liste">${[...K, ...V.reverse()].map(e => html`<li class="${e.datum < t0 ? 'vorbei' : ''}"><i class="kd-ic">▦</i><button type="button" class="kd-zeile" data-event="${e.id}"><span>${e.titel}</span><small>${e.datum === t0 ? 'heute' : fmtDateShort(e.datum)}${e.start ? ' ' + e.start : ''}</small></button></li>`)}</ul>` : html`<p class="muted small">Kein Termin geplant.</p>`}`;
+    return html`<h4>Termine <button type="button" class="mini" data-termin>＋ Termin</button></h4>${E.length ? html`<ul class="kd-liste">${[...K, ...V.reverse()].map(e => html`<li class="${e.datum < t0 ? 'vorbei' : ''} ${TB.klasse(e)}"><i class="kd-ic">▦</i><button type="button" class="kd-zeile" data-event="${e.id}"><span>${TB.marke(e)}${e.titel}</span><small>${e.datum === t0 ? 'heute' : fmtDateShort(e.datum)}${e.start ? ' ' + e.start : ''}</small></button></li>`)}</ul>` : html`<p class="muted small">Kein Termin geplant.</p>`}`;
   },
   check: d => {
     const C = d.checkliste || [], n = C.filter(x => x.ok).length;

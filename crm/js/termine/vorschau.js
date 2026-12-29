@@ -7,7 +7,7 @@ import * as TB from './bestaetigung.js';
 import { whatsapp } from '../crmplus.js';
 import { kontaktSpeichern } from '../kontakt.js';
 import { adresse } from '../ui.js';
-import { farbe, minuten, dauerText, tagKurz, tagName, datumLang, zeitText, istVorbei, ueberNacht, kollisionen, spanne, erinnerungText, telVon, telLink, istAdresse, routeLink } from './zeit.js';
+import { aktive, abgesagt, farbe, minuten, dauerText, tagKurz, tagName, datumLang, zeitText, istVorbei, ueberNacht, kollisionen, spanne, erinnerungText, telVon, telLink, istAdresse, routeLink } from './zeit.js';
 
 const ausGoogle = e => e.source === 'google';
 /** Termin ändern mit „Rückgängig“ – es werden nur die geänderten Felder zurückgesetzt (Google-Verknüpfung bleibt erhalten) */
@@ -30,9 +30,9 @@ export async function entfernen(id, text = 'Termin abgesagt', notiz = '') {
 export function terminVorschau(id) {
   const e = typeof id === 'string' ? db.get('events', id) : id; if (!e) return;
   const c = e.contactId && db.get('contacts', e.contactId), p = e.propertyId && db.get('properties', e.propertyId), tel = telVon(c), ort = e.ort || (p ? adresse(p) : ''), vorbei = istVorbei(e);
-  const [s, en] = e.start ? spanne(e) : [0, 0], k = e.start && !vorbei ? kollisionen({ datum: e.datum, start: e.start, dauer: en - s, id: e.id }) : [];
-  const { el, close } = modal(e.titel || 'Termin', html`<div class="full tv" style="--c:${farbe(e)}">
-      <p class="tv-zeit"><b>${tagName(e.datum)}${e.start ? ` ${e.start}${e.ende && e.ende !== e.start ? '–' + e.ende : ''}` : ''}</b><span>${datumLang(e.datum)} · ${e.start ? (ueberNacht(e) ? 'bis zum nächsten Tag' : e.ende && e.ende !== e.start ? dauerText(minuten(e.ende) - minuten(e.start)) : 'ohne Ende') : 'ganztägig'} · <em>${e.art === 'Sonstiges' && e.ort === 'Telefon' ? 'Telefonat' : e.art || 'Termin'}</em></span></p>
+  const [s, en] = e.start ? spanne(e) : [0, 0], k = e.start && !vorbei && !abgesagt(e) ? kollisionen({ datum: e.datum, start: e.start, dauer: en - s, id: e.id }) : [];
+  const weg = abgesagt(e), { el, close } = modal(e.titel || 'Termin', html`<div class="full tv ${weg ? 'abgesagt' : ''}" style="--c:${farbe(e)}">
+      <p class="tv-zeit"><b>${tagName(e.datum)}${e.start ? ` ${e.start}${e.ende && e.ende !== e.start ? '–' + e.ende : ''}` : ''}</b><span>${datumLang(e.datum)} · ${e.start ? (ueberNacht(e) ? 'bis zum nächsten Tag' : e.ende && e.ende !== e.start ? dauerText(minuten(e.ende) - minuten(e.start)) : 'ohne Ende') : 'ganztägig'} · <em>${weg ? 'Abgesagt · ' : ''}${e.art === 'Sonstiges' && e.ort === 'Telefon' ? 'Telefonat' : e.art || 'Termin'}</em></span></p>
       ${k.length ? html`<p class="tf-warn">⚠ Überschneidet sich mit <b>${k[0].titel}</b> (${k[0].start})</p>` : ''}
       ${c ? html`<div class="tv-z"><i aria-hidden="true">☺</i><div class="grow"><a class="lnk" href="#/kontakte/${c.id}">${fullName(c)}</a><small>${tel || c.email || 'keine Nummer hinterlegt'}</small></div>${tel ? html`<a class="tv-k" href="${telLink(tel)}">📞<span>Anrufen</span></a><button type="button" class="tv-k" data-wa>💬<span>WhatsApp</span></button>` : ''}</div>`
       : html`<div class="tv-z leer"><i aria-hidden="true">☺</i><div class="grow"><small>Kein Kontakt verknüpft</small></div><button type="button" class="tv-k" data-bearb>＋<span>Kontakt</span></button></div>`}
@@ -40,12 +40,12 @@ export function terminVorschau(id) {
       ${TB.objekte(e).map(p => html`<div class="tv-z"><i aria-hidden="true">⌂</i><div class="grow"><a class="lnk" href="#/objekte/${p.id}">${p.titel}</a></div></div>`)}
       ${TB.bereich(e)}
       ${e.notiz ? html`<div class="tv-z"><i aria-hidden="true">✎</i><div class="grow tv-notiz">${e.notiz}</div></div>` : ''}
-      ${vorbei || !e.start ? '' : html`<div class="tv-z"><i aria-hidden="true">⏰</i><div class="grow"><small>Erinnerung: ${erinnerungText(e)}</small></div></div>`}
+      ${vorbei || weg || !e.start ? '' : html`<div class="tv-z"><i aria-hidden="true">⏰</i><div class="grow"><small>Erinnerung: ${erinnerungText(e)}</small></div></div>`}
       ${ausGoogle(e) ? html`<p class="muted small">Kommt aus deinem Google-Kalender. Änderungen hier stehen nur im CRM.</p>` : ''}
-      ${vorbei ? (c || p ? html`<button type="button" class="btn primary tv-breit" data-danach>${e.danach ? 'Ergebnis ergänzen' : "Wie war's? Ergebnis festhalten"}</button>` : '') : html`<div class="tv-schieben" role="group" aria-label="Verschieben"><button type="button" class="btn" data-plus="1">+1 Tag</button><button type="button" class="btn" data-plus="7">+1 Woche</button></div>`}
+      ${weg ? '' : vorbei ? (c || p ? html`<button type="button" class="btn primary tv-breit" data-danach>${e.danach ? 'Ergebnis ergänzen' : "Wie war's? Ergebnis festhalten"}</button>` : '') : html`<div class="tv-schieben" role="group" aria-label="Verschieben"><button type="button" class="btn" data-plus="1">+1 Tag</button><button type="button" class="btn" data-plus="7">+1 Woche</button></div>`}
     </div>`, { saveLabel: 'Bearbeiten', onSave: () => { setTimeout(() => eventForm(db.get('events', e.id) || e), 0); },
-    danger: { label: vorbei ? 'Löschen' : 'Absagen', confirm: vorbei ? `„${e.titel}“ aus dem Kalender löschen?` : `„${e.titel}“ am ${tagKurz(e.datum)}${e.start ? ' um ' + e.start : ''} absagen? Der Termin wird aus dem Kalender entfernt.${c ? ` ${fullName(c)} bekommt keine automatische Nachricht.${e.bestaetigung?.gesendet ? ' Auf dem Bestätigungslink steht dann, dass der Termin nicht stattfindet.' : ''}` : ''}${ausGoogle(e) ? ' Bitte auch in Google löschen, sonst kommt er beim nächsten Abgleich wieder.' : ''}`,
-      fn: () => entfernen(e.id, vorbei ? 'Termin gelöscht' : 'Termin abgesagt', vorbei ? '' : `Termin abgesagt: ${e.titel} (${fmtDate(e.datum)}${e.start ? ' ' + e.start : ''})`) } });
+    danger: { label: vorbei || weg ? 'Löschen' : 'Absagen', confirm: vorbei || weg ? `„${e.titel}“ aus dem Kalender löschen?` : `„${e.titel}“ am ${tagKurz(e.datum)}${e.start ? ' um ' + e.start : ''} absagen? Der Termin wird aus dem Kalender entfernt.${c ? ` ${fullName(c)} bekommt keine automatische Nachricht.${e.bestaetigung?.gesendet ? ' Auf dem Bestätigungslink steht dann, dass der Termin nicht stattfindet.' : ''}` : ''}${ausGoogle(e) ? ' Bitte auch in Google löschen, sonst kommt er beim nächsten Abgleich wieder.' : ''}`,
+      fn: () => entfernen(e.id, vorbei || weg ? 'Termin gelöscht' : 'Termin abgesagt', vorbei || weg ? '' : `Termin abgesagt: ${e.titel} (${fmtDate(e.datum)}${e.start ? ' ' + e.start : ''})`) } });
   el.querySelector('.modal').classList.add('tv-modal');
   el.querySelector('footer .ghost').textContent = 'Schließen';
   el.addEventListener('click', x => { if (x.target.closest('a[href^="#"]')) close(); });
@@ -60,7 +60,7 @@ const zeitpunkt = e => new Date(`${e.datum}T${e.start || '12:00'}:00`).toISOStri
 /** Vergangene Termine mit Kontakt (letzte 7 Tage), zu denen noch nichts festgehalten ist */
 export function ohneErgebnis() {
   const t0 = today(), ab = addDays(t0, -7), A = db.all('activities');
-  return db.all('events').filter(e => e.contactId && !e.danach && e.datum >= ab && istVorbei(e) && db.get('contacts', e.contactId))
+  return aktive().filter(e => e.contactId && !e.danach && e.datum >= ab && istVorbei(e) && db.get('contacts', e.contactId))
     .filter(e => { const z = zeitpunkt(e); return !A.some(a => a.contactId === e.contactId && ['besichtigung', 'meeting', 'anruf', 'notiz'].includes(a.art) && !a.eingehend && a.datum >= z && !/(geplant|angefragt)( am|:)/.test(a.text || '')); })
     .sort((a, b) => (b.datum + (b.start || '')).localeCompare(a.datum + (a.start || '')));
 }

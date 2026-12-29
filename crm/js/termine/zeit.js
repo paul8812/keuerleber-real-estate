@@ -30,15 +30,23 @@ export function spanne(e) {
 export const ueberNacht = e => !!e.start && !!e.ende && e.ende < e.start;
 export const istVorbei = e => { const t0 = today(); return e.datum < t0 || (e.datum === t0 && !!e.start && !ueberNacht(e) && (e.ende || e.start) <= uhr()); };
 
+// ---------- Abgesagt ----------
+/** Wofür eine Bestätigung oder Absage gilt – ändert sich Tag, Uhrzeit oder Ort, zählt sie nicht mehr (gleiche Formel im Server) */
+export const gilt = e => [e.datum || '', e.start || '', e.ort || ''].join('|');
+/** Der Kunde hat über den Bestätigungslink abgesagt: Der Termin bleibt grau sichtbar, zählt aber nirgends mehr mit */
+export function abgesagt(e) { const id = e?.bestaetigung?.linkId, t = id && (db.get('linkstatus', id + ':s') || {}).termin; return !!t && !t.ja && t.fuer === gilt(e); }
+/** alle Termine, die wirklich stattfinden sollen */
+export const aktive = () => db.all('events').filter(e => !abgesagt(e));
+
 /** Termine (mit Uhrzeit), die sich mit datum/start/dauer überschneiden – ohne den Termin selbst */
 export function kollisionen({ datum, start, dauer = 30, id }) {
   if (!datum || !start) return [];
   const s = minuten(start), en = s + Math.max(5, dauer);
-  return db.all('events').filter(e => e.id !== id && e.datum === datum && e.start).filter(e => { const [a, b] = spanne(e); return a < en && s < b; }).sort((a, b) => a.start.localeCompare(b.start));
+  return aktive().filter(e => e.id !== id && e.datum === datum && e.start).filter(e => { const [a, b] = spanne(e); return a < en && s < b; }).sort((a, b) => a.start.localeCompare(b.start));
 }
 /** Menge der IDs, die sich innerhalb einer Liste überschneiden */
 export function konflikte(list) {
-  const k = new Set(), t = list.filter(e => e.start);
+  const k = new Set(), t = list.filter(e => e.start && !abgesagt(e));
   for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) { const [a, b] = spanne(t[i]), [c, d] = spanne(t[j]); if (a < d && c < b) { k.add(t[i].id); k.add(t[j].id); } }
   return k;
 }

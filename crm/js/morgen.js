@@ -1,5 +1,6 @@
 // Morgenroutine: ein Knopf auf der Übersicht – kurzes Briefing (vorgelesen und zum Mitlesen), danach startet die Arbeits-Playlist.
 // Aufruf auch per Link …/crm/#/morgen (z. B. aus einem Kurzbefehl); dort wartet die Routine auf einen Klick, weil Browser Ton erst nach einer Eingabe erlauben.
+import { aktive } from './termine/zeit.js';
 import * as db from './db.js';
 import { html, today, fullName } from './util.js';
 import { newCount as mailsNeu } from './views/inbox.js';
@@ -16,7 +17,7 @@ const uhr = t => { const [h, m] = String(t).split(':'); return m === '00' ? `${+
 /** Die wichtigsten Punkte des Tages – kurz. Liefert { zeilen: [[Titel, Text]], sprechen } */
 export function briefing(jetzt = new Date()) {
   const t0 = today(), S = db.settings(), vorname = (S.inhaber || '').split(' ')[0];
-  const ev = db.all('events').filter(e => e.datum === t0).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+  const ev = aktive().filter(e => e.datum === t0).sort((a, b) => (a.start || '').localeCompare(b.start || ''));
   const offen = db.all('tasks').filter(t => !t.done && t.faellig), heute = offen.filter(t => t.faellig === t0), ueber = offen.filter(t => t.faellig < t0);
   const wichtig = [...heute, ...ueber].sort((a, b) => (b.prio === 'hoch') - (a.prio === 'hoch') || a.faellig.localeCompare(b.faellig)).slice(0, 3).map(t => t.titel.replace(/^⚡ /, ''));
   let anf = 0, mails = 0; try { anf = anfragenNeu(); } catch { } try { mails = mailsNeu(); } catch { }
