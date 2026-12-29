@@ -1,4 +1,5 @@
 // Automations-Engine: läuft im Browser (beim Öffnen, alle 5 Min., bei Fokus). Idempotent über task.auto-Schlüssel.
+import { aktive } from './termine/zeit.js';
 import { antwortenVerarbeiten } from './termine/bestaetigung.js';
 import * as db from './db.js';
 import { today, addDays, daysBetween, fullName, toast, idFor } from './util.js';
@@ -18,7 +19,7 @@ export const SCHRITTE = {
 /** Hat dieser Kontakt schon besichtigt? (vergangener Besichtigungstermin, außer „nicht erschienen“, oder eingetragene Besichtigung) */
 export function besichtigt(contactId) {
   if (!contactId) return false; const t0 = today(), uhr = new Date().toTimeString().slice(0, 5);
-  return db.all('events').some(e => e.contactId === contactId && e.art === 'Besichtigung' && e.ergebnis !== 'fehlt' && (e.datum < t0 || (e.datum === t0 && (e.ende || e.start || '99') <= uhr)))
+  return aktive().some(e => e.contactId === contactId && e.art === 'Besichtigung' && e.ergebnis !== 'fehlt' && (e.datum < t0 || (e.datum === t0 && (e.ende || e.start || '99') <= uhr)))
     || db.all('activities').some(a => a.contactId === contactId && a.art === 'besichtigung' && !/ geplant am /.test(a.text || '') && (a.datum || '').slice(0, 10) <= t0);
 }
 const NACH_BESICHTIGUNG = ['Finanzierung / Prüfung', 'Reservierung', 'Notartermin'];
@@ -82,7 +83,7 @@ export async function run({ manual = false } = {}) {
       await db.save('activities', { id: idFor('autolog', key), art: 'system', text: `⚡ Automatisch: Aufgabe „${titel}“ erstellt`, datum: new Date().toISOString(), ...ref }); n++;
     };
     const on = id => cfg[id].on, d = id => Number(cfg[id].days) || 0;
-    const contacts = db.all('contacts'), props = db.all('properties'), deals = db.all('deals'), events = db.all('events');
+    const contacts = db.all('contacts'), props = db.all('properties'), deals = db.all('deals'), events = aktive();
     const isOpen = x => { const P = PIPELINES[x.board]; return P && x.stage !== P.won && x.stage !== P.lost; };
 
     if (on('nummerAusMail')) for (const c of db.all('contacts')) if (!c.mobil && !c.tel && c.email && !c.nrGesucht && c.status !== 'Archiv') {
@@ -185,7 +186,7 @@ export function notifyDue() {
   if (!notifyEnabled() || localStorage.getItem('kre-push')) return;   // echte Mitteilungen (push.js) sind an → nicht doppelt
   const seen = JSON.parse(sessionStorage.getItem('kre-seen') || '[]'), now = new Date(), t0 = today(), hhmm = now.toTimeString().slice(0, 5);
   const fire = (k, t, b) => { if (seen.includes(k)) return; seen.push(k); new Notification(t, { body: b, icon: '../icon-192.png' }); };
-  db.all('events').filter(e => e.datum === t0 && e.start && e.start >= hhmm && (new Date(`${t0}T${e.start}`) - now) <= 3600000).forEach(e => fire('e' + e.id, `Termin um ${e.start}`, e.titel));
+  aktive().filter(e => e.datum === t0 && e.start && e.start >= hhmm && (new Date(`${t0}T${e.start}`) - now) <= 3600000).forEach(e => fire('e' + e.id, `Termin um ${e.start}`, e.titel));
   const due = db.all('tasks').filter(t => !t.done && t.faellig && t.faellig <= t0);
   if (due.length) fire('d' + t0 + due.length, `${due.length} fällige Aufgabe${due.length > 1 ? 'n' : ''}`, due.slice(0, 3).map(t => t.titel).join('\n'));
   sessionStorage.setItem('kre-seen', JSON.stringify(seen));

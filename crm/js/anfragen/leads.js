@@ -2,6 +2,7 @@
 // Bewusst getrennt: Geräte, auf denen noch eine ältere CRM-Version offen ist, kennen 'leads' nicht und fassen sie nicht an.
 // Jeder Lead ist mit Kontakt (contactId) und Karte im Board (dealId) verbunden. Der angezeigte Stand denkt mit:
 // Wer anruft, schreibt oder die Karte weiterschiebt, muss hier nichts mehr abhaken.
+import { aktive } from '../termine/zeit.js';
 import * as db from '../db.js';
 import { today, addDays, fullName, uid, idFor } from '../util.js';
 import { PIPELINES } from '../consts.js';
@@ -72,7 +73,7 @@ export function reaktion() {
 /** Nächster Schritt mit der Person: anstehender Termin oder früheste offene Aufgabe */
 export function naechster(l) {
   if (!l.contactId) return null;
-  const e = db.all('events').filter(x => x.contactId === l.contactId && x.datum >= today()).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0]; if (e) return { art: 'termin', r: e };
+  const e = aktive().filter(x => x.contactId === l.contactId && x.datum >= today()).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0]; if (e) return { art: 'termin', r: e };
   const T = db.all('tasks').filter(t => !t.done && t.contactId === l.contactId && !/^sp:/.test(t.auto || '')).sort((a, b) => (/^lead-wv:/.test(b.auto || '') - /^lead-wv:/.test(a.auto || '')) || (a.faellig || '9').localeCompare(b.faellig || '9'))[0];
   return T ? { art: 'aufgabe', r: T } : null;
 }

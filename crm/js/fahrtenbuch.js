@@ -4,6 +4,7 @@
 //   • Wohnung ↔ Betriebsstätte (falls eigene Betriebsstätte): Entfernungspauschale 0,38 € je Entfernungs-km und Tag (ab 2026)
 //   • Parken, Maut, Fähre bei Geschäftsfahrten zusätzlich absetzbar
 // Datensätze: Sammlung 'fahrten'; Fahrzeug, Zuhause, Kilometerstände in settings.fahrzeug.
+import { aktive } from './termine/zeit.js';
 import * as db from './db.js';
 import { today, addDays, uid, iso } from './util.js';
 
@@ -290,7 +291,7 @@ export function vorschlaege(f) {
   // 1. Termin im Kalender kurz nach der Ankunft (bis 45 Min. vorher … 3 Std. danach)
   if (ankunft && !nachHause) {
     const am = ankunft.getHours() * 60 + ankunft.getMinutes();
-    for (const e of db.all('events') || []) {
+    for (const e of aktive()) {
       if (e.datum !== t) continue;
       const s = minuten(e.start); if (s == null || s < am - 45 || s > am + 180) continue;
       const c = e.contactId ? db.get('contacts', e.contactId) : null, p = e.propertyId ? db.get('properties', e.propertyId) : null;

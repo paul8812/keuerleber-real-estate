@@ -61,6 +61,12 @@ begin
   end if;
 end $$;
 
+-- Hat der Kunde diesen Termin über den Bestätigungslink abgesagt? (dann keine Erinnerung und nicht im Tagesüberblick; gleiche Formel wie im CRM)
+create or replace function privat.termin_abgesagt(p_user uuid, d jsonb) returns boolean language sql stable security definer set search_path = public, privat as $$
+  select exists (select 1 from public.records s where s.id = (d->'bestaetigung'->>'linkId') || ':s' and s.user_id = p_user and s.collection = 'linkstatus' and s.data->'termin'->>'ja' = 'false'
+    and s.data->'termin'->>'fuer' = coalesce(d->>'datum', '') || '|' || coalesce(d->>'start', '') || '|' || coalesce(d->>'ort', ''));
+$$;
+
 -- Was ist jetzt fällig? (läuft jede Minute)
 create or replace function privat.push_sammeln(p_jetzt timestamptz default now()) returns int language plpgsql security definer set search_path = public, privat as $$
 declare u uuid; r record; m int; n int := 0; l timestamp := p_jetzt at time zone 'Europe/Berlin'; heute text := to_char(l, 'YYYY-MM-DD'); std int; wann timestamptz; faellig timestamptz; morgen time; nt int; na int; erster text; wo text;
@@ -68,7 +74,7 @@ begin
   for u in select distinct user_id from privat.push_geraet where user_id = privat.push_inhaber() loop
     if privat.push_opt(u, 'termine', 'true') = 'true' then
       std := coalesce(nullif((select s.data->>'erinnerungStandard' from public.records s where s.user_id = u and s.collection = 'settings' and s.id = 'main'), '')::int, 30);
-      for r in select e.id, e.data d from public.records e where e.user_id = u and e.collection = 'events' and e.data->>'datum' between heute and to_char(l + interval '8 days', 'YYYY-MM-DD') and coalesce(e.data->>'start', '') ~ '^[0-2][0-9]:[0-5][0-9]' loop
+      for r in select e.id, e.data d from public.records e where e.user_id = u and e.collection = 'events' and not privat.termin_abgesagt(u, e.data) and e.data->>'datum' between heute and to_char(l + interval '8 days', 'YYYY-MM-DD') and coalesce(e.data->>'start', '') ~ '^[0-2][0-9]:[0-5][0-9]' loop
         begin
           wann := ((r.d->>'datum') || ' ' || left(r.d->>'start', 5))::timestamp at time zone 'Europe/Berlin';
           for m in select distinct x::int from jsonb_array_elements_text(
@@ -107,7 +113,7 @@ begin
       begin
         morgen := privat.push_opt(u, 'morgensUm', '07:30')::time;
         if l::time >= morgen and l::time < morgen + interval '10 minutes' and not exists (select 1 from privat.push_queue where schluessel = 'tag:' || u || ':' || heute) then
-          select count(*), min(left(e.data->>'start', 5) || ' ' || (e.data->>'titel')) into nt, wo from public.records e where e.user_id = u and e.collection = 'events' and e.data->>'datum' = heute;
+          select count(*), min(left(e.data->>'start', 5) || ' ' || (e.data->>'titel')) into nt, wo from public.records e where e.user_id = u and e.collection = 'events' and not privat.termin_abgesagt(u, e.data) and e.data->>'datum' = heute;
           select count(*) into na from public.records t where t.user_id = u and t.collection = 'tasks' and coalesce(t.data->>'done', 'false') <> 'true' and coalesce(t.data->>'faellig', '') <> '' and t.data->>'faellig' <= heute;
           if nt + na > 0 then
             insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('tag:' || u || ':' || heute, u, 'tag', '☀️ Heute: ' || nt || case when nt = 1 then ' Termin, ' else ' Termine, ' end || na || case when na = 1 then ' Aufgabe' else ' Aufgaben' end, coalesce('Zuerst: ' || wo, ''), '#/dashboard', p_jetzt + interval '3 hours') on conflict (schluessel) do nothing;
@@ -195,7 +201,7 @@ begin
   if tg_op = 'UPDATE' and coalesce(old.data->'termin'->>'zeit', '') = t->>'zeit' then return new; end if;
   if new.user_id is distinct from privat.push_inhaber() or privat.push_opt(new.user_id, 'anfragen', 'true') <> 'true' or not exists (select 1 from privat.push_geraet where user_id = new.user_id) then return new; end if;
   insert into privat.push_queue (schluessel, user_id, art, titel, text, url, bis) values ('terminantwort:' || new.id || ':' || (t->>'zeit'), new.user_id, 'wunsch',
-    case when t->>'ja' = 'true' then '✓ Termin bestätigt: ' else '✕ Kann nicht: ' end || left(coalesce(nullif(t->>'name', ''), 'Kunde'), 60),
+    case when t->>'ja' = 'true' then '✓ Termin bestätigt: ' else '✕ Termin abgesagt: ' end || left(coalesce(nullif(t->>'name', ''), 'Kunde'), 60),
     left(to_char((t->>'datum')::date, 'DD.MM.') || coalesce(', ' || nullif(t->>'start', '') || ' Uhr', '') || coalesce(' – ' || nullif(t->>'text', ''), ''), 180), '#/kalender/' || coalesce(t->>'eventId', ''), now() + interval '12 hours') on conflict (schluessel) do nothing;
   if found then perform privat.push_anstossen(); end if;
   return new;

@@ -7,13 +7,11 @@ import * as KL from '../kundenlinks.js';
 import { html, raw, modal, toast, today, addDays, fullName, idFor } from '../util.js';
 import { haptik } from '../haptik.js';
 import { vorWann } from '../kontakt.js';
-import { WT, wtag, minuten, istVorbei, istAdresse, telVon, vorOrt } from './zeit.js';
+import { gilt, abgesagt, WT, wtag, minuten, istVorbei, istAdresse, telVon, vorOrt } from './zeit.js';
 
 const TAG = new Intl.DateTimeFormat('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const tagLang = d => TAG.format(new Date(d + 'T12:00:00')), tagKurz = d => `${WT[wtag(d)]} ${+d.slice(8)}.${+d.slice(5, 7)}.`;
 const telNr = t => String(t || '').replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '').replace(/^0/, '49');
-/** Wofür die Bestätigung gilt – ändert sich Tag, Uhrzeit oder Ort, muss neu bestätigt werden (gleiche Formel im Server) */
-export const gilt = e => [e.datum || '', e.start || '', e.ort || ''].join('|');
 
 /** An wen: verknüpfter Kontakt, sonst die Angaben aus der Online-Buchung */
 export function empfaenger(e) {
@@ -36,11 +34,15 @@ export function zustand(e) {
   return b.fuer !== gilt(e) ? { k: 'geaendert', zeit: b.gesendet } : { k: 'offen', zeit: b.gesendet, auf: S.letzter || '' };
 }
 const ZEICHEN = { ja: ['✓', 'bestätigt'], nein: ['✕', 'kann nicht'], offen: ['…', 'wartet auf Bestätigung'], geaendert: ['↻', 'geändert, neu bestätigen'] };
-/** kleine Marke für Kalender, Listen und Karten */
-export function marke(e, { kurz = false } = {}) {
-  const z = zustand(e), m = ZEICHEN[z.k]; if (!m) return '';
-  return html`<span class="tb-m ${z.k}" title="Termin ${m[1]}">${m[0]}${kurz ? '' : ' ' + m[1]}</span>`;
+/** Stand fürs Auge: 'frage' (vorgemerkt, noch nicht bestätigt) · 'ja' (bestätigt oder selbst gebucht) · 'ab' (abgesagt) · '' (kein Kundentermin) */
+export function status(e) {
+  const k = zustand(e).k; if (k === 'nein') return 'ab'; if (k === 'ja' || (!k && e.quelle === 'online')) return 'ja';
+  return e.start && (e.contactId || e.gastName) && !istVorbei(e) && (k || e.source !== 'google') ? 'frage' : '';
 }
+const MARKE = { frage: ['?', 'Vorgemerkt, noch nicht vom Kunden bestätigt'], ja: ['✓', 'Vom Kunden bestätigt'], ab: ['✕', 'Vom Kunden abgesagt'] };
+/** Kreis für Kalender, Listen und Karten: blaues Fragezeichen, grüner Haken, graues Kreuz */
+export function marke(e) { const s = status(e), m = MARKE[s]; return m ? html`<i class="tb-k ${s}" role="img" title="${m[1]}" aria-label="${m[1]}">${m[0]}</i>` : ''; }
+export const klasse = e => { const s = status(e); return s === 'ab' ? 'abgesagt' : s === 'frage' ? 'vorgemerkt' : ''; };
 export const moeglich = e => !!(e && e.id && e.start && !istVorbei(e) && (empfaenger(e).email || empfaenger(e).tel));
 
 // ---------------------------------------------------------------- Text
@@ -127,15 +129,15 @@ const einsetzen = (t, url) => t.includes('[Bestätigungslink]') ? t.replace('[Be
 
 // ---------------------------------------------------------------- Anzeige
 const SATZ = {
-  ja: (z, n) => `${n} hat den Termin bestätigt`, nein: (z, n) => `${n} kann nicht`,
+  ja: (z, n) => `${n} hat den Termin bestätigt`, nein: (z, n) => `${n} hat abgesagt. Der Termin zählt nicht mehr und die Zeit ist wieder frei.`,
   offen: z => `Bestätigung geschickt ${vorWann(z.zeit)}${z.auf ? ', schon geöffnet' : ', noch nicht geöffnet'}`,
   geaendert: () => 'Der Termin wurde geändert. Die alte Bestätigung gilt nicht mehr.',
 };
 const innen = (e, busy) => {
   const z = zustand(e), E = empfaenger(e), geht = !!(E.email || E.tel), per = E.email ? '✉' : '💬';
-  const haupt = !geht ? '' : z.k === '' || z.k === 'geaendert' ? html`<button type="button" class="btn primary tb-los" data-tb="los:${e.id}" ${busy ? raw('disabled') : ''}>${busy ? 'Wird geschickt …' : `${per} ${z.k ? 'Neue Bestätigung senden' : 'Terminbestätigung senden'}`}</button>` : '';
+  const haupt = z.k === 'nein' ? html`<button type="button" class="btn primary tb-los" data-tb="neu:${e.id}">▦ Neuen Termin eintragen</button>` : !geht ? '' : z.k === '' || z.k === 'geaendert' ? html`<button type="button" class="btn primary tb-los" data-tb="los:${e.id}" ${busy ? raw('disabled') : ''}>${busy ? 'Wird geschickt …' : `${per} ${z.k ? 'Neue Bestätigung senden' : 'Terminbestätigung senden'}`}</button>` : '';
   return html`${z.k ? html`<p class="tb-satz ${z.k}"><i aria-hidden="true">${ZEICHEN[z.k][0]}</i><span>${SATZ[z.k](z, E.name || 'Der Kunde')}${z.text ? html`<q>${z.text}</q>` : ''}</span></p>` : ''}
-    ${haupt}${geht ? html`<span class="tb-neben"><small>${z.k === '' || z.k === 'geaendert' ? `an ${E.email || E.tel}` : ''}</small><button type="button" class="lnk" data-tb="text:${e.id}">${z.k === 'offen' || z.k === 'ja' || z.k === 'nein' ? 'Noch einmal schicken' : 'Text ansehen'}</button></span>` : html`<small class="muted">Für die Bestätigung fehlt beim Kontakt eine E-Mail-Adresse oder Handynummer.</small>`}`;
+    ${haupt}${z.k === 'nein' ? '' : geht ? html`<span class="tb-neben"><small>${z.k === '' || z.k === 'geaendert' ? `an ${E.email || E.tel}` : ''}</small><button type="button" class="lnk" data-tb="text:${e.id}">${z.k === 'offen' || z.k === 'ja' ? 'Noch einmal schicken' : 'Text ansehen'}</button></span>` : html`<small class="muted">Für die Bestätigung fehlt beim Kontakt eine E-Mail-Adresse oder Handynummer.</small>`}`;
 };
 /** Bereich für Termin-Vorschau, Anfrage und Kontakt */
 export const bereich = e => e?.id && e.start && !istVorbei(e) && (e.contactId || e.gastName) ? html`<div class="tb" data-tb-von="${e.id}">${innen(e, laeuft.has(e.id))}</div>` : '';
@@ -143,12 +145,15 @@ function malen(id, busy = false) { const e = db.get('events', id); if (e) docume
 document.addEventListener('click', ev => {
   const b = ev.target.closest?.('[data-tb]'); if (!b) return;
   ev.preventDefault(); ev.stopPropagation(); const i = b.dataset.tb.indexOf(':'), id = b.dataset.tb.slice(i + 1);
+  if (b.dataset.tb.startsWith('neu')) { b.closest('.modal-bg')?.querySelector('[data-close]')?.click(); neuerTermin(id); return; }
   b.dataset.tb.startsWith('los') ? senden(id) : ansehen(id);
 }, true);
 db.onChange?.(() => document.querySelectorAll('.modal [data-tb-von]').forEach(x => malen(x.dataset.tbVon, laeuft.has(x.dataset.tbVon))));   // offene Vorschau: Antwort erscheint sofort
 
+/** Nach einer Absage: gleicher Kunde, gleiche Wohnung, neue Zeit – der alte Termin bleibt grau stehen */
+async function neuerTermin(id) { const e = db.get('events', id); if (!e) return; const { eventForm } = await import('../forms.js'); eventForm({ art: e.art, contactId: e.contactId || '', propertyId: e.propertyId || '', ...(e.mitObjekte ? { mitObjekte: e.mitObjekte } : {}), ...(e.anfrageId ? { anfrageId: e.anfrageId } : {}), notiz: e.notiz || '' }); }
 /** nächster anstehender Termin eines Kontakts / einer Anfrage */
-export const naechster = (contactId, anfrageIds = []) => db.all('events').filter(e => ((contactId && e.contactId === contactId) || (e.anfrageId && anfrageIds.includes(e.anfrageId))) && e.datum >= today() && !istVorbei(e)).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0];
+export const naechster = (contactId, anfrageIds = []) => db.all('events').filter(e => ((contactId && e.contactId === contactId) || (e.anfrageId && anfrageIds.includes(e.anfrageId))) && e.datum >= today() && !istVorbei(e)).sort((a, b) => abgesagt(a) - abgesagt(b) || (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')))[0];
 export const zeile = e => html`<button type="button" class="tb-wann" data-tb-auf="${e.id}"><b>${tagKurz(e.datum)}${e.start ? `, ${e.start} Uhr` : ''}</b><span>${[e.art === 'Sonstiges' ? 'Termin' : e.art, objekte(e).map(kurzName).join(' + ') || e.ort].filter(Boolean).join(' · ')}</span></button>`;
 document.addEventListener('click', async ev => { const b = ev.target.closest?.('[data-tb-auf]'); if (b) (await import('./vorschau.js')).terminVorschau(b.dataset.tbAuf); });
 
@@ -158,10 +163,13 @@ export async function antwortenVerarbeiten() {
   for (const e of db.all('events')) {
     if (!e.bestaetigung?.linkId) continue; const t = antwortZu(e).termin; if (!t?.zeit || e.antwort?.zeit === t.zeit) continue;
     const E = empfaenger(e); await db.save('events', { ...e, antwort: { ja: !!t.ja, zeit: t.zeit, fuer: t.fuer } });
-    await db.save('activities', { id: idFor('tb', e.id + t.zeit), art: 'system', datum: t.zeit, contactId: e.contactId || '', propertyId: e.propertyId || '', text: `${t.ja ? '✓ Termin vom Kunden bestätigt' : '✕ Kunde kann nicht'}: ${tagKurz(t.datum || e.datum)}, ${t.start || e.start} Uhr${t.text ? ` – „${t.text}“` : ''}` });
-    neu.push(`${t.ja ? '✓' : '✕'} ${E.name || 'Kunde'} ${t.ja ? 'hat den Termin bestätigt' : 'kann zum Termin nicht'} (${tagKurz(t.datum || e.datum)}, ${t.start || e.start})`);
+    await db.save('activities', { id: idFor('tb', e.id + t.zeit), art: 'system', datum: t.zeit, contactId: e.contactId || '', propertyId: e.propertyId || '', text: `${t.ja ? '✓ Termin vom Kunden bestätigt' : '✕ Termin vom Kunden abgesagt'}: ${tagKurz(t.datum || e.datum)}, ${t.start || e.start} Uhr${t.text ? ` – „${t.text}“` : ''}` });
+    neu.push(`${t.ja ? '✓' : '✕'} ${E.name || 'Kunde'} ${t.ja ? 'hat den Termin bestätigt' : 'hat den Termin abgesagt'} (${tagKurz(t.datum || e.datum)}, ${t.start || e.start})`);
   }
   neu.slice(0, 3).forEach(t => toast(t)); return neu.length;
 }
-/** Zeichen vor dem Titel im Google-Kalender */
-export const vorTitel = e => e.antwort && e.antwort.fuer === gilt(e) ? (e.antwort.ja ? '✓ ' : '✕ ') : '';
+/** Darstellung im Google-Kalender: vorgemerkt mit Fragezeichen, bestätigt mit Haken, abgesagt grau und ohne die Zeit zu belegen */
+export function fuerGoogle(e) {
+  const s = status(e), titel = ({ frage: '? ', ja: '✓ ', ab: '✕ Abgesagt: ' }[s] || '') + e.titel;
+  return { summary: titel, status: s === 'frage' ? 'tentative' : 'confirmed', ...(s === 'ab' ? { colorId: '8', transparency: 'transparent', reminders: { useDefault: false, overrides: [] } } : {}) };
+}

@@ -1,5 +1,6 @@
 // CRM-Werkzeuge, die im Hintergrund mitdenken:
 // Lead-Temperatur, „Fokus heute“, nächster Schritt nach jeder erledigten Aufgabe, WhatsApp-Textbausteine, vCard.
+import { aktive } from './termine/zeit.js';
 import * as db from './db.js';
 import { html, toast, addDays, today, daysBetween, fullName, fmtDate, download } from './util.js';
 import { PIPELINES, sl } from './consts.js';
@@ -25,7 +26,7 @@ export function temperatur(c) {
   const st = PIPELINES.vertrieb.stages; for (const d of deals) s = Math.max(s, 15 + Math.round(Math.max(0, st.indexOf(d.stage)) / Math.max(1, st.length - 3) * 60));
   const lc = lastContact(c.id) || (c.created || '').slice(0, 10), tage = lc ? daysBetween(lc.slice(0, 10), t0) : 99;
   s += tage <= 3 ? 25 : tage <= 10 ? 15 : tage <= 30 ? 5 : tage > 60 ? -15 : 0;
-  if (db.all('events').some(e => e.contactId === c.id && e.datum >= t0)) s += 15;
+  if (aktive().some(e => e.contactId === c.id && e.datum >= t0)) s += 15;
   if (c.sp_budgetMax || c.sp_aktiv) s += 5;
   s = Math.max(0, Math.min(100, s));
   return s >= 60 ? { s, k: 'heiss', i: '🔥', l: 'heiß' } : s >= 30 ? { s, k: 'warm', i: '🌤', l: 'warm' } : { s, k: 'kalt', i: '❄️', l: 'kalt' };
@@ -61,7 +62,7 @@ export function fokus() {
   db.all('contacts').filter(c => c.status !== 'Archiv' && /Interessent/.test(c.kategorie || '') && c.created && jetzt - Date.parse(c.created) < 4 * 864e5 && !kontaktiert(c.id))
     .forEach(c => { const h = Math.round((jetzt - Date.parse(c.created)) / 36e5); L.push({ p: 0, k: 'neu', z: 'neu', t: `Neue Anfrage: ${fullName(c)}`, sub: `wartet seit ${h < 24 ? h + ' Std.' : Math.round(h / 24) === 1 ? '1 Tag' : Math.round(h / 24) + ' Tagen'}, am besten gleich melden`, c, akt: 'contact:' + c.id }); });
   // 2. Termine heute
-  db.all('events').filter(e => e.datum === t0).sort((a, b) => (a.start || '').localeCompare(b.start || '')).forEach(e => { const c = e.contactId && db.get('contacts', e.contactId); L.push({ p: 1, k: 'termin', z: e.start || 'heute', t: e.titel, sub: e.ort || (e.propertyId && db.get('properties', e.propertyId) ? adresse(db.get('properties', e.propertyId)) : e.art), c, akt: 'event:' + e.id }); });
+  aktive().filter(e => e.datum === t0).sort((a, b) => (a.start || '').localeCompare(b.start || '')).forEach(e => { const c = e.contactId && db.get('contacts', e.contactId); L.push({ p: 1, k: 'termin', z: e.start || 'heute', t: e.titel, sub: e.ort || (e.propertyId && db.get('properties', e.propertyId) ? adresse(db.get('properties', e.propertyId)) : e.art), c, akt: 'event:' + e.id }); });
   // 3. Wichtige fällige Aufgaben
   db.all('tasks').filter(t => !t.done && t.faellig && t.faellig <= t0).sort((a, b) => ((b.prio === 'hoch') - (a.prio === 'hoch')) || a.faellig.localeCompare(b.faellig)).slice(0, 4)
     .forEach(t => L.push({ p: 2, k: t.faellig < t0 ? 'ueber' : 'heute', z: t.faellig < t0 ? '!' : '✓', t: t.titel.replace(/^⚡ /, ''), sub: t.faellig < t0 ? `überfällig seit ${fmtDate(t.faellig)}` : 'heute fällig', c: t.contactId && db.get('contacts', t.contactId), akt: 'task:' + t.id, task: t }));
@@ -90,7 +91,7 @@ export function whatsapp(c, p) {
   const n = nummer(c); if (!n) return toast('Keine Handynummer hinterlegt', 'err');
   const vs = db.all('templates').filter(t => t.kategorie === 'WhatsApp').sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const deal = offeneVorgaenge(c.id)[0], obj = p || (deal?.propertyId && db.get('properties', deal.propertyId)) || null;
-  const ev = db.all('events').filter(e => e.contactId === c.id && e.datum >= today()).sort((a, b) => (a.datum + a.start).localeCompare(b.datum + b.start))[0];
+  const ev = aktive().filter(e => e.contactId === c.id && e.datum >= today()).sort((a, b) => (a.datum + a.start).localeCompare(b.datum + b.start))[0];
   const datum = ev ? ev.datum : '';
   const senden = async (text, name) => {
     let t = text; if (ev) t = t.replace(fmtDate(ev.datum), `${fmtDate(ev.datum)}${ev.start ? ' um ' + ev.start + ' Uhr' : ''}`);

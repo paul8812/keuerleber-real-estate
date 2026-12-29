@@ -1,3 +1,4 @@
+import { aktive } from '../termine/zeit.js';
 import { marke } from '../termine/bestaetigung.js';
 import * as db from '../db.js';
 import { html, today, addDays, fmtDate, fmtDateShort, eur, daysBetween, fullName } from '../util.js';
@@ -26,7 +27,7 @@ export function tagesleiste() {
   const t0 = today(), T = db.all('tasks'), jetzt = new Date().toTimeString().slice(0, 5);
   const offen = T.filter(t => !t.done && t.faellig), heute = offen.filter(t => t.faellig === t0).length, ueber = offen.filter(t => t.faellig < t0).length;
   const erledigt = T.filter(t => t.done && (t.doneAt || '').slice(0, 10) === t0).length;
-  const E = db.all('events').filter(e => e.datum >= t0).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')));
+  const E = aktive().filter(e => e.datum >= t0).sort((a, b) => (a.datum + (a.start || '')).localeCompare(b.datum + (b.start || '')));
   const eh = E.filter(e => e.datum === t0), naechster = eh.find(e => (e.start || '99') >= jetzt) || E.find(e => e.datum > t0);
   const wv = db.all('contacts').filter(c => c.status !== 'Archiv' && c.followup && c.followup <= t0).length;
   const belege = (db.all('buchungen') || []).filter(b => b.pruefen).length;
@@ -67,7 +68,7 @@ export function render(el) {
   const frisch = Date.now() - zuletztGezeichnet > 45000; zuletztGezeichnet = Date.now();
   const t0 = today(), s = db.settings();
   const tasks = db.all('tasks').filter(t => !t.done && t.faellig && t.faellig <= t0).sort((a, b) => a.faellig.localeCompare(b.faellig));
-  const events = db.all('events').filter(e => e.datum >= t0 && e.datum <= addDays(t0, 7)).sort((a, b) => (a.datum + a.start).localeCompare(b.datum + b.start));
+  const events = aktive().filter(e => e.datum >= t0 && e.datum <= addDays(t0, 7)).sort((a, b) => (a.datum + a.start).localeCompare(b.datum + b.start));
   const props = db.all('properties'), deals = db.all('deals'), contacts = db.all('contacts');
   const open = deals.filter(isOpen);
   const pipeVal = open.reduce((s, d) => s + (d.wert || 0), 0);
@@ -136,7 +137,7 @@ export function render(el) {
       ${fokusKarte()}
       <div class="dside">
         <section class="card dterm"><h2>Nächste Termine<a class="lnk small" href="#/kalender">Kalender →</a></h2>
-          ${events.length ? evTage.map(d => html`<div class="dtag"><span class="${d === t0 ? 'heute' : ''}">${tagLabel(d)}</span><ul>${events.slice(0, 7).filter(e => e.datum === d).map(e => html`<li data-ev="${e.id}"><b>${e.start || 'ganztags'}</b><div><div class="ttl">${e.titel} ${marke(e)}</div><div class="sub">${[e.art, e.ort].filter(Boolean).join(' · ')}</div></div></li>`)}</ul></div>`) : html`<p class="muted">Keine Termine in den nächsten 7 Tagen.</p><button type="button" class="btn small" data-q="event">＋ Termin anlegen</button>`}
+          ${events.length ? evTage.map(d => html`<div class="dtag"><span class="${d === t0 ? 'heute' : ''}">${tagLabel(d)}</span><ul>${events.slice(0, 7).filter(e => e.datum === d).map(e => html`<li data-ev="${e.id}"><b>${e.start || 'ganztags'}</b><div><div class="ttl">${marke(e)}${e.titel}</div><div class="sub">${[e.art, e.ort].filter(Boolean).join(' · ')}</div></div></li>`)}</ul></div>`) : html`<p class="muted">Keine Termine in den nächsten 7 Tagen.</p><button type="button" class="btn small" data-q="event">＋ Termin anlegen</button>`}
           ${events.length > 7 ? html`<a class="fokusmehr" href="#/kalender">Alle ${events.length} Termine dieser Woche</a>` : ''}</section>
         <section class="card danf"><h2>Offene Anfragen<a class="lnk small" href="#/anfragen">Alle →</a></h2>
           ${anf.length ? html`<ul>${anf.map(g => { const tel = String(g.tel || '').replace(/[^\d+]/g, ''); return html`<li><span class="dav" aria-hidden="true">${ini(g.name)}</span><a class="grow" href="${g.h}"><div class="ttl">${g.name}</div><div class="sub">${g.sub} · ${vorWann(g.eingang)}</div></a><span class="dst" style="--a:${g.st?.farbe || '#888'}">${g.st?.name || ''}</span>${tel ? html`<a class="dtel" href="tel:${tel}" title="${g.name} anrufen" aria-label="${g.name} anrufen">📞</a>` : ''}</li>`; })}</ul>` : html`<p class="muted">Keine offenen Anfragen – alles beantwortet.</p>`}</section>
