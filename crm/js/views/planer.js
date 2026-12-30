@@ -63,7 +63,7 @@ export const reiter = an => html`<nav class="sm-reiter" aria-label="Social Media
 export function render(el) {
   if (zieht) { nachher = () => render(el); return; }                  // nicht mitten im Ziehen neu zeichnen
   const s = stand();
-  if (!s) { el.innerHTML = String(html`<div class="pl"><div class="head"><div><h1>Social Media</h1>${reiter('planer')}</div></div><div class="card"><h2>Planer einrichten</h2><p class="muted">Plane Reels für Instagram, TikTok, YouTube, Facebook und LinkedIn direkt hier. Ein kleiner Helfer auf deinem Mac lädt die Videos hoch.</p><div class="actions" style="margin-top:14px"><button type="button" class="btn primary" data-einr>Einrichtung starten</button></div></div></div>`); el.querySelector('[data-einr]').onclick = einrichtung; return; }
+  if (!s) { el.innerHTML = String(html`<div class="pl"><div class="head"><div><h1>Social Media</h1>${reiter('planer')}</div></div><div class="card"><h2>Planer einrichten</h2><p class="muted">Plane Reels für Instagram, TikTok, YouTube, Facebook und LinkedIn direkt hier. Ein kleiner Helfer auf deinem Mac lädt die Videos hoch.</p>${TOUCH ? html`<p>Bitte einmal am MacBook öffnen und dort auf „Mac verbinden“ klicken. Danach geht der Planer auch hier.</p>` : ""}<div class="actions" style="margin-top:14px">${TOUCH ? "" : html`<button type="button" class="btn primary" data-mac>Mac verbinden</button>`}<button type="button" class="btn ${TOUCH ? "" : "ghost"}" data-einr>Einrichtung ansehen</button></div></div></div>`); el.querySelector('[data-einr]').onclick = einrichtung; const mb = el.querySelector('[data-mac]'); if (mb) mb.onclick = () => macVerbinden(mb); return; }
   const B = bilder(), mk = s.cfg.marken, passt = x => z.marke === 'alle' || x.marke === z.marke, posts = s.posts.filter(passt), h = today(), frei = posts.filter(unfertig);
   const vids = s.videos.filter(v => passt(v) && !v.offen && (z.filter === 'alle' || (z.filter === 'bereit') === !!v.caption) && (!suche || (v.titel + v.ordner).toLowerCase().includes(suche)));
   for (const i of [...wahl]) if (!vids.some(v => v.id === i)) wahl.delete(i);
@@ -171,15 +171,30 @@ function regeln(c) {
     <label class="f chk full"><input type="checkbox" name="autopilot" ${c.autopilot ? raw('checked') : ''}><span>Autopilot: Neue 9:16-Videos mit Caption im selben Ordner werden ohne Rückfrage eingeplant und gepostet. Vorhandene Videos bleiben unberührt.</span></label>`, {
     onSave: v => { sende('regeln', { tage: (v.tage || []).map(Number), zeiten: Object.fromEntries(PL.map(k => [k, v['z_' + k]])), ...(v.autopilot !== c.autopilot ? { autopilot: v.autopilot } : {}) }); toast('Gespeichert'); } });
 }
+const HELFER = 'http://localhost:4860';
+/** Ein Klick: Das Fenster des Helfers meldet sich, bekommt den Verbindungscode direkt (nur an genau diese Adresse) und bestätigt. */
+function macVerbinden(b) {
+  const w = window.open(HELFER + '/?crm=1', 'reelplaner', 'popup,width=760,height=640'); if (!w) return toast('Der Browser hat das Fenster blockiert. Bitte Pop-ups für das CRM erlauben.', 'err');
+  const alt = b.textContent; b.disabled = true; b.textContent = 'Verbinde …'; let gemeldet = false;
+  const fertig = (t, art) => { removeEventListener('message', hoer); clearTimeout(uhr); b.disabled = false; b.textContent = alt; if (t) toast(t, art); };
+  const uhr = setTimeout(() => fertig(gemeldet ? 'Das hat zu lange gedauert. Bitte noch einmal versuchen.' : 'Der Helfer auf dem Mac antwortet nicht. Unter „Klappt nicht?“ steht, wie du ihn startest.', 'err'), 25000);
+  const hoer = async e => {
+    if (e.origin !== HELFER || e.source !== w) return; const d = e.data || {};
+    if (d.typ === 'reelplaner-bereit' && !gemeldet) { gemeldet = true; try { w.postMessage({ typ: 'crm-code', code: await db.planerGeheim(false) }, HELFER); } catch (x) { fertig('Nicht möglich: ' + (x.message || x), 'err'); } }
+    if (d.typ === 'reelplaner-verbunden') { w.close(); fertig('✓ Dein Mac ist verbunden. Die Videos erscheinen gleich hier.'); document.querySelector('.modal .pl-schritte')?.closest('.modal-bg')?.querySelector('[data-close]')?.click(); }
+    if (d.typ === 'reelplaner-fehler') fertig(String(d.text || 'Verbinden hat nicht geklappt').slice(0, 200), 'err');
+  };
+  addEventListener('message', hoer);
+}
 function einrichtung() {
   modal('Planer einrichten', html`<ol class="pl-schritte">
-    <li><b>Datenbank vorbereiten</b> (einmalig)<br><span class="muted">SQL kopieren, im Editor einfügen und auf „Run“ klicken.</span><div class="actions"><button type="button" class="btn" data-sql>SQL kopieren</button><a class="btn" target="_blank" rel="noopener" href="${db.SQL_URL()}">SQL-Editor öffnen</a></div></li>
-    <li><b>Helfer auf dem Mac starten</b><br><span class="muted">Im Ordner „Applications/Reel-Planer“ in deinem Benutzerordner „Reel-Planer starten“ doppelklicken. Danach startet er von selbst mit dem Mac.</span><div class="actions"><a class="btn" target="_blank" rel="noopener" href="http://localhost:4860">Helfer öffnen (nur am Mac)</a></div></li>
-    <li><b>Mac mit dem CRM verbinden</b><br><span class="muted">Verbindungscode kopieren und am Mac unter „Verbindungen“ einfügen. Der Code ist geheim.</span><div class="actions"><button type="button" class="btn primary" data-code>Verbindungscode kopieren</button><button type="button" class="btn ghost" data-neu>Neuen Code erzeugen</button></div></li>
-    <li><b>Konten verbinden</b><br><span class="muted">TikTok, Instagram, YouTube, Facebook und LinkedIn verbindest du am Mac unter „Verbindungen“. Dort steht jeder Schritt.</span></li></ol>`, {
+    <li><b>Mac verbinden</b><br><span class="muted">Am MacBook klicken. Das kleine Fenster vom Reel-Planer geht kurz auf und verbindet sich von selbst.</span><div class="actions"><button type="button" class="btn primary" data-mac>Mac verbinden</button></div></li>
+    <li><b>Konten verbinden</b><br><span class="muted">TikTok, Instagram, YouTube, Facebook und LinkedIn verbindest du am Mac im Reel-Planer unter „Einstellungen“.</span><div class="actions"><a class="btn" target="_blank" rel="noopener" href="${HELFER}/?einstellungen=1">Reel-Planer öffnen (nur am Mac)</a></div></li></ol>
+    <details><summary class="muted">Klappt nicht?</summary><p class="muted">Öffnet sich kein Fenster, starte den Helfer: im Ordner „Applications/Reel-Planer“ in deinem Benutzerordner „Reel-Planer starten“ doppelklicken. Du kannst den geheimen Code auch von Hand übertragen.</p><div class="actions"><button type="button" class="btn" data-code>Verbindungscode kopieren</button><button type="button" class="btn ghost" data-neu>Neuen Code erzeugen</button><button type="button" class="btn ghost" data-sql>SQL kopieren</button></div></details>`, {
     onMount: el => {
+      const mb = el.querySelector('[data-mac]'); mb.onclick = () => macVerbinden(mb);
       el.querySelector('[data-sql]').onclick = async e => { await navigator.clipboard.writeText(db.PLANER_SQL); e.target.textContent = 'SQL kopiert'; };
-      const holen = neu => async e => { const b = e.target; b.disabled = true; try { const c = await db.planerGeheim(neu); await navigator.clipboard.writeText(c); toast(neu ? 'Neuer Code kopiert. Bitte am Mac einfügen.' : 'Verbindungscode kopiert'); } catch (x) { toast(/planer_geheim|PGRST202|42883|schema cache/i.test((x?.message || '') + (x?.code || '')) ? 'Zuerst Schritt 1: das SQL ausführen' : 'Nicht möglich: ' + (x.message || x), 'err'); } b.disabled = false; };
+      const holen = neu => async e => { const b = e.target; b.disabled = true; try { const c = await db.planerGeheim(neu); await navigator.clipboard.writeText(c); toast(neu ? 'Neuer Code kopiert. Bitte am Mac einfügen.' : 'Verbindungscode kopiert'); } catch (x) { toast(/planer_geheim|PGRST202|42883|schema cache/i.test((x?.message || '') + (x?.code || '')) ? 'Zuerst das SQL ausführen („SQL kopieren“)' : 'Nicht möglich: ' + (x.message || x), 'err'); } b.disabled = false; };
       el.querySelector('[data-code]').onclick = holen(false); el.querySelector('[data-neu]').onclick = holen(true);
     } });
 }

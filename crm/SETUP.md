@@ -120,6 +120,6 @@ Alle Regeln sind unter „Automationen“ einzeln abschaltbar.
 
 ### Social-Media-Planer (Menü „Social Media“ → Reiter „Planer“)
 - Die Videos liegen auf dem Mac. Der Helfer **Reel-Planer** (`~/Applications/Reel-Planer`, startet mit dem Mac) liest den Ordner, lädt hoch und schickt seinen Stand über `planer_abgleich()` (Datensätze `social/social-planer`, `social-planer-bilder`). Änderungen aus dem CRM sind Aufträge (`planer-a-…`), die er abholt und löscht.
-- Einmalig: Planer → **Einrichtung**: `PLANER_SQL` ausführen, Helfer starten, Verbindungscode am Mac einfügen, dort die Konten verbinden.
+- Einmalig: `PLANER_SQL` ausführen (erledigt), Helfer starten, im Planer am Mac auf **Mac verbinden** klicken (der Code geht per `postMessage` nur an `http://localhost:4860`), im Helfer die Konten verbinden.
 - Wege: TikTok und Instagram über Zernio (2 Konten gratis), YouTube, Facebook-Seite und LinkedIn-Profil direkt. Alle Zugänge liegen nur auf dem Mac, nie im CRM oder im Repository.
 - LinkedIn kann nicht vorplanen: Der Mac muss zur Uhrzeit an sein. Facebook-Posts übergibt der Helfer frühestens 25 Tage vorher.
